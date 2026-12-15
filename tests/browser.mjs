@@ -5,7 +5,7 @@ import {readFile} from "node:fs/promises";
 import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 execFileSync(process.execPath,["scripts/build.mjs"]);
-const allowed={"index.html":"text/html","course_sandbox.html":"text/html","recovery.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml"};
+const allowed={"index.html":"text/html","course_sandbox.html":"text/html","recovery.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml","icon-192.png":"image/png","icon-512.png":"image/png"};
 const server=createServer(async(req,res)=>{const pathname=new URL(req.url,"http://localhost").pathname;if(pathname==="/index.html"){res.writeHead(308,{Location:"/"}).end();return;}const name=pathname.slice(1)||"index.html";if(!Object.hasOwn(allowed,name)){res.writeHead(404).end();return;}try{res.writeHead(200,{"Content-Type":allowed[name],"Cache-Control":"no-cache"});res.end(await readFile(new URL("../dist/"+name,import.meta.url)));}catch{res.writeHead(500).end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));const url="http://127.0.0.1:"+server.address().port;
 let browser;
@@ -19,6 +19,16 @@ try{
   await page.goto(url+"/index.html");
   await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
   await noOverflow(page,width,"today");
+  if(width===390){
+    const manifest=await page.evaluate(async()=>await (await fetch("./manifest.webmanifest")).json());
+    assert.equal(manifest.start_url,"./");
+    for(const size of [192,512]){
+      const icon=manifest.icons.find(i=>i.sizes===size+"x"+size);
+      assert.ok(icon);
+      const dims=await page.evaluate(async(src)=>{const img=new Image();img.src=src;await img.decode();return [img.naturalWidth,img.naturalHeight];},icon.src);
+      assert.deepEqual(dims,[size,size]);
+    }
+  }
   await page.locator('[data-view="roadmap"]').click();
   await noOverflow(page,width,"roadmap");
   await page.locator("#search").fill("Triton");assert.equal(await page.locator(".track").count(),1);
