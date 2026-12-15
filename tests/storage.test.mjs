@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {emptyState,validateState,mergeStates,encryptState,decryptState} from "../src/storage-engine/state.mjs";
+const event={id:"synthetic-1",kind:"practice",module:"python-foundations",at:0,text:"synthetic fixture",provenance:"unscored"};
+const s={schema:1,events:[event]}, password="synthetic-test-passphrase";
+test("empty state and valid fixture",()=>{assert.deepEqual(validateState(emptyState()),{schema:1,events:[]});assert.equal(validateState(s),s);});
+test("merge deduplicates without changing source",()=>{assert.deepEqual(mergeStates(s,s),s);assert.equal(mergeStates(emptyState(),s).events.length,1);});
+test("conflicts, unknown schemas and duplicate ids rejected",()=>{assert.throws(()=>mergeStates(s,{schema:1,events:[{...event,text:"other"}]}));assert.throws(()=>validateState({schema:2,events:[]}));assert.throws(()=>validateState({schema:1,events:[event,event]}));});
+test("encrypted backup round trip and unique randomness",async()=>{const a=await encryptState(s,password),b=await encryptState(s,password);assert.notEqual(a.nonce,b.nonce);assert.notEqual(a.salt,b.salt);assert.deepEqual(await decryptState(a,password),s);assert.ok(!JSON.stringify(a).includes(event.text));});
+test("wrong password and tampered ciphertext or header rejected",async()=>{const a=await encryptState(s,password);await assert.rejects(decryptState(a,"different-passphrase"));const c=Uint8Array.from(atob(a.ciphertext),x=>x.charCodeAt(0));c[0]^=1;await assert.rejects(decryptState({...a,ciphertext:btoa(String.fromCharCode(...c))},password));await assert.rejects(decryptState({...a,iterations:1},password));});
