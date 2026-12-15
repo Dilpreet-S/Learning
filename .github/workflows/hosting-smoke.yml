@@ -1,0 +1,34 @@
+name: Hosting reachability
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/hosting-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Probe production and deployment endpoints
+        shell: bash
+        run: |
+          failed=0
+          for host in learning-classroom-preview.pages.dev 9af70502.learning-classroom-preview.pages.dev; do
+            echo "Testing $host"
+            getent ahosts "$host" || true
+            for path in / /index.html /manifest.webmanifest; do
+              echo "GET https://$host$path"
+              if curl --fail --show-error --silent --location --connect-timeout 8 --max-time 15 -o /tmp/classroom-response -w 'HTTP %{http_code}\n' "https://$host$path"; then
+                if [[ "$path" == "/" || "$path" == "/index.html" ]]; then
+                  grep -q 'Foundation preview' /tmp/classroom-response || failed=1
+                else
+                  grep -q 'Learning Classroom Preview' /tmp/classroom-response || failed=1
+                fi
+              else
+                failed=1
+              fi
+            done
+          done
+          exit "$failed"
