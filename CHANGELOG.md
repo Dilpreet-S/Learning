@@ -2,7 +2,7 @@
 ## 0.3.0-dev — 2026-12-15
 - Add generic responsive classroom shell, interactive memory prototype, local event storage and encrypted backup/merge controls.
 - Add deterministic standalone/PWA build and browser smoke tests. No runtime dependencies.
-- F0 CI succeeded. First F1 Node run 17/18; corrected manifest assertion, revalidation pending. No release or deployment.
+- F0 CI succeeded. F1 corrected baseline CI run 49495702084: 18/18 Node tests and Chromium smoke at all four viewport widths passed. Expanded fresh-profile restore and feedback checks added; latest CI pending. Temporary preview artifact configured after passing tests. No release or deployment.
 ## 0.2.0 — 2026-12-15
 - Document local-first classroom architecture and incremental release gates.
 - Add 29-track generic curriculum manifest, dependency validator, retention scheduler and independent diagnostic scoring.
