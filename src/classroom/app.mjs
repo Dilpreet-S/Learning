@@ -42,8 +42,21 @@ $("number").oninput=$("reset").onclick;
 $("play").onclick=()=>{if(timer!==null){stop();return;}$("play").textContent="Pause";timer=setInterval(advance,Number($("speed").value));};
 $("speed").onchange=()=>{if(timer!==null){stop();$("play").click();}};
 for(const b of document.querySelectorAll("[data-predict]"))b.onclick=()=>{prediction=b.dataset.predict;renderLab();};
-function counts(){setText("event-count",state.events.length+" local activity event(s). Not a mastery score.");}
-function setStorageControls(enabled){for(const id of ["save-note","export","preview"])$(id).disabled=!enabled;if(!enabled)$("merge").disabled=true;renderLab();}
+const BACKUP_KEY="learning-confirmed-backup-v1";
+let exportedSnapshot=null;
+function backupReminder(){
+ if(!state.events.length){setText("backup-reminder","No learning events to back up yet.");return;}
+ try{
+  const saved=JSON.parse(localStorage.getItem(BACKUP_KEY)||"null");
+  if(!saved||!Number.isFinite(saved.at)||!Number.isSafeInteger(saved.count)||saved.at>Date.now()){
+   setText("backup-reminder","Backup due: no encrypted copy confirmed on this device.");return;
+  }
+  const age=Date.now()-saved.at, changed=Math.max(0,state.events.length-saved.count);
+  setText("backup-reminder",age>=7*86400000?"Weekly backup due. Export a new encrypted copy.":changed>0?changed+" new learning event(s) since last confirmed backup.":"Backup confirmed on this device within the last 7 days.");
+ }catch{setText("backup-reminder","Backup reminder unavailable. Keep an independent encrypted copy.");}
+}
+function counts(){setText("event-count",state.events.length+" local activity event(s). Not a mastery score.");backupReminder();}
+function setStorageControls(enabled){for(const id of ["save-note","export","preview"])$(id).disabled=!enabled;if(!enabled){$("merge").disabled=true;$("confirm-saved").disabled=true;setText("backup-reminder","No local store available.");}renderLab();}
 async function add(kind,module,text){
  if(!store)throw new Error("Local storage unavailable");
  const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
@@ -56,8 +69,14 @@ function clearPreview(){pending=null;$("merge").disabled=true;setText("import-pr
 $("backup").onchange=clearPreview;
 $("export").onclick=async()=>{
  const p=$("pass").value;try{if(p!==$("confirm").value)throw new Error("Passphrases do not match");if(!globalThis.crypto?.subtle)throw new Error("Encryption requires a supported secure context (HTTPS or localhost).");
- state=await store.read();const backup=await encryptState(state,p);const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="learning-"+new Date().toISOString().slice(0,10)+".learning-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setText("data-status","Encrypted download requested. Verify the saved file and keep an independent copy.");}catch(e){setText("data-status",e.message);}finally{clearPass();}
+ state=await store.read();const snapshotCount=state.events.length;const backup=await encryptState(state,p);const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="learning-"+new Date().toISOString().slice(0,10)+".learning-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);exportedSnapshot={at:Date.now(),count:snapshotCount};$("confirm-saved").disabled=false;setText("data-status","Encrypted download requested. Verify the saved file and keep an independent copy.");}catch(e){setText("data-status",e.message);}finally{clearPass();}
 };
+$("confirm-saved").onclick=()=>{
+ if(!exportedSnapshot)return;
+ try{localStorage.setItem(BACKUP_KEY,JSON.stringify(exportedSnapshot));exportedSnapshot=null;$("confirm-saved").disabled=true;backupReminder();setText("data-status","Backup marked confirmed on this device. Keep the passphrase and independent copy.");}
+ catch{setText("data-status","Could not record backup confirmation; the downloaded file is unaffected.");}
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store)backupReminder();});
 $("preview").onclick=async()=>{
  clearPreview();try{const f=$("backup").files[0];if(!f||f.size>MAX_BYTES*2)throw new Error("Choose a valid backup below 10 MB.");if(!globalThis.crypto?.subtle)throw new Error("Encryption requires HTTPS or localhost.");const incoming=await decryptState(JSON.parse(await f.text()),$("pass").value);state=await store.read();const merged=mergeStates(state,incoming);pending=incoming;setText("import-preview","Preview: "+state.events.length+" existing, "+incoming.events.length+" imported, "+(merged.events.length-state.events.length)+" new. Existing events are retained. Export a recovery copy before merging.");$("merge").disabled=false;}catch(e){setText("import-preview",e.message);}finally{clearPass();}
 };
