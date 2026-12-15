@@ -37,6 +37,9 @@ try{
   if(width===390){
     await page.locator("#pass").fill("synthetic-browser-passphrase");await page.locator("#confirm").fill("synthetic-browser-passphrase");
     const dl=page.waitForEvent("download");await page.locator("#export").click();const download=await dl;assert.ok(download.suggestedFilename().endsWith(".learning-backup.json"));const path=await download.path();
+    await page.locator("#confirm-saved").click();await page.waitForFunction(()=>document.getElementById("backup-reminder").textContent.includes("Backup confirmed"));
+    await page.evaluate(()=>{const key="learning-confirmed-backup-v1",saved=JSON.parse(localStorage.getItem(key));saved.at-=8*86400000;localStorage.setItem(key,JSON.stringify(saved));document.dispatchEvent(new Event("visibilitychange"));});
+    await page.waitForFunction(()=>document.getElementById("backup-reminder").textContent.includes("Weekly backup due"));
     await page.locator("#backup").setInputFiles(path);await page.locator("#pass").fill("synthetic-browser-passphrase");await page.locator("#preview").click();await page.waitForFunction(()=>!document.getElementById("merge").disabled);await page.locator("#merge").click();await page.waitForFunction(()=>document.getElementById("data-status").textContent.includes("Merged successfully"));
     assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
     // A separate browser profile simulates a device with no prior progress.
