@@ -1,0 +1,21 @@
+# Private learner data: never commit or publish
+/private-data/
+/backups/
+*.learning-state.json
+*.learning-backup.enc
+*.learning-backup.json
+*.learner-state.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Local tooling
+.venv/
+__pycache__/
+node_modules/
+.pytest_cache/
+.DS_Store
+Thumbs.db
