@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {deflateSync} from "node:zlib";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {validateCatalog} from "../src/learning-engine/core.mjs";
@@ -11,11 +12,29 @@ if(/<\/script/i.test(js))throw new Error("Unsafe inline script");
 const css=read("src/classroom/styles.css");if(/<\/style/i.test(css))throw new Error("Unsafe inline CSS");
 function render(pwa){return read("src/classroom/shell.html").replace("<!--PWA_LINKS-->",()=>pwa?'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">':"").replace("/*INLINE_CSS*/",()=>css).replace("/*INLINE_CATALOG*/",()=>JSON.stringify(catalog).replace(/</g,"\\u003c")).replace("/*INLINE_JS*/",()=>js);}
 mkdirSync(out,{recursive:true});const standalone=render(false),index=render(true);
-const manifest=JSON.stringify({id:"./",name:"Learning Classroom Preview",short_name:"Learning",start_url:"./",scope:"./",display:"standalone",background_color:"#172b38",theme_color:"#172b38",icons:[{src:"./icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]},null,2);
+const manifest=JSON.stringify({id:"./",name:"Learning Classroom Preview",short_name:"Learning",start_url:"./",scope:"./",display:"standalone",background_color:"#172b38",theme_color:"#172b38",icons:[{src:"./icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"./icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]},null,2);
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#172b38"/><path d="M128 144v224h256" fill="none" stroke="#8ce3d5" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="176" r="48" fill="#8ce3d5"/></svg>';
-const version=createHash("sha256").update(index+manifest+icon+"|canonical-root-v2").digest("hex").slice(0,16);
+// Deterministic, dependency-free RGB PNG icons, with mask-safe centered artwork.
+function pngIcon(size){
+ const raw=Buffer.alloc(size*(1+size*3));
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=(x+.5)/size,v=(y+.5)/size;
+  const mark=(u>=.29&&u<=.38&&v>=.29&&v<=.71)||(u>=.29&&u<=.71&&v>=.62&&v<=.71)||((u-.65)**2+(v-.35)**2<=.075**2);
+  const p=y*(1+size*3)+1+x*3;raw.set(mark?[140,227,213]:[23,43,56],p);
+ }
+ function chunk(type,bytes){
+  const tag=Buffer.from(type),data=Buffer.concat([tag,bytes]),out=Buffer.alloc(data.length+8);
+  out.writeUInt32BE(bytes.length,0);data.copy(out,4);
+  let crc=0xffffffff;for(const b of data){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+  out.writeUInt32BE((crc^0xffffffff)>>>0,out.length-4);return out;
+ }
+ const h=Buffer.alloc(13);h.writeUInt32BE(size,0);h.writeUInt32BE(size,4);h[8]=8;h[9]=2;
+ return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",h),chunk("IDAT",deflateSync(raw)),chunk("IEND",Buffer.alloc(0))]);
+}
+const icon192=pngIcon(192),icon512=pngIcon(512);
+const version=createHash("sha256").update(index+manifest+icon+"|canonical-root-v3").update(icon192).update(icon512).digest("hex").slice(0,16);
 const sw=`const CACHE="learning-classroom-${version}";
-const SHELL=["./","./manifest.webmanifest","./icon.svg"];
+const SHELL=["./","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  for(const path of SHELL){
@@ -38,5 +57,5 @@ self.addEventListener("fetch",e=>{
  if(SHELL.includes("./"+path))e.respondWith(caches.open(CACHE).then(c=>c.match("./"+path)).then(r=>r||fetch(e.request)));
 });`;
 put("recovery.html","<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Learning | Repair offline cache</title><style>body{font:17px/1.6 system-ui;max-width:40rem;margin:2rem auto;padding:1rem;color:#172b38}button{font:inherit;padding:.8rem 1rem}a{color:#075c58}</style><h1>Repair classroom loading</h1><p>This removes only the Learning offline page cache and its service worker registration. It does not delete IndexedDB, learning events, notes or backup files.</p><button id=\"repair\">Repair and reopen classroom</button><p id=\"status\" role=\"status\"></p><p><a href=\"./course_sandbox.html\">Open standalone classroom without installing offline cache</a></p><script>document.getElementById(\"repair\").onclick=async()=>{const b=document.getElementById(\"repair\"),s=document.getElementById(\"status\");b.disabled=true;try{const scope=new URL(\"./\",location.href).href;if(\"serviceWorker\" in navigator){for(const reg of await navigator.serviceWorker.getRegistrations())if(reg.scope===scope)await reg.unregister();}if(\"caches\" in window){for(const key of await caches.keys())if(key.startsWith(\"learning-classroom-\"))await caches.delete(key);}s.textContent=\"Offline cache repaired. Opening classroom…\";location.replace(\"./?repaired=1\");}catch(e){s.textContent=\"Repair failed: \"+e.message;b.disabled=false;}};</script></html>");
-put("course_sandbox.html",standalone);put("index.html",index);put("manifest.webmanifest",manifest);put("icon.svg",icon);put("sw.js",sw);
+put("course_sandbox.html",standalone);put("index.html",index);put("manifest.webmanifest",manifest);put("icon.svg",icon);put("sw.js",sw);put("icon-192.png",icon192);put("icon-512.png",icon512);
 console.log("Built generic classroom preview, cache version "+version);
