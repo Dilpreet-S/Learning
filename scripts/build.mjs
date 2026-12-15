@@ -1,0 +1,32 @@
+import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {validateCatalog} from "../src/learning-engine/core.mjs";
+const root=fileURLToPath(new URL("../",import.meta.url)),out=resolve(root,"dist");
+const read=p=>readFileSync(resolve(root,p),"utf8"),put=(p,s)=>writeFileSync(resolve(out,p),s);
+const catalog=JSON.parse(read("curriculum/catalog.json"));validateCatalog(catalog);
+const js=["src/learning-engine/core.mjs","src/storage-engine/state.mjs","src/storage-engine/browser.mjs","src/classroom/app.mjs"].map(p=>read(p).replace(/^export /gm,"")).join("\n");
+if(/<\/script/i.test(js))throw new Error("Unsafe inline script");
+const css=read("src/classroom/styles.css");if(/<\/style/i.test(css))throw new Error("Unsafe inline CSS");
+function render(pwa){return read("src/classroom/shell.html").replace("<!--PWA_LINKS-->",()=>pwa?'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">':"").replace("/*INLINE_CSS*/",()=>css).replace("/*INLINE_CATALOG*/",()=>JSON.stringify(catalog).replace(/</g,"\\u003c")).replace("/*INLINE_JS*/",()=>js);}
+mkdirSync(out,{recursive:true});const standalone=render(false),index=render(true);
+const manifest=JSON.stringify({id:"./",name:"Learning Classroom Preview",short_name:"Learning",start_url:"./index.html",scope:"./",display:"standalone",background_color:"#172b38",theme_color:"#172b38",icons:[{src:"./icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]},null,2);
+const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#172b38"/><path d="M128 144v224h256" fill="none" stroke="#8ce3d5" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="176" r="48" fill="#8ce3d5"/></svg>';
+const version=createHash("sha256").update(index+manifest+icon).digest("hex").slice(0,16);
+const sw=`const CACHE="learning-classroom-${version}";
+const SHELL=["./index.html","./manifest.webmanifest","./icon.svg"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
+self.addEventListener("message",e=>{if(e.data==="ACTIVATE")self.skipWaiting();});
+self.addEventListener("activate",e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith("learning-classroom-")&&k!==CACHE)await caches.delete(k);})()));
+self.addEventListener("fetch",e=>{
+ const u=new URL(e.request.url),scope=new URL(self.registration.scope);
+ if(e.request.method!=="GET"||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
+ const path=u.pathname.slice(scope.pathname.length);
+ if(e.request.mode==="navigate"&&(path===""||path==="index.html")){
+  e.respondWith(caches.open(CACHE).then(c=>c.match("./index.html")).then(r=>r||fetch(e.request)));return;
+ }
+ if(SHELL.includes("./"+path))e.respondWith(caches.open(CACHE).then(c=>c.match("./"+path)).then(r=>r||fetch(e.request)));
+});`;
+put("course_sandbox.html",standalone);put("index.html",index);put("manifest.webmanifest",manifest);put("icon.svg",icon);put("sw.js",sw);
+console.log("Built generic classroom preview, cache version "+version);
