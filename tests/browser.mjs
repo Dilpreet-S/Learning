@@ -1,0 +1,42 @@
+// Browser smoke test. Requires development-only playwright and Chromium.
+import {chromium} from "playwright";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {execFileSync} from "node:child_process";
+import assert from "node:assert/strict";
+execFileSync(process.execPath,["scripts/build.mjs"]);
+const allowed={"index.html":"text/html","course_sandbox.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml"};
+const server=createServer(async(req,res)=>{const name=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";if(!Object.hasOwn(allowed,name)){res.writeHead(404).end();return;}try{res.writeHead(200,{"Content-Type":allowed[name],"Cache-Control":"no-cache"});res.end(await readFile(new URL("../dist/"+name,import.meta.url)));}catch{res.writeHead(500).end();}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));const url="http://127.0.0.1:"+server.address().port;
+let browser;
+try{
+ browser=await chromium.launch({headless:true});
+ for(const width of [360,390,430,1280]){
+  const context=await browser.newContext({viewport:{width,height:800},acceptDownloads:true});
+  const page=await context.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(url+"/index.html");
+  await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+  await page.locator('[data-view="roadmap"]').click();
+  await page.locator("#search").fill("Triton");assert.equal(await page.locator(".track").count(),1);
+  await page.locator('[data-view="lab"]').click();
+  await page.locator("#next").click();assert.ok(await page.locator("#next").isDisabled());
+  await page.locator('[data-predict="yes"]').click();await page.locator("#next").click();
+  assert.equal(await page.locator("#line").textContent(),"a.append(20)");
+  await page.locator("#save-practice").click();await page.waitForFunction(()=>document.getElementById("practice-status").textContent.includes("Saved"));
+  await page.locator('[data-view="data"]').click();await page.locator("#note").fill("Synthetic browser fixture");await page.locator("#save-note").click();
+  await page.waitForFunction(()=>document.getElementById("event-count").textContent.startsWith("2 "));
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+  assert.equal(overflow,false,"horizontal overflow at "+width);
+  if(width===390){
+    await page.locator("#pass").fill("synthetic-browser-passphrase");await page.locator("#confirm").fill("synthetic-browser-passphrase");
+    const dl=page.waitForEvent("download");await page.locator("#export").click();const download=await dl;assert.ok(download.suggestedFilename().endsWith(".learning-backup.json"));const path=await download.path();
+    await page.locator("#backup").setInputFiles(path);await page.locator("#pass").fill("synthetic-browser-passphrase");await page.locator("#preview").click();await page.waitForFunction(()=>!document.getElementById("merge").disabled);await page.locator("#merge").click();await page.waitForFunction(()=>document.getElementById("data-status").textContent.includes("Merged successfully"));
+    assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
+    await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+    await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await page.locator('[data-view="data"]').click();assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
+    await context.setOffline(false);
+  }
+  assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
+ }
+}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
