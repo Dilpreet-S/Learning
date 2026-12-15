@@ -1,0 +1,314 @@
+[
+  {
+    "id": "python-foundations",
+    "title": "Python foundations",
+    "requires": [],
+    "priority": "P0",
+    "milestone": 1,
+    "coverage": "planned"
+  },
+  {
+    "id": "math-logic",
+    "title": "Logic and discrete math",
+    "requires": [],
+    "priority": "P0",
+    "milestone": 1,
+    "coverage": "planned"
+  },
+  {
+    "id": "python-engineering",
+    "title": "Python debugging, testing and software practices",
+    "requires": [
+      "python-foundations"
+    ],
+    "priority": "P0",
+    "milestone": 1,
+    "coverage": "planned"
+  },
+  {
+    "id": "dsa-core",
+    "title": "Data structures, recursion, sorting and complexity",
+    "requires": [
+      "python-foundations",
+      "math-logic"
+    ],
+    "priority": "P0",
+    "milestone": 2,
+    "coverage": "planned"
+  },
+  {
+    "id": "linear-algebra",
+    "title": "Linear algebra and geometric intuition",
+    "requires": [
+      "math-logic"
+    ],
+    "priority": "P0",
+    "milestone": 2,
+    "coverage": "planned"
+  },
+  {
+    "id": "probability-statistics",
+    "title": "Probability and statistics",
+    "requires": [
+      "math-logic"
+    ],
+    "priority": "P0",
+    "milestone": 2,
+    "coverage": "planned"
+  },
+  {
+    "id": "advanced-algorithms",
+    "title": "Advanced algorithmic problem solving",
+    "requires": [
+      "dsa-core"
+    ],
+    "priority": "P0",
+    "milestone": 3,
+    "coverage": "planned"
+  },
+  {
+    "id": "sql-data",
+    "title": "SQL and data engineering",
+    "requires": [
+      "python-foundations"
+    ],
+    "priority": "P0",
+    "milestone": 3,
+    "coverage": "planned"
+  },
+  {
+    "id": "calculus-optimization",
+    "title": "Calculus and optimization",
+    "requires": [
+      "linear-algebra",
+      "math-logic"
+    ],
+    "priority": "P0",
+    "milestone": 3,
+    "coverage": "planned"
+  },
+  {
+    "id": "classical-ml",
+    "title": "Classical ML and evaluation",
+    "requires": [
+      "python-engineering",
+      "linear-algebra",
+      "probability-statistics",
+      "calculus-optimization"
+    ],
+    "priority": "P0",
+    "milestone": 3,
+    "coverage": "planned"
+  },
+  {
+    "id": "neural-networks",
+    "title": "Neural networks and backpropagation",
+    "requires": [
+      "classical-ml"
+    ],
+    "priority": "P1",
+    "milestone": 4,
+    "coverage": "planned"
+  },
+  {
+    "id": "information-retrieval",
+    "title": "Information retrieval, ranking and embeddings",
+    "requires": [
+      "dsa-core",
+      "linear-algebra",
+      "sql-data"
+    ],
+    "priority": "P0",
+    "milestone": 4,
+    "coverage": "planned"
+  },
+  {
+    "id": "llms-transformers",
+    "title": "LLMs and transformer fundamentals",
+    "requires": [
+      "neural-networks",
+      "information-retrieval"
+    ],
+    "priority": "P1",
+    "milestone": 4,
+    "coverage": "planned"
+  },
+  {
+    "id": "rag",
+    "title": "Retrieval-augmented generation and evaluation",
+    "requires": [
+      "information-retrieval",
+      "llms-transformers"
+    ],
+    "priority": "P0",
+    "milestone": 4,
+    "coverage": "planned"
+  },
+  {
+    "id": "agents-mcp",
+    "title": "Agents, tool calling and MCP",
+    "requires": [
+      "rag",
+      "python-engineering"
+    ],
+    "priority": "P1",
+    "milestone": 4,
+    "coverage": "planned"
+  },
+  {
+    "id": "system-design",
+    "title": "APIs, networking and system design",
+    "requires": [
+      "python-engineering",
+      "sql-data"
+    ],
+    "priority": "P0",
+    "milestone": 5,
+    "coverage": "planned"
+  },
+  {
+    "id": "mlops",
+    "title": "MLOps, LLMOps, deployment and observability",
+    "requires": [
+      "classical-ml",
+      "system-design"
+    ],
+    "priority": "P1",
+    "milestone": 5,
+    "coverage": "planned"
+  },
+  {
+    "id": "ai-security-eval",
+    "title": "AI security, evaluation and reliability",
+    "requires": [
+      "rag",
+      "system-design"
+    ],
+    "priority": "P0",
+    "milestone": 5,
+    "coverage": "planned"
+  },
+  {
+    "id": "interview-prep",
+    "title": "Interview practice and readiness",
+    "requires": [
+      "python-foundations"
+    ],
+    "priority": "P0",
+    "milestone": 1,
+    "coverage": "planned"
+  },
+  {
+    "id": "project-engineering",
+    "title": "Research-driven projects and experimental evaluation",
+    "requires": [
+      "python-engineering"
+    ],
+    "priority": "P0",
+    "milestone": 1,
+    "coverage": "planned"
+  },
+  {
+    "id": "modern-cpp",
+    "title": "Modern C++ and memory ownership",
+    "requires": [
+      "dsa-core",
+      "python-engineering"
+    ],
+    "priority": "P2",
+    "milestone": 12,
+    "coverage": "planned"
+  },
+  {
+    "id": "advanced-python",
+    "title": "Advanced Python and concurrency",
+    "requires": [
+      "python-engineering"
+    ],
+    "priority": "P1",
+    "milestone": 12,
+    "coverage": "planned"
+  },
+  {
+    "id": "deep-learning",
+    "title": "Production deep learning and fine-tuning",
+    "requires": [
+      "neural-networks",
+      "llms-transformers"
+    ],
+    "priority": "P2",
+    "milestone": 12,
+    "coverage": "planned"
+  },
+  {
+    "id": "os-hardware",
+    "title": "Operating systems and computer architecture",
+    "requires": [
+      "modern-cpp"
+    ],
+    "priority": "P2",
+    "milestone": 16,
+    "coverage": "planned"
+  },
+  {
+    "id": "distributed-systems",
+    "title": "Distributed systems and reliable infrastructure",
+    "requires": [
+      "system-design",
+      "advanced-python"
+    ],
+    "priority": "P2",
+    "milestone": 16,
+    "coverage": "planned"
+  },
+  {
+    "id": "gpu-programming",
+    "title": "CUDA C++ and Triton",
+    "requires": [
+      "modern-cpp",
+      "os-hardware",
+      "linear-algebra"
+    ],
+    "priority": "P2",
+    "milestone": 16,
+    "coverage": "planned"
+  },
+  {
+    "id": "numerical-computing",
+    "title": "Numerical computing and hardware-aware optimization",
+    "requires": [
+      "modern-cpp",
+      "calculus-optimization",
+      "os-hardware"
+    ],
+    "priority": "P2",
+    "milestone": 16,
+    "coverage": "planned"
+  },
+  {
+    "id": "inference-optimization",
+    "title": "AI serving and inference optimization",
+    "requires": [
+      "deep-learning",
+      "gpu-programming",
+      "numerical-computing",
+      "distributed-systems",
+      "mlops"
+    ],
+    "priority": "P2",
+    "milestone": 16,
+    "coverage": "planned"
+  },
+  {
+    "id": "specialization",
+    "title": "Advanced specialization and applied research",
+    "requires": [
+      "inference-optimization",
+      "ai-security-eval",
+      "project-engineering"
+    ],
+    "priority": "P2",
+    "milestone": 24,
+    "coverage": "planned"
+  }
+]
