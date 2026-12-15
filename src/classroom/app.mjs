@@ -27,7 +27,7 @@ function renderLab(){
  const value=valid?n:10;
  setText("v1",String(value));$("v2").style.display=step===2?"":"none";$("b-node").style.display=step===0?"none":"";
  setText("line",["a = ["+value+"]","b = a","a.append(20)"][step]);
- setText("explain",["A name refers to one list object.","Both names refer to the same list. No copy has been made.","The list changes, so both names observe the appended value."][step]);
+ setText("explain",["A name refers to one list object.","Both names refer to the same list. No copy has been made.",(prediction==="yes"?"Correct! ":"Not quite. ")+"The list changes, so both names observe the appended value."][step]);
  $("predict").hidden=step!==1;
  setText("feedback",prediction===null?"": "Prediction recorded. Select Next to see the result.");
  $("prev").disabled=step===0;$("next").disabled=!valid||step===2||(step===1&&prediction===null);
@@ -71,5 +71,5 @@ if(document.querySelector('link[rel="manifest"]')&&"serviceWorker" in navigator&
   $("update").onclick=()=>{if(reg.waiting){reg.waiting.postMessage("ACTIVATE");$("update").disabled=true;}};
   let reloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloading&&$("update").disabled){reloading=true;location.reload();}else setText("offline-status","Offline cache installed; reload once before travel.");});
   await navigator.serviceWorker.ready;setText("offline-status","Offline cache installed. Verify airplane-mode launch before travel.");
- }catch(e){setText("offline-status","Offline installation failed: "+e.message);}
+ }catch(e){setText("offline-status",navigator.serviceWorker.controller?"Existing offline cache is controlling this page; update check unavailable.":"Offline installation failed: "+e.message);}
 }else setText("offline-status","Standalone file: core visuals need no internet. PWA installation requires hosted HTTPS or localhost.");
