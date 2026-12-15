@@ -9,6 +9,7 @@ const allowed={"index.html":"text/html","course_sandbox.html":"text/html","sw.js
 const server=createServer(async(req,res)=>{const name=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";if(!Object.hasOwn(allowed,name)){res.writeHead(404).end();return;}try{res.writeHead(200,{"Content-Type":allowed[name],"Cache-Control":"no-cache"});res.end(await readFile(new URL("../dist/"+name,import.meta.url)));}catch{res.writeHead(500).end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));const url="http://127.0.0.1:"+server.address().port;
 let browser;
+async function noOverflow(page,width,view){assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"horizontal overflow at "+width+" / "+view);}
 try{
  browser=await chromium.launch({headless:true});
  for(const width of [360,390,430,1280]){
@@ -17,12 +18,17 @@ try{
   page.on("pageerror",e=>errors.push(e.message));
   await page.goto(url+"/index.html");
   await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+  await noOverflow(page,width,"today");
   await page.locator('[data-view="roadmap"]').click();
+  await noOverflow(page,width,"roadmap");
   await page.locator("#search").fill("Triton");assert.equal(await page.locator(".track").count(),1);
   await page.locator('[data-view="lab"]').click();
+  await noOverflow(page,width,"lab");
+  await page.locator("#number").fill("42");assert.equal(await page.locator("#line").textContent(),"a = [42]");
   await page.locator("#next").click();assert.ok(await page.locator("#next").isDisabled());
   await page.locator('[data-predict="yes"]').click();await page.locator("#next").click();
   assert.equal(await page.locator("#line").textContent(),"a.append(20)");
+  assert.ok((await page.locator("#explain").textContent()).startsWith("Correct!"));
   await page.locator("#save-practice").click();await page.waitForFunction(()=>document.getElementById("practice-status").textContent.includes("Saved"));
   await page.locator('[data-view="data"]').click();await page.locator("#note").fill("Synthetic browser fixture");await page.locator("#save-note").click();
   await page.waitForFunction(()=>document.getElementById("event-count").textContent.startsWith("2 "));
@@ -33,6 +39,28 @@ try{
     const dl=page.waitForEvent("download");await page.locator("#export").click();const download=await dl;assert.ok(download.suggestedFilename().endsWith(".learning-backup.json"));const path=await download.path();
     await page.locator("#backup").setInputFiles(path);await page.locator("#pass").fill("synthetic-browser-passphrase");await page.locator("#preview").click();await page.waitForFunction(()=>!document.getElementById("merge").disabled);await page.locator("#merge").click();await page.waitForFunction(()=>document.getElementById("data-status").textContent.includes("Merged successfully"));
     assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
+    // A separate browser profile simulates a device with no prior progress.
+    const fresh=await browser.newContext({viewport:{width:390,height:800}});
+    try{
+      const restored=await fresh.newPage();await restored.goto(url+"/index.html");
+      await restored.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+      await restored.locator('[data-view="data"]').click();
+      assert.ok((await restored.locator("#event-count").textContent()).startsWith("0 "));
+      await restored.locator("#backup").setInputFiles(path);
+      await restored.locator("#pass").fill("incorrect-passphrase");
+      await restored.locator("#preview").click();
+      await restored.waitForFunction(()=>document.getElementById("import-preview").textContent.includes("Unable to restore"));
+      assert.ok(await restored.locator("#merge").isDisabled());
+      await restored.locator("#pass").fill("synthetic-browser-passphrase");
+      await restored.locator("#preview").click();
+      await restored.waitForFunction(()=>!document.getElementById("merge").disabled);
+      await restored.locator("#merge").click();
+      await restored.waitForFunction(()=>document.getElementById("event-count").textContent.startsWith("2 "));
+      await restored.reload();
+      await restored.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+      await restored.locator('[data-view="data"]').click();
+      assert.ok((await restored.locator("#event-count").textContent()).startsWith("2 "));
+    }finally{await fresh.close();}
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     await context.setOffline(true);await page.reload();await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await page.locator('[data-view="data"]').click();assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
     await context.setOffline(false);
