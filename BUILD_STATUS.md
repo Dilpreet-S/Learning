@@ -1,11 +1,11 @@
 # Build status
-## 0.2.0 — 2026-12-15 — Foundation F0
-- Generic architecture documented in ARCHITECTURE.md.
-- 29 broad curriculum tracks in curriculum/catalog.json; all explicitly planned, not authored lessons.
-- Pure dependency validation, independent diagnostic scoring and spaced repetition in src/learning-engine/core.mjs.
-- Nine direct synthetic JavaScript checks passed during authoring. Node test suite (nine core and three catalog checks) committed; full Node runner not yet verified. CI workflow committed; no workflow run returned at initial check.
-- Acceptance matrix in tests/ACCEPTANCE.md. No browser, offline, security, physical device or end-to-end test has been performed.
-- Diagnostic remains paused; no actual learner data published.
-- No classroom release or hosting deployment.
+## 0.3.0-dev — 2026-12-15 — F1 foundation preview, validation pending
+- F0: architecture, 29-track planned catalog, dependency validator, spaced repetition and independent scoring. GitHub Actions run 49494943826 succeeded.
+- F1: responsive generic Today/Roadmap/Visual lab/Data shell; interactive shared-list prototype with prediction, step/play/reset, custom input and counters. All catalog tracks remain planned; prototype is not a scored lesson.
+- IndexedDB event storage, explicit localStorage fallback, local note/practice event saving; schema v1 validation and conflict-rejecting merge. AES-256-GCM encrypted export/import with PBKDF2-SHA256 (600000 iterations), per-backup salt and nonce, authenticated header and no persisted passphrase.
+- Deterministic build script emits standalone course_sandbox.html and PWA index/manifest/icon/service worker. No hosted site, paid service or public deployment.
+- Initial F1 Node run 49495481407: 17/18 tests passed, including storage/crypto; one build-test assertion incorrectly matched inline JS text rather than an actual manifest link. Assertion corrected in 5bcd8e6434d5f83e5f85bedc9b4927bc72eaa118; corrected run not yet verified. Browser smoke suite configured for 360/390/430/1280px, visual interaction, persistence, encrypted merge and offline reload; results pending.
+- Remaining: verify corrected CI, browser tests, actual physical Android installation and airplane-mode restart, accessibility review, backup reminders/migrations, restore into a clean device, full mastery/retention UI and structured diagnostic state. Schema v1 rejects unknown versions; migration support is not implemented. Automatic cross-device sync is not implemented. No security audit claimed.
+- Diagnostic paused; no actual learner data or baseline published. No classroom release.
 
-Next: F1 generic responsive shell, persistence, encrypted backup and PWA build infrastructure using synthetic data. Personalized content and baseline follow explicit diagnostic resumption and completion. Refine coarse catalog prerequisites for each specialization before lesson authoring. Verify CI results; test actual released artifacts before claiming completion.
+Next: resolve F1 test failures and gaps, then obtain explicit diagnostic resumption before personalized content. Do not conflate a foundation preview with completed course. No hosting until authorized.
