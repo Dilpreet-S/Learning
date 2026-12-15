@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {validateCatalog,nextReview,scoreDiagnostic} from "../src/learning-engine/core.mjs";
+test("valid dependency graph",()=>assert.equal((()=>validateCatalog([{id:"a",title:"A",requires:[],priority:"P0",coverage:"planned"},{id:"b",title:"B",requires:["a"],priority:"P0",coverage:"planned"}])===true)(),true));
+test("cycle rejected",()=>assert.equal((()=>{try{validateCatalog([{id:"a",title:"A",requires:["a"],priority:"P0",coverage:"planned"}]);return false}catch{return true}})(),true));
+test("unknown prerequisite rejected",()=>assert.equal((()=>{try{validateCatalog([{id:"a",title:"A",requires:["x"],priority:"P0",coverage:"planned"}]);return false}catch{return true}})(),true));
+test("review progression",()=>assert.equal((()=>nextReview({stage:1,independent:true,correct:true,at:0}).dueAt===7*86400000)(),true));
+test("assisted recall resets interval",()=>assert.equal((()=>nextReview({stage:4,independent:false,correct:true,at:0}).intervalDays===1)(),true));
+test("review cap",()=>assert.equal((()=>nextReview({stage:5,independent:true,correct:true,at:0}).intervalDays===90)(),true));
+test("separate independent scoring",()=>assert.equal((()=>{const x=scoreDiagnostic([{id:"q1",domain:"python",status:"independent",correctness:1,reasoning:2},{id:"q2",domain:"python",status:"assisted",correctness:2,reasoning:2},{id:"q3",domain:"python",status:"skipped"}]).python;return x.correctnessPercent===50&&x.reasoningPercent===100&&x.assisted===1&&x.skipped===1})(),true));
+test("no invented score",()=>assert.equal((()=>scoreDiagnostic([{id:"q1",domain:"sql",status:"skipped"}]).sql.correctnessPercent===null)(),true));
+test("duplicate attempts rejected",()=>assert.equal((()=>{try{const a={id:"q",domain:"sql",status:"skipped"};scoreDiagnostic([a,a]);return false}catch{return true}})(),true));
