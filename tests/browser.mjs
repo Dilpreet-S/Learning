@@ -5,7 +5,7 @@ import {readFile} from "node:fs/promises";
 import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 execFileSync(process.execPath,["scripts/build.mjs"]);
-const allowed={"index.html":"text/html","course_sandbox.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml"};
+const allowed={"index.html":"text/html","course_sandbox.html":"text/html","recovery.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml"};
 const server=createServer(async(req,res)=>{const pathname=new URL(req.url,"http://localhost").pathname;if(pathname==="/index.html"){res.writeHead(308,{Location:"/"}).end();return;}const name=pathname.slice(1)||"index.html";if(!Object.hasOwn(allowed,name)){res.writeHead(404).end();return;}try{res.writeHead(200,{"Content-Type":allowed[name],"Cache-Control":"no-cache"});res.end(await readFile(new URL("../dist/"+name,import.meta.url)));}catch{res.writeHead(500).end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));const url="http://127.0.0.1:"+server.address().port;
 let browser;
@@ -67,6 +67,7 @@ try{
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     await context.setOffline(true);await page.goto(url+"/");await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await page.locator('[data-view="data"]').click();assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
     await context.setOffline(false);
+    await page.goto(url+"/recovery.html");await page.locator("#repair").click();await page.waitForURL("**/?repaired=1");await page.waitForFunction(()=>document.getElementById("storage-status")?.textContent.includes("IndexedDB"));await page.locator('[data-view="data"]').click();assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
   }
   assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
  }
