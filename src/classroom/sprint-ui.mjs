@@ -2,6 +2,7 @@
 const sprintRoot=()=> $("sprint-content");
 let sprintSession=null,sprintTimer=null,sprintEnd=0,sprintBusy=false,sprintDrafts={},sprintExplore=false,sprintBeforePreview=null;
 const SPRINT_DRAFT="learning-sprint-draft-v1";
+let sprintDisplayedContext=null,sprintParkContext=null,sprintJournalFilter="";
 const sprintTaskKey=d=>d.mode==="checkpoint"?"checkpoint:chapter-1-released":d.mode+":"+(d.mode==="lesson"?d.stop:d.ids[0]);
 const sprintEl=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 function sprintButton(label,fn,cls=""){const b=sprintEl("button",label,cls);b.type="button";b.onclick=fn;return b;}
@@ -48,7 +49,7 @@ function sprintBack(){
 }
 function sprintStatusFor(stop,p){if(p.completed.has(stop.id))return "Practice completed";if(stop.id===p.next?.id)return "Current stop";return "Available to preview";}
 function sprintPlanned(topic,w,heading){
- sprintLeavePreview();sprintPersist();show("sprint");const root=sprintRoot();root.replaceChildren();
+ sprintLeavePreview();sprintPersist();show("sprint");const root=sprintRoot();root.replaceChildren();sprintDisplayedContext={stop:"planned-w"+w+"-"+topic,topic,week:w,heading,mode:"planned"};
  const p=sprintPanel(root,topic);sprintText(p,"Week "+w+" · "+heading,"sprint-eyebrow");
  sprintText(p,"Planned · lesson not authored yet");sprintText(p,"This topic is on your five-month roadmap. It does not yet have a visual lab, exercises or a quiz.","muted");
  p.append(sprintButton("Back to Today",()=>{sprintRefresh();show("today");},"primary"));sprintOutlineRefresh();window.scrollTo(0,0);
@@ -64,8 +65,8 @@ function renderSprintMap(){
  week.append(sprintEl("summary","W"+w+" · "+heading));
  topics.forEach(topic=>{
  const s=SPRINT_STOPS.find(x=>x.title===topic);
- if(s){const unlocked=s.requires.every(x=>p.completed.has(x));const b=sprintButton(topic,()=>sprintExplore||!unlocked?sprintPreviewLesson(s.id):sprintOpen("lesson",s.id),"sprint-map-stop");b.classList.toggle("current",s.id===p.next?.id);b.append(sprintEl("small",sprintStatusFor(s,p)));week.append(b);}
- else {const line=sprintButton(topic,()=>sprintPlanned(topic,w,heading),"sprint-planned");line.append(sprintEl("small","Planned · outline only"));week.append(line);}
+ if(s){const unlocked=s.requires.every(x=>p.completed.has(x));const b=sprintButton(topic,()=>sprintExplore||!unlocked?sprintPreviewLesson(s.id):sprintOpen("lesson",s.id),"sprint-map-stop");b.classList.toggle("current",s.id===p.next?.id);b.append(sprintEl("small",sprintStatusFor(s,p)));week.append(b);const n=p.journal.filter(j=>j.mode==="scratch"&&j.stop===s.id).length;if(n)week.append(sprintButton(n+" parked thought"+(n===1?"":"s"),()=>sprintShowJournal(s.id),"sprint-topic-note"));}
+ else {const line=sprintButton(topic,()=>sprintPlanned(topic,w,heading),"sprint-planned");line.append(sprintEl("small","Planned · outline only"));week.append(line);const key="planned-w"+w+"-"+topic,n=p.journal.filter(j=>j.mode==="scratch"&&j.stop===key).length;if(n)week.append(sprintButton(n+" parked thought"+(n===1?"":"s"),()=>sprintShowJournal(key),"sprint-topic-note"));}
  });if(w===1){const cp=sprintCheckpointProgress(state.events);const b=sprintButton("Chapter 1 checkpoint",()=>sprintOpenCheckpoint(sprintExplore||!cp.ready),"sprint-map-stop");b.append(sprintEl("small",cp.passed?"Passed":cp.ready?"Ready · 6 questions":"Preview available"));week.append(b);sprintText(week,cp.percent+"% · released chapter","muted");}month.append(week);
  }root.append(month);
  });
@@ -153,10 +154,11 @@ function sprintOutlineRefresh(){
  });
  rail.hidden=!sprintOutlineItems.length||document.body.classList.contains("sprint-focus-active");sprintOutlineQueue();
 }
-function sprintOutlineView(view){if(view!=="sprint"){$("sprint-outline").hidden=true;sprintLastPageKey="";}else sprintOutlineRefresh();}
+function sprintOutlineView(view){if(view!=="sprint"){$("sprint-outline").hidden=true;sprintLastPageKey="";sprintDisplayedContext=null;}else sprintOutlineRefresh();}
 function renderSprint(){
  if(!sprintSession)return;const d=sprintSession;
  const key=[d.mode,d.stop,d.stage,d.mode==="checkpoint"||d.stage===2?d.index:"",!!d.preview,!!d.result].join(":");
+ sprintDisplayedContext=d.mode==="checkpoint"?{stop:"checkpoint-chapter-1",topic:"Chapter 1 checkpoint",mode:"checkpoint",question:d.index+1,trial:!!d.preview}:{stop:d.stop,topic:SPRINT_STOPS.find(s=>s.id===d.stop)?.title??d.stop,mode:d.mode,stage:d.stage,trace:d.trace,questionId:d.ids?.[d.index],trial:!!d.preview};
  renderSprintContent();sprintOutlineRefresh();
  if(key!==sprintLastPageKey){sprintLastPageKey=key;window.scrollTo(0,0);sprintOutlineQueue();}
 }
@@ -243,14 +245,55 @@ function renderSprintCheckpoint(){
  next=sprintButton(d.index===bank.length-1?"Submit quiz":"Next question →",async()=>{if(sprintBusy||!ready())return;if(d.index<bank.length-1){d.index++;sprintPersist();renderSprint();return;}sprintBusy=true;update();try{const result=sprintCheckpointGrade(d.quizAnswers,!!d.preview);if(!d.preview){if(!sprintCheckpointProgress(state.events).ready)throw Error("Finish the lessons before recording the quiz.");await add("assessment","python-foundations",JSON.stringify({format:"sprint-checkpoint-v1",chapter:"chapter-1-released",answers:result.items.map(({id,answer,reason,confidence})=>({id,answer,reason,confidence}))}));}d.result=result;sprintPersist();renderSprint();}catch(e){sprintText(p,e.message,"bad");}finally{sprintBusy=false;update();}},"primary");row.append(prev,next);p.append(row);update();
  p.append(sprintButton(d.preview?"Exit trial":"Pause & return",()=>{sprintLeavePreview();sprintPersist();sprintRefresh();show("today");}));
 }
-function renderSprintJournal(){
- const root=$("sprint-journal-list");if(!root)return;root.replaceChildren();const p=sprintProgress(state.events);
- if(!p.journal.length){sprintText(root,"No journal entries yet.");return;}
- for(const j of [...p.journal].reverse().slice(0,30)){const row=sprintEl("div",undefined,"sprint-journal-row");const s=SPRINT_STOPS.find(x=>x.id===j.stop);row.append(sprintEl("strong",(s?.title??"Parked thought")+" · "+new Date(j.at).toLocaleDateString()),sprintEl("p",String(j.body??"")));if(j.build?.source)row.append(sprintEl("pre",j.build.source,"sprint-code"));row.append(sprintButton("Export this entry",()=>exportSprintJournal(j)));root.append(row);}
+function sprintThoughtContext(){
+ if($("sprint").hidden||!sprintDisplayedContext)return {stop:"parked-thought",topic:"General thought",mode:"general"};
+ const context={...sprintDisplayedContext};
+ if(context.mode!=="planned"&&sprintSession){context.stage=sprintSession.stage;context.trace=sprintSession.trace;context.questionId=sprintSession.ids?.[sprintSession.index];if(context.mode==="checkpoint")context.question=sprintSession.index+1;}
+ return context;
 }
+function sprintNoteTopic(j){return j.context?.topic??SPRINT_STOPS.find(s=>s.id===j.stop)?.title??"General / older thought";}
+function sprintContextLabel(context){
+ if(!context)return "";
+ const stage=["Discover","Trace","Practice","Explain"][context.stage];
+ return [context.topic,stage,context.stage===1&&Number.isInteger(context.trace)?"Frame "+(context.trace+1):null,context.question?"Question "+context.question:null,context.trial?"Trial":null].filter(Boolean).join(" · ");
+}
+function sprintShowJournal(stop=""){
+ sprintJournalFilter=stop;renderSprintJournal();if(!$("sprint-journal-dialog").open)$("sprint-journal-dialog").showModal();
+}
+function sprintJumpToNote(j){
+ const context=j.context??{},s=SPRINT_STOPS.find(x=>x.id===j.stop);
+ $("sprint-journal-dialog").close();
+ if(s){
+  sprintPreviewLesson(s.id);const d=sprintSession;
+  if(Number.isInteger(context.stage)&&context.stage>=0&&context.stage<=3)d.stage=context.stage;
+  if(Number.isInteger(context.trace)&&context.trace>=0&&context.trace<s.trace.length)d.trace=context.trace;
+  if(context.questionId){const q=SPRINT_QUESTIONS.find(x=>x.id===context.questionId&&x.topic===s.id);if(q){const index=d.ids.indexOf(q.id);if(index>=0)d.index=index;else if(context.mode==="review"||context.mode==="booster"){d.mode=context.mode;d.ids=[q.id];d.index=0;}}}
+  renderSprint();window.scrollTo(0,0);
+ }else if(context.mode==="planned"&&typeof context.topic==="string"){sprintPlanned(context.topic,context.week,context.heading);}
+ else if(context.mode==="checkpoint"){sprintOpenCheckpoint(true);}
+}
+function renderSprintJournal(){
+ const root=$("sprint-journal-list");if(!root)return;root.replaceChildren();const p=sprintProgress(state.events),filter=$("sprint-journal-filter");
+ const topics=new Map(p.journal.map(j=>[j.stop,sprintNoteTopic(j)]));
+ filter.replaceChildren();const all=sprintEl("option","All topics");all.value="";filter.append(all);
+ for(const [id,title] of topics){const o=sprintEl("option",title);o.value=id;filter.append(o);}
+ if(!topics.has(sprintJournalFilter))sprintJournalFilter="";filter.value=sprintJournalFilter;
+ const rows=p.journal.filter(j=>!sprintJournalFilter||j.stop===sprintJournalFilter);
+ if(!rows.length){sprintText(root,"No journal entries yet.");return;}
+ for(const j of [...rows].reverse()){const row=sprintEl("div",undefined,"sprint-journal-row");row.append(sprintEl("strong",sprintNoteTopic(j)+" · "+new Date(j.at).toLocaleDateString()),sprintEl("small",sprintContextLabel(j.context)|| (j.mode==="scratch"?"Parked thought":"Learning entry"),"muted"),sprintEl("p",String(j.body??"")));if(j.build?.source)row.append(sprintEl("pre",j.build.source,"sprint-code"));if(SPRINT_STOPS.some(s=>s.id===j.stop)||j.context?.mode==="planned"||j.context?.mode==="checkpoint")row.append(sprintButton("Revisit topic",()=>sprintJumpToNote(j)));row.append(sprintButton("Export this entry",()=>exportSprintJournal(j)));root.append(row);}
+}
+function sprintDownloadReview(data,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function sprintReviewAttempts(p){return p.attempts.map(a=>{const q=SPRINT_QUESTIONS.find(q=>q.id===a.q);return {topic:q.topic,questionId:q.id,question:q.prompt,code:q.code,answer:q.choices[a.answer],correctAnswer:q.choices[q.correct],reason:q.mechanisms[a.reason],correctReason:q.mechanisms[q.reason],score:a.score,confidence:a.confidence,assisted:a.assisted,mode:a.mode,at:a.at};});}
 function exportSprintJournal(j){
- const p=sprintProgress(state.events);const data={format:"learning-review-submission-v1",topic:j.stop,mode:j.mode,explanation:j.body,appliedSolution:j.build??null,at:j.at,attempts:p.attempts.filter(a=>SPRINT_QUESTIONS.find(q=>q.id===a.q)?.topic===j.stop&&a.at<=j.at).map(a=>{const q=SPRINT_QUESTIONS.find(q=>q.id===a.q);return {question:q.prompt,answer:q.choices[a.answer],reason:q.mechanisms[a.reason],score:a.score,confidence:a.confidence,assisted:a.assisted,at:a.at};})};
- const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="learning-review-private.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const p=sprintProgress(state.events);sprintDownloadReview({format:"learning-review-submission-v1",topic:j.stop,context:j.context??null,mode:j.mode,explanation:j.body,appliedSolution:j.build??null,at:j.at,attempts:sprintReviewAttempts(p).filter(a=>a.topic===j.stop&&a.at<=j.at)},"learning-review-private.json");
+}
+function sprintExportMentorReview(){
+ const p=sprintProgress(state.events),cp=sprintCheckpointProgress(state.events);
+ const attempts=sprintReviewAttempts(p),schedule=[...sprintSchedule(p.attempts).values()].map(({q,dueAt,weak,stage})=>({questionId:q,dueAt,weak,stage}));
+ const data={format:"learning-mentor-review-v1",exportedAt:new Date().toISOString(),scope:"Committed learning history on this device, including synced records already received. No unsaved drafts, credentials or recovery codes. Guided evidence is not independent mastery.",completed:[...p.completed],availableLessons:SPRINT_STOPS.map(s=>({id:s.id,title:s.title})),next:p.next?.id??null,checkpoint:cp,attempts,recallSchedule:schedule,journal:p.journal,events:state.events};
+ sprintDownloadReview(data,"learning-mentor-review-"+sprintDay()+".json");
 }
 function stopSprintTimer(){if(sprintTimer!==null)clearInterval(sprintTimer);sprintTimer=null;sprintEnd=0;setText("sprint-timer-status","Timer off");}
 function initSprint(){
@@ -259,10 +302,10 @@ function initSprint(){
  $("sprint-map-toggle").onclick=()=>{const side=$("sprint-sidebar");side.hidden=!side.hidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));if(!side.hidden&&document.body.classList.contains("sprint-focus-active")){document.body.classList.remove("sprint-focus-active");$("sprint-focus").textContent="Focus mode";$("sprint-focus").setAttribute("aria-pressed","false");sprintOutlineRefresh();}};
  let mapWasHidden=false;$("sprint-focus").setAttribute("aria-pressed","false");$("sprint-focus").onclick=()=>{const side=$("sprint-sidebar"),on=!document.body.classList.contains("sprint-focus-active");if(on)mapWasHidden=side.hidden;document.body.classList.toggle("sprint-focus-active",on);side.hidden=on||mapWasHidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));$("sprint-focus").textContent=on?"Exit focus":"Focus mode";$("sprint-focus").setAttribute("aria-pressed",String(on));sprintOutlineRefresh();};
  if(matchMedia("(max-width: 760px)").matches){$("sprint-sidebar").hidden=true;$("sprint-map-toggle").setAttribute("aria-expanded","false");}
- $("sprint-park").onclick=()=>{try{$("sprint-thought").value=localStorage.getItem("learning-park-draft-v1")||"";}catch{}$("sprint-park-dialog").showModal();};
- $("sprint-thought").oninput=()=>{try{localStorage.setItem("learning-park-draft-v1",$("sprint-thought").value);}catch{}};
- $("sprint-park-save").onclick=async()=>{const body=$("sprint-thought").value.trim();if(!body)return;$("sprint-park-save").disabled=true;try{await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:"parked-thought",mode:"scratch",body}));$("sprint-thought").value="";try{localStorage.removeItem("learning-park-draft-v1");}catch{}$("sprint-park-dialog").close();}catch(e){setText("sprint-park-error",e.message);}finally{$("sprint-park-save").disabled=false;}};
- $("sprint-journal").onclick=()=>{renderSprintJournal();$("sprint-journal-dialog").showModal();};
+ $("sprint-park").onclick=()=>{sprintParkContext=sprintThoughtContext();try{const raw=localStorage.getItem("learning-park-draft-v1");if(raw){let draft;try{draft=JSON.parse(raw);}catch{}if(draft&&typeof draft.body==="string"&&draft.context?.stop){$("sprint-thought").value=draft.body;sprintParkContext=draft.context;}else $("sprint-thought").value=raw;}else $("sprint-thought").value="";}catch{}setText("sprint-park-context",sprintContextLabel(sprintParkContext));$("sprint-park-dialog").showModal();};
+ $("sprint-thought").oninput=()=>{try{localStorage.setItem("learning-park-draft-v1",JSON.stringify({body:$("sprint-thought").value,context:sprintParkContext}));}catch{}};
+ $("sprint-park-save").onclick=async()=>{const body=$("sprint-thought").value.trim();if(!body)return;$("sprint-park-save").disabled=true;try{await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:sprintParkContext?.stop??"parked-thought",mode:"scratch",body,context:sprintParkContext}));$("sprint-thought").value="";try{localStorage.removeItem("learning-park-draft-v1");}catch{}$("sprint-park-dialog").close();}catch(e){setText("sprint-park-error",e.message);}finally{$("sprint-park-save").disabled=false;}};
+ $("sprint-journal").onclick=()=>sprintShowJournal();$("sprint-journal-filter").onchange=()=>{sprintJournalFilter=$("sprint-journal-filter").value;renderSprintJournal();};$("sprint-journal-all").onclick=()=>sprintShowJournal();$("sprint-review-export").onclick=sprintExportMentorReview;
  $("sprint-timer-start").onclick=()=>{stopSprintTimer();const minutes=Number($("sprint-timer-minutes").value);if(![10,15,25].includes(minutes))return;sprintEnd=Date.now()+minutes*60000;setText("sprint-timer-status","Focus sprint running");sprintTimer=setInterval(()=>{if(Date.now()>=sprintEnd){stopSprintTimer();setText("sprint-timer-status","Time for a short break, if you want.");}},500);};
  $("sprint-timer-stop").onclick=stopSprintTimer;
  $("sprint-timer-toggle").onclick=()=>{$("sprint-timer-dialog").showModal();};
