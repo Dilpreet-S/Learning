@@ -96,3 +96,5 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 .vw-switches button small{font-size:.69rem;color:var(--muted)}.vw-switches button strong{font-size:1.1rem}
 @media(max-width:500px){.vw-inputs{gap:6px}.vw-input{flex-basis:100%}.vw-canvas{padding:2px}.vw-switches{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vw-switches button{min-height:48px}.vw-mode button{font-size:.9rem}.visual-world-svg .vw-code{font-size:12px}}
 
+
+.visual-world-svg .vw-small{font-size:12px}
