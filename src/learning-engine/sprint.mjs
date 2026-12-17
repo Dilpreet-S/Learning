@@ -158,3 +158,28 @@ export function sprintCheckBuild(stop,source){
  const usesRule=b.kind==="number"||stop==="execution-02"?b.kind==="number"||/print\(\s*(?:9\s*\+\s*4|4\s*\+\s*9)\s*\)/.test(source):/int\(\s*['"]7['"]\s*\)\s*\+\s*int\(\s*['"]6['"]\s*\)|int\(\s*['"]6['"]\s*\)\s*\+\s*int\(\s*['"]7['"]\s*\)/.test(source);
  return {correct:correct&&usesRule,output,expected:b.expected,why:!correct?"Compare your displayed result with the required output.":!usesRule?"The result matches, but the task requires computing it from the inputs rather than hard-coding it.":"Your calculation produces the requested output."};
 }
+
+// Checkpoint bank is separate from the daily practice pool.
+export const SPRINT_CHECKPOINT=[
+ Q("cp-c1","computation-01","predict",2,"A library needs total returned books. Which rule answers its request?","Morning: 6 books\nEvening: 9 books",["6 + 9","(6 + 9) / 2","9 - 6"],0,["The goal includes both batches.","Every request needs a mean.","Only the larger batch matters."],0,"A total combines both batches: 15."),
+ Q("cp-c2","computation-01","flaw",2,"A report correctly calculates 10, but the requested result was the average of 3 and 7. What failed?","Inputs: 3, 7\nRule: addition\nOutput: 10",["The machine cannot add.","The chosen rule did not match the requested result.","The output is necessarily a string."],1,["The computation can be correct while the goal is unmet.","All correct arithmetic satisfies any goal.","Changing the display changes the rule."],0,"The sum is correct arithmetic, but the requested average is 5."),
+ Q("cp-x1","execution-02","predict",2,"What appears in the terminal, in order?","print(6 + 7)\nprint(2)",["2 then 13","13 then 2","6 then 7"],1,["Evaluate each argument, then print in statement order.","The second line runs first.","print shows individual operands."],0,"The first expression evaluates to 13; the second prints 2."),
+ Q("cp-x2","execution-02","flaw",2,"Which change displays the first expression's result too?","5 + 6\nprint(4)",["Leave it unchanged.","Replace it with print(5 + 6).","Replace it with print(4)."],1,["Evaluation alone does not display a value in a script.","Every expression prints automatically.","The last line prints all earlier values."],0,"The expression must be passed to print to display 11."),
+ Q("cp-r1","representation-03","predict",2,"What is displayed?","print('4' + '9')",["13","49","Error"],1,["Two strings concatenate.","The quotes disappear before evaluation.","+ always performs integer addition."],0,"The result is the string 49."),
+ Q("cp-r2","representation-03","flaw",3,"Which program prints the numeric sum of the two text inputs?","Counts: '3' and '8'",["print('3' + '8')","print(int('3') + '8')","print(int('3') + int('8'))"],2,["Convert both inputs to integers before adding.","Convert only the first operand.","Adding strings always returns an integer."],0,"Both strings convert to integers, producing 11.")
+];
+export const SPRINT_CHECKPOINT_PASS=11;
+export function sprintCheckpointGrade(answers){
+ if(!answers||typeof answers!=="object")throw Error("Complete all checkpoint questions.");
+ const items=SPRINT_CHECKPOINT.map(q=>{const a=answers[q.id];if(!a)throw Error("Complete all checkpoint questions.");return {id:q.id,answer:a.answer,reason:a.reason,confidence:a.confidence,...sprintGrade(q,a.answer,a.reason,a.confidence,false)};});
+ const score=items.reduce((n,a)=>n+a.score,0),total=SPRINT_CHECKPOINT.length*2;
+ return {items,score,total,passed:score>=SPRINT_CHECKPOINT_PASS};
+}
+export function sprintCheckpointProgress(events){
+ const completed=sprintProgress(events).completed;
+ const attempts=sprintRecords(events,"sprint-checkpoint-v1").flatMap(a=>{
+  try{if(a.chapter!=="chapter-1-released")return [];const result=sprintCheckpointGrade(Object.fromEntries(a.answers.map(x=>[x.id,x])));return [{...result,at:a.at,eventId:a.eventId}];}catch{return [];}
+ });
+ const ready=SPRINT_STOPS.every(s=>completed.has(s.id)),passed=ready&&attempts.some(a=>a.passed),steps=SPRINT_STOPS.length+1;
+ return {ready,passed,attempts,latest:attempts.at(-1)??null,best:attempts.length?Math.max(...attempts.map(a=>a.score)):null,completed:completed.size,steps,percent:Math.round(100*(completed.size+Number(passed))/steps)};
+}
