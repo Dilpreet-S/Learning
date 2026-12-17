@@ -1,0 +1,112 @@
+// Original, generic curriculum. No personal data or external runtime.
+export const SPRINT_INTERVALS=[1,3,7,16,35];
+export const SPRINT_REVIEW_CAP=6;
+export const SPRINT_STOPS=[
+{id:"computation-01",title:"From problem to computation",minutes:12,requires:[],objective:"Turn an everyday problem into inputs, rules and an output.",why:"Before writing code, an engineer must know exactly what the result should mean.",story:"A team receives 8 valid records in the morning and 5 in the afternoon. It needs the total number of valid records. A computer cannot infer the goal: we have to specify the inputs, the rule and the required output.",rule:"Computation transforms inputs into outputs by following explicit rules.",bridge:"Next, see how a program follows those rules one instruction at a time.",vocab:[["input","Information supplied to a computation","The two record counts are inputs."],["algorithm","A finite, well-defined sequence of steps for solving a problem","Read counts, add them, report the total."],["output","The result produced by the computation","The total is the output."]],trace:[
+{label:"Input",code:"Morning: 8\nAfternoon: 5",cells:[["Morning","8"],["Afternoon","5"],["Rule","Not applied"],["Output","Not computed"]],changed:[0,1],caption:"The two counts are given. No result exists yet."},
+{label:"Process",code:"Add the two counts: 8 + 5",cells:[["Morning","8"],["Afternoon","5"],["Rule","Add"],["Output","13"]],changed:[2,3],caption:"Addition transforms the two inputs into one total."},
+{label:"Output",code:"Report total: 13",cells:[["Morning","8"],["Afternoon","5"],["Rule","Add"],["Output","13 records"]],changed:[3],caption:"The result is now reported with its meaning: a count of records."}],
+edge:{question:"What if the request asks for the average instead?",explanation:"The same inputs can produce different outputs. The rule must match the goal: add then divide by the number of counts. A total and an average answer different questions.",cells:[["Total","13"],["Average","6.5"]]},
+apply:"A monitoring service has 4 successful checks and 3 failed checks. The requirement is total checks, not successful checks.",example:"Input: 4 successful, 3 failed. Rule: add both. Output: 7 checks.",explain:"Explain why defining the output before writing the algorithm prevents a wrong result."},
+{id:"execution-02",title:"How a program follows instructions",minutes:14,requires:["computation-01"],objective:"Predict the output of a short Python program by tracing its execution.",why:"An algorithm is an idea; a program expresses that idea as instructions a machine can execute.",story:"We have the rule for totaling records. Now we need Python to evaluate it and display the result. Python evaluates an expression inside print(), then print displays that value. In these simple straight-line programs, statements execute in order.",rule:"Trace straight-line code in order; Python evaluates an expression before passing its value to print().",bridge:"Next, understand why the same-looking characters can represent different kinds of information.",vocab:[["program","Instructions written in a form a computer can execute","A Python program implements an algorithm."],["expression","Code evaluated to produce a value","8 + 5 evaluates to 13."],["function call","An instruction to invoke a function","print(13) displays 13."]],trace:[
+{label:"Read line 1",code:"print(8 + 5)\nprint(2 + 3)",cells:[["Current line","1"],["Expression","8 + 5"],["Value","Not evaluated"],["Displayed output","—"]],changed:[0,1],caption:"Python starts with the first statement. The parentheses contain the expression to evaluate."},
+{label:"Evaluate and print",code:"print(8 + 5)\nprint(2 + 3)",cells:[["Current line","1"],["Expression","8 + 5"],["Value","13"],["Displayed output","13"]],changed:[2,3],caption:"The expression evaluates to 13; print displays it."},
+{label:"Next statement",code:"print(8 + 5)\nprint(2 + 3)",cells:[["Current line","2"],["Expression","2 + 3"],["Value","5"],["Displayed output","13\n5"]],changed:[0,1,2,3],caption:"The next statement runs. print normally ends with a newline."}],
+edge:{question:"Does writing 8 + 5 alone display 13?",explanation:"In a Python script, an expression statement can evaluate to a value without printing it. An interactive REPL may echo the value; our examples model a script. Use print(8 + 5) to display it.",cells:[["Script: 8 + 5","No displayed output"],["Script: print(8 + 5)","13"]]},
+apply:"A monitoring script must display the total number of checks first, then the number of failures.",example:"print(4 + 3)\nprint(3)",explain:"Explain the difference between evaluating an expression and displaying its result."},
+{id:"representation-03",title:"Numbers, text and representation",minutes:15,requires:["execution-02"],objective:"Distinguish numeric values from text and explain why their operations differ.",why:"Data arrives from systems in different forms. Treating a number as text can silently produce a wrong result.",story:"Two counts arrive as text: '8' and '5'. The characters look like numbers, but Python treats quoted values as strings. An unquoted whole number is an integer. Python uses the types of operands to determine what + does.",rule:"With two integers, + adds; with two strings, + concatenates (joins the text).",bridge:"Next, names and variables let us refer to these values without repeating them.",vocab:[["integer","A whole-number value","8 is an integer."],["string","An ordered sequence of Unicode characters","'8' is a string containing one character."],["type","A category of value that determines supported operations","int and str support different forms of +."],["conversion","Creating a value of a different type when valid","int('8') produces the integer 8."]],trace:[
+{label:"Integers",code:"print(8 + 5)",cells:[["Left operand","8 · int"],["Right operand","5 · int"],["Operation","Numeric addition"],["Output","13"]],changed:[0,1,2,3],caption:"Two integer operands produce an integer sum."},
+{label:"Strings",code:"print('8' + '5')",cells:[["Left operand","'8' · str"],["Right operand","'5' · str"],["Operation","String concatenation"],["Output","85"]],changed:[0,1,2,3],caption:"Quotes make string literals. The plus operator joins these two strings."},
+{label:"Convert then add",code:"print(int('8') + int('5'))",cells:[["Left operand","8 · int"],["Right operand","5 · int"],["Operation","Convert, then add"],["Output","13"]],changed:[0,1,2,3],caption:"int converts each numeric string before addition. This changes the type of the resulting value."}],
+edge:{question:"What if a value cannot be converted?",explanation:"int('eight') raises ValueError because 'eight' is not a valid integer literal for int. A robust program needs to validate or handle bad input. We will learn exception handling later.",cells:[["int('8')","8"],["int('eight')","ValueError"]]},
+apply:"A CSV file contains the counts '12' and '3' as text. Display the numeric total, not the joined text.",example:"print(int('12') + int('3'))",explain:"Explain why adding two quoted counts can silently produce the wrong result and how conversion fixes it."}
+];
+export const SPRINT_WEEKS=[
+[1,"Computation and Python execution",["From problem to computation","How a program follows instructions","Numbers, text and representation","Names and variables"]],
+[2,"Expressions and decisions",["Operators and data types","Boolean logic","Conditions and branching"]],
+[3,"Repetition and collections",["Loops and accumulation","Strings, lists and indexing","References, mutation and copying"]],
+[4,"Functions and debugging",["Functions, scope and return","Exceptions and testing","Modular programs"]],
+[5,"Arrays and hashing",["Complexity and growth","Arrays and strings","Hash maps and sets"]],
+[6,"Linear structures",["Stacks and queues","Linked lists","Binary search and sorting"]],
+[7,"Recursive structures",["Recursion and call stack","Trees and heaps","Graphs and traversal"]],
+[8,"Math and cumulative practice",["Vectors and matrices","Probability and statistics","DSA review"]],
+[9,"Algorithm patterns",["Two pointers and sliding window","Prefix sums and intervals","Greedy and binary search"]],
+[10,"Search and optimization",["Backtracking","Dynamic programming","Graph algorithms"]],
+[11,"SQL and data",["Joins and aggregation","Window functions and query plans","Data pipelines"]],
+[12,"ML foundations",["Features and targets","Regression and classification","Loss and gradients"]],
+[13,"Evaluation and statistics",["Metrics and validation","Overfitting and leakage","ML practice"]],
+[14,"Neural networks",["Neurons and activation","Backpropagation","Training"]],
+[15,"Language models",["Tokenization and embeddings","Attention and transformers","Inference"]],
+[16,"Retrieval and RAG",["Indexing and ranking","Chunking and retrieval","Evaluation and grounding"]],
+[17,"Agents and integration",["Tool calls and state","MCP and permissions","Failure handling"]],
+[18,"Systems foundations",["HTTP and APIs","Databases and caches","Queues and scaling"]],
+[19,"Deployment and MLOps",["Packaging and deployment","Monitoring and drift","Reliability and security"]],
+[20,"Project implementation",["Problem and baseline","Implementation and experiments","Testing and documentation"]],
+[21,"Interview consolidation",["Coding and SQL mocks","ML and system design mocks","Weak-area revision"]],
+[22,"Interview readiness",["Timed practice","Project explanation","Applications and next steps"]]
+];
+export const SPRINT_MONTHS=[["Foundations",1,4],["Data structures and math",5,8],["Algorithms, SQL and ML",9,13],["Applied AI and LLMs",14,17],["Systems and interview readiness",18,22]];
+// Prompts use separate objective answer and mechanism checks. All are original.
+const Q=(id,topic,kind,level,prompt,code,choices,correct,mechanisms,reason,why,py=null,stdout=null)=>({id,topic,kind,level,prompt,code,choices,correct,mechanisms,reason,why,py,stdout});
+export const SPRINT_QUESTIONS=[
+Q("c-p1","computation-01","predict",1,"What is the total number of checks?","4 successful checks, 3 failed checks",["4","7","3"],1,["Add both counts because both are included in total.","Use only the successful checks.","Subtract failures from successes."],0,"Total checks includes both categories: 4 + 3 = 7."),
+Q("c-f1","computation-01","flaw",1,"The goal is total records. What is wrong?","Inputs: 6 valid records, 2 invalid records\nRule: report only valid records",["The rule excludes part of the required total.","The inputs must be strings.","The rule must use multiplication."],0,["A rule must implement the requested output.","All algorithms require multiplication.","Outputs are always equal to inputs."],0,"The output definition says total, so the rule must include both counts."),
+Q("c-e1","computation-01","explain",1,"Which statement correctly describes an algorithm?","Goal: count records from two batches",["A programming language","A defined sequence of steps to solve the problem","Only the final number"],1,["An algorithm is distinct from its implementation.","An algorithm must be Python code.","An algorithm is a stored output."],0,"An algorithm specifies the steps; a program can implement them."),
+Q("c-p2","computation-01","predict",2,"Choose a rule for the remaining checks.","Total checks: 14\nCompleted checks: 9\nGoal: remaining checks",["14 + 9","9 - 14","14 - 9"],2,["Remaining equals total minus completed.","Always add input values.","Subtract total from completed."],0,"The goal determines the operation: 14 - 9 = 5."),
+Q("c-f2","computation-01","flaw",2,"What is missing from this problem specification?","Inputs: 10, 5\nRule: calculate the result",["The output goal and the operation","A different pair of numbers","A Python installation"],0,["Inputs alone do not determine what to compute.","Every two-number problem is addition.","The computer chooses the goal."],0,"We need a precise goal and rule, not just numbers."),
+Q("c-p3","computation-01","predict",3,"A system counts 9 and 6 records. Find the average per batch.","Two batches; equal weight; average requested",["15","7.5","3"],1,["Add the two counts, then divide by two.","Subtract one count from the other.","Report the total only."],0,"The mean of two equally weighted values is their sum divided by two."),
+Q("x-p1","execution-02","predict",1,"What is displayed, in order?","print(4 + 3)\nprint(3)",["7 then 3","3 then 7","4 then 3"],0,["Each expression is evaluated, then printed in statement order.","Python runs the second statement first.","print displays only the first operand."],0,"First 4 + 3 evaluates to 7; then the next statement prints 3.","print(4 + 3)\nprint(3)","7\n3\n"),
+Q("x-f1","execution-02","flaw",1,"Why does this script show no output?","8 + 5",["The expression is invalid.","The value is evaluated but not passed to print.","Python cannot add integers."],1,["Evaluation and display are different actions.","All expressions automatically display in scripts.","The plus sign always causes an error."],0,"An expression statement can evaluate without displaying. A script needs print here.","8 + 5",""),
+Q("x-e1","execution-02","explain",1,"What happens before print displays a result?","print(2 + 6)",["Python displays the source code.","Python evaluates the expression 2 + 6.","Python executes the line twice."],1,["A function receives evaluated argument values.","print receives the unevaluated characters.","A plus expression is a statement order marker."],0,"The argument expression is evaluated before the function call.","print(2 + 6)","8\n"),
+Q("x-p2","execution-02","predict",2,"Which output appears first?","print(9 + 1)\nprint(4 + 2)",["6","10","9"],1,["Straight-line statements run in order.","Smaller expressions always run first.","The last statement always runs first."],0,"Line one displays 10; line two displays 6.","print(9 + 1)\nprint(4 + 2)","10\n6\n"),
+Q("x-f2","execution-02","flaw",2,"Which instruction should replace the first line to show the total?","4 + 6\nprint(2)",["print(4 + 6)","4 + 6","print(2)"],0,["The expression must be passed to print to display its result.","A bare expression always prints in a script.","The second line prints the first result."],0,"Use print(4 + 6) before printing 2.","print(4 + 6)\nprint(2)","10\n2\n"),
+Q("x-p3","execution-02","predict",3,"Which two lines display total records, then failed records?","Successful: 11; failed: 4",["print(4)\nprint(11 + 4)","print(11 + 4)\nprint(4)","11 + 4\nprint(4)"],1,["The first statement must print the total and the second the failures.","The first statement needs no display call.","Display failures before the total."],0,"The output order is part of the requirement.","print(11 + 4)\nprint(4)","15\n4\n"),
+Q("r-p1","representation-03","predict",1,"What does Python display?","print('8' + '5')",["13","85","Error"],1,["Both operands are strings, so + joins them.","Quotes do not affect type.","+ always performs arithmetic."],0,"The string values are joined, so the displayed characters are 85.","print('8' + '5')","85\n"),
+Q("r-f1","representation-03","flaw",1,"How do you produce a numeric total?","print('12' + '3')",["print(int('12') + int('3'))","print('12' + '3')","print('12' + 3)"],0,["Convert both strings to integers before adding.","Convert only one operand.","Two strings are automatically numbers."],0,"Convert both operands so + uses integer addition.","print(int('12') + int('3'))","15\n"),
+Q("r-e1","representation-03","explain",1,"Why is 8 different from '8' in Python?","8     '8'",["They always behave identically.","The quotes create a string literal rather than an integer literal.","Quotes are comments."],1,["The types determine supported operations.","The font determines the type.","Python cannot store text."],0,"8 is an int value; '8' is a str value."),
+Q("r-p2","representation-03","predict",2,"Predict the displayed value.","print(int('9') + int('4'))",["94","13","Error"],1,["int creates integer values from valid numeric strings.","int joins two strings.","int displays its input without conversion."],0,"Both strings convert successfully and integer addition returns 13.","print(int('9') + int('4'))","13\n"),
+Q("r-f2","representation-03","flaw",2,"What happens when this script runs?","print(int('eight'))",["It displays 8.","It displays eight.","It raises ValueError."],2,["The text is not a valid integer representation for int.","All words automatically convert to numbers.","print turns invalid text into zero."],0,"The conversion fails before print receives a value."),
+Q("r-p3","representation-03","predict",3,"Select the program that displays the numeric total first, then the original text joined.","Text inputs: '6', '4'",["print('6' + '4')\nprint(int('6') + int('4'))","print(int('6') + int('4'))\nprint('6' + '4')","print('6' + '4')\nprint('6' + '4')"],1,["Use integer conversion for the first expression and concatenation for the second.","Both statements must use the same operand type.","Print always converts text to an integer."],0,"The first line displays 10; the second displays 64.","print(int('6') + int('4'))\nprint('6' + '4')","10\n64\n")
+];
+export const sprintDay=(at=Date.now())=>{const d=new Date(at);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+function sprintRecords(events,format){return events.flatMap(e=>{try{const p=JSON.parse(e.text);return p.format===format?[{...p,at:e.at,eventId:e.id,provenance:e.provenance}]:[];}catch{return [];}}).sort((a,b)=>a.at-b.at||a.eventId.localeCompare(b.eventId));}
+export function sprintProgress(events){
+ const attempts=sprintRecords(events,"sprint-attempt-v1").filter(a=>SPRINT_QUESTIONS.some(q=>q.id===a.q)&&[0,1,2].includes(a.score)&&[1,2,3,4,5].includes(a.confidence));
+ const completed=new Set(sprintRecords(events,"sprint-stop-v1").filter(a=>SPRINT_STOPS.some(s=>s.id===a.stop)).map(a=>a.stop));
+ const journal=sprintRecords(events,"sprint-journal-v1");
+ const next=SPRINT_STOPS.find(s=>!completed.has(s.id))??null;
+ return {attempts,completed,journal,next};
+}
+export function sprintGrade(q,answer,reason,confidence,assisted){
+ if(!q||!Number.isInteger(answer)||answer<0||answer>=q.choices.length||!Number.isInteger(reason)||reason<0||reason>=q.mechanisms.length||![1,2,3,4,5].includes(confidence))throw Error("Choose an answer, a reason and confidence.");
+ return {answerCorrect:answer===q.correct,reasonCorrect:reason===q.reason,score:Number(answer===q.correct)+Number(reason===q.reason),confidence,assisted:!!assisted};
+}
+export function sprintSchedule(attempts){
+ const map=new Map();
+ for(const a of attempts){const old=map.get(a.q),strong=a.score===2&&a.confidence>=3&&!a.assisted;
+  const stage=strong&&old&&a.at>=old.dueAt&&a.mode==="review"?Math.min(old.stage+1,SPRINT_INTERVALS.length-1):strong&&old?old.stage:0;
+  // Early practice cannot push a due review into the future; weak attempts reset to one day.
+  const dueAt=strong&&old&&!(a.at>=old.dueAt&&a.mode==="review")?old.dueAt:a.at+SPRINT_INTERVALS[stage]*86400000;
+  map.set(a.q,{q:a.q,stage,dueAt,weak:!strong,last:a});
+ }
+ return map;
+}
+export function sprintWarmup(events,at=Date.now()){
+ const p=sprintProgress(events),today=sprintDay(at),used=new Set(p.attempts.filter(a=>a.mode==="review"&&sprintDay(a.at)===today).map(a=>a.q));
+ const left=Math.max(0,SPRINT_REVIEW_CAP-used.size);
+ return [...sprintSchedule(p.attempts).values()].filter(x=>x.dueAt<=at&&!used.has(x.q)).sort((a,b)=>Number(b.weak)-Number(a.weak)||a.dueAt-b.dueAt||a.q.localeCompare(b.q)).slice(0,left).map(x=>SPRINT_QUESTIONS.find(q=>q.id===x.q));
+}
+export function sprintBooster(events,at=Date.now()){
+ const p=sprintProgress(events);if(p.attempts.some(a=>a.mode==="booster"&&sprintDay(a.at)===sprintDay(at)))return null;
+ const pool=SPRINT_QUESTIONS.filter(q=>p.completed.has(q.topic));if(!pool.length)return null;
+ const latest=new Map(),levels=new Map();
+ for(const a of p.attempts){latest.set(a.q,a);const q=SPRINT_QUESTIONS.find(x=>x.id===a.q);if(!q)continue;
+  if(a.mode==="booster"){const n=levels.get(q.topic)??1;levels.set(q.topic,a.score===2&&a.confidence>=3&&!a.assisted?Math.min(3,n+1):Math.max(1,n-1));}
+ }
+ const schedule=sprintSchedule(p.attempts);
+ return pool.filter(q=>q.level<=(levels.get(q.topic)??1)).sort((a,b)=>{
+  const priority=q=>{const x=schedule.get(q.id);return x?.weak&&x.dueAt<=at?0:!latest.has(q.id)?1:2;};
+  return priority(a)-priority(b)||((latest.get(a.id)?.at??0)-(latest.get(b.id)?.at??0))||b.level-a.level||a.id.localeCompare(b.id);
+ })[0]??null;
+}
+export function sprintNextReview(events){const p=sprintProgress(events);return [...sprintSchedule(p.attempts).values()].sort((a,b)=>a.dueAt-b.dueAt)[0]?.dueAt??null;}
