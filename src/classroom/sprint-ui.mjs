@@ -51,7 +51,7 @@ function sprintPlanned(topic,w,heading){
  sprintLeavePreview();sprintPersist();show("sprint");const root=sprintRoot();root.replaceChildren();
  const p=sprintPanel(root,topic);sprintText(p,"Week "+w+" · "+heading,"sprint-eyebrow");
  sprintText(p,"Planned · lesson not authored yet");sprintText(p,"This topic is on your five-month roadmap. It does not yet have a visual lab, exercises or a quiz.","muted");
- p.append(sprintButton("Back to Today",()=>{sprintRefresh();show("today");},"primary"));
+ p.append(sprintButton("Back to Today",()=>{sprintRefresh();show("today");},"primary"));sprintOutlineRefresh();window.scrollTo(0,0);
 }
 function renderSprintMap(){
  const root=$("sprint-map");if(!root)return;const p=sprintProgress(state.events);const open=new Set([...root.querySelectorAll("details[open]")].map(e=>e.dataset.mapKey));const initial=!root.childElementCount;root.replaceChildren();
@@ -126,7 +126,41 @@ function sprintChoice(root,label,choices,key,a,onChange,correctIndex){
  choices.forEach((choice,i)=>{const l=sprintEl("label",undefined,"sprint-choice");const input=document.createElement("input");input.type="radio";input.name="sprint-"+key;input.value=String(i);input.checked=a[key]===i;input.disabled=!!a.checked;
  input.onchange=()=>{a[key]=i;sprintPersist();onChange();};l.append(input,sprintEl("span",choice));if(a.checked&&(a[key]===i||i===correctIndex)){const correct=i===correctIndex;l.classList.add(correct?"choice-good":"choice-bad");l.append(sprintEl("small",a[key]===i?(correct?"Your choice · Correct":"Your choice · Incorrect"):"Correct choice",correct?"sprint-correct-text":""));}fs.append(l);});root.append(fs);
 }
+// The page outline tracks actual DOM sections, not assessment completion.
+let sprintOutlineItems=[],sprintOutlineFrame=0,sprintLastPageKey="";
+function sprintOutlineMark(){
+ sprintOutlineFrame=0;const rail=$("sprint-outline");if(!rail||rail.hidden||!sprintOutlineItems.length)return;
+ const line=$("classroom-top").getBoundingClientRect().bottom+105;
+ let active=0;for(let i=0;i<sprintOutlineItems.length;i++){if(sprintOutlineItems[i].target.getBoundingClientRect().top<=line)active=i;}
+ const bottom=document.documentElement.scrollHeight-innerHeight-window.scrollY;
+ if(bottom<=3&&window.scrollY>0){for(let i=active;i<sprintOutlineItems.length;i++){if(sprintOutlineItems[i].target.getBoundingClientRect().top<innerHeight-40)active=i;}}
+ sprintOutlineItems.forEach((item,i)=>{if(i===active)item.button.setAttribute("aria-current","location");else item.button.removeAttribute("aria-current");});
+ setText("sprint-outline-position",(active+1)+" / "+sprintOutlineItems.length);
+}
+function sprintOutlineQueue(){if(!sprintOutlineFrame)sprintOutlineFrame=requestAnimationFrame(sprintOutlineMark);}
+function sprintOutlineRefresh(){
+ const rail=$("sprint-outline"),root=sprintRoot(),links=$("sprint-outline-links");sprintOutlineItems=[];links.replaceChildren();
+ if($("sprint").hidden||!root.childElementCount){rail.hidden=true;return;}
+ const selectors=[
+ [".sprint-lesson-head","Lesson overview"],[".chapter-story","The story"],[".vw-controls-panel","Change the inputs"],[".vw-canvas","Interactive visual"],[".vw-player","Playback controls"],[".chapter-result","Your result"],
+ [".vw-deeper",null],[".sprint-card > h2",null],[".sprint-card > fieldset",null],[".sprint-card > details",null],[".sprint-feedback","Feedback"],["[data-outline]",null],[".chapter-transition","What comes next"]
+ ];
+ const nodes=new Map();for(const [selector,label] of selectors){for(const el of root.querySelectorAll(selector)){if(nodes.has(el))continue;const name=label??el.dataset.outline??el.querySelector(":scope > summary, :scope > legend")?.textContent??el.textContent;if(name&&name.trim())nodes.set(el,name.trim().slice(0,80));}}
+ const ordered=[...nodes.entries()].sort(([a],[b])=>a===b?0:a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+ ordered.forEach(([target,label],i)=>{
+ const button=sprintButton(label,()=>{if(target.tagName==="DETAILS")target.open=true;if(!matchMedia("(min-width: 1100px)").matches)$("sprint-outline-details").open=false;target.scrollIntoView({block:"start",behavior:"instant"});sprintOutlineQueue();},"sprint-outline-link");
+ target.classList.add("sprint-outline-target");target.id=target.id||"sprint-page-part-"+i;button.setAttribute("aria-controls",target.id);links.append(button);sprintOutlineItems.push({target,button});
+ });
+ rail.hidden=!sprintOutlineItems.length||document.body.classList.contains("sprint-focus-active");sprintOutlineQueue();
+}
+function sprintOutlineView(view){if(view!=="sprint"){$("sprint-outline").hidden=true;sprintLastPageKey="";}else sprintOutlineRefresh();}
 function renderSprint(){
+ if(!sprintSession)return;const d=sprintSession;
+ const key=[d.mode,d.stop,d.stage,d.mode==="checkpoint"||d.stage===2?d.index:"",!!d.preview,!!d.result].join(":");
+ renderSprintContent();sprintOutlineRefresh();
+ if(key!==sprintLastPageKey){sprintLastPageKey=key;window.scrollTo(0,0);sprintOutlineQueue();}
+}
+function renderSprintContent(){
  if(!sprintSession)return;if(sprintSession.mode==="checkpoint"){renderSprintCheckpoint();return;}const d=sprintSession,s=SPRINT_STOPS.find(x=>x.id===d.stop),root=sprintRoot();root.replaceChildren();
  if(d.preview){const notice=sprintEl("div",undefined,"sprint-preview-banner");notice.append(sprintEl("strong","EXPLORE MODE · trial only"),sprintEl("small","No scores, reviews or completion are recorded. Trial resets on reload."),sprintButton("Exit trial",()=>{sprintLeavePreview();sprintRefresh();show("today");}));root.append(notice);}
  const labels=["Discover","Trace","Practice","Explain"],chapter=sprintChapterStep(s.id);const head=sprintEl("div",undefined,"sprint-lesson-head");
@@ -152,7 +186,7 @@ function renderSprint(){
  }
  const p=sprintPanel(root,d.mode==="lesson"?"Explain and apply":"Quick explain");
  if(d.mode==="lesson"){sprintText(p,s.apply);sprintCode(p,s.example);sprintText(p,"Worked example · use it to solve a new problem.","muted");
- const task=SPRINT_BUILD[s.id];sprintText(p,task.prompt);
+ const task=SPRINT_BUILD[s.id];const taskTitle=sprintEl("h3","Try it yourself");taskTitle.dataset.outline="Applied exercise";p.append(taskTitle);sprintText(p,task.prompt);
  const editor=document.createElement("textarea");editor.id="sprint-build-code";editor.rows=3;editor.maxLength=500;editor.spellcheck=false;editor.className="sprint-code";editor.setAttribute("aria-label","Your applied solution");editor.value=d.buildCode??task.starter;editor.oninput=()=>{d.buildCode=editor.value;d.buildChecked=false;d.buildResult=null;sprintPersist();result.replaceChildren();finish.disabled=true;};p.append(editor);
  sprintText(p,task.kind==="code"?"Small syntax checker: print, integer literals, strings, + and int only. Not a full Python runtime.":"Enter the numeric result.","muted");
  const result=sprintEl("div");p.append(result);const showResult=()=>{result.replaceChildren();if(!d.buildResult)return;const g=d.buildResult;const box=sprintEl("div",undefined,"sprint-feedback "+(g.correct?"good":"bad"));box.append(sprintEl("strong",g.correct?"Correct":"Incorrect"),sprintEl("p",g.why));if(g.output)box.append(sprintEl("pre","Your output: "+g.output.join(" · ")+"\\nExpected: "+g.expected.join(" · ")));result.append(box);};
@@ -164,7 +198,7 @@ function renderSprint(){
  const vocabulary=sprintEl("details");vocabulary.append(sprintEl("summary","Technical vocabulary"));
  for(const [i,value] of ladder.entries()){const line=sprintEl("p");line.append(sprintEl("strong",["Everyday","Technical","Engineering","Interview"][i]+": "),document.createTextNode(value));vocabulary.append(line);}
  for(const [term,meaning,usage] of s.vocab){const r=sprintEl("div",undefined,"sprint-word");r.append(sprintEl("strong",term),sprintEl("p",meaning),sprintEl("small",usage));vocabulary.append(r);}p.append(vocabulary);
- const label=sprintEl("label","Your explanation (optional private journal)");label.htmlFor="sprint-journal-entry";p.append(label);
+ const label=sprintEl("label","Your explanation (optional private journal)");label.htmlFor="sprint-journal-entry";label.dataset.outline="Explain in your words";p.append(label);
  const area=document.createElement("textarea");area.id="sprint-journal-entry";area.rows=4;area.maxLength=4000;area.value=d.journal;area.placeholder="The input is… The rule is… The result is…";area.oninput=()=>{d.journal=area.value;sprintPersist();};p.append(area);
  sprintText(p,d.preview?"Trial note · not saved.":"Private note, not auto-graded. Export it from Journal if you want mentor feedback.","muted");
  if(d.mode==="lesson"){const transition=sprintEl("div",undefined,"chapter-transition");transition.append(sprintEl("strong",chapter.takeaway),sprintEl("p",chapter.next));p.append(transition);}
@@ -221,8 +255,9 @@ function exportSprintJournal(j){
 function stopSprintTimer(){if(sprintTimer!==null)clearInterval(sprintTimer);sprintTimer=null;sprintEnd=0;setText("sprint-timer-status","Timer off");}
 function initSprint(){
  window.__sprintReady=true;sprintRestore();
- $("sprint-map-toggle").onclick=()=>{const side=$("sprint-sidebar");side.hidden=!side.hidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));};
- $("sprint-focus").onclick=()=>{const side=$("sprint-sidebar");side.hidden=!side.hidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));$("sprint-focus").textContent=side.hidden?"Show map":"Focus mode";};
+ const top=$("classroom-top");const measure=()=>{document.documentElement.style.setProperty("--classroom-top-height",top.getBoundingClientRect().height+"px");sprintOutlineQueue();};measure();new ResizeObserver(measure).observe(top);window.addEventListener("scroll",sprintOutlineQueue,{passive:true});window.addEventListener("resize",sprintOutlineQueue,{passive:true});$("sprint-outline-details").open=matchMedia("(min-width: 1100px)").matches;
+ $("sprint-map-toggle").onclick=()=>{const side=$("sprint-sidebar");side.hidden=!side.hidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));if(!side.hidden&&document.body.classList.contains("sprint-focus-active")){document.body.classList.remove("sprint-focus-active");$("sprint-focus").textContent="Focus mode";$("sprint-focus").setAttribute("aria-pressed","false");sprintOutlineRefresh();}};
+ let mapWasHidden=false;$("sprint-focus").setAttribute("aria-pressed","false");$("sprint-focus").onclick=()=>{const side=$("sprint-sidebar"),on=!document.body.classList.contains("sprint-focus-active");if(on)mapWasHidden=side.hidden;document.body.classList.toggle("sprint-focus-active",on);side.hidden=on||mapWasHidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));$("sprint-focus").textContent=on?"Exit focus":"Focus mode";$("sprint-focus").setAttribute("aria-pressed",String(on));sprintOutlineRefresh();};
  if(matchMedia("(max-width: 760px)").matches){$("sprint-sidebar").hidden=true;$("sprint-map-toggle").setAttribute("aria-expanded","false");}
  $("sprint-park").onclick=()=>{try{$("sprint-thought").value=localStorage.getItem("learning-park-draft-v1")||"";}catch{}$("sprint-park-dialog").showModal();};
  $("sprint-thought").oninput=()=>{try{localStorage.setItem("learning-park-draft-v1",$("sprint-thought").value);}catch{}};
