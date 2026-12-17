@@ -1,3 +1,4 @@
+import {ADVANCED_UNITS} from "./advanced.mjs";
 // Original foundation curriculum. Visuals are bounded teaching simulations;
 // applied line checks are not a general Python interpreter. All reference
 // snippets are executed by real Python in CI.
@@ -217,7 +218,8 @@ export const FOUNDATION_UNITS=[
 }
 ];
 
-export function foundationUnit(id){return FOUNDATION_UNITS.find(u=>u.id===id)??null;}
+export const COURSE_UNITS=[...FOUNDATION_UNITS,...ADVANCED_UNITS];
+export function foundationUnit(id){return COURSE_UNITS.find(u=>u.id===id)??null;}
 export function foundationStop(u){
  const m=u.model(8,0);
  return {...u,story:u.context,why:u.question,bridge:u.next,trace:m.frames.map(f=>({label:f.label,code:m.code,cells:[],changed:[],caption:f.caption}))};
