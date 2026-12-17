@@ -87,7 +87,7 @@ function renderSprintToday(){
  const bar=document.createElement("progress");bar.max=100;bar.value=cp.percent;bar.setAttribute("aria-label","Released chapter progress");checkpoint.append(bar);
  sprintText(checkpoint,cp.passed?"Checkpoint passed.":cp.ready?"End quiz ready. Pass with 11 / 12 points.":"Finish the available lessons to unlock the recorded end quiz.");
  if(cp.latest)sprintText(checkpoint,"Latest quiz: "+cp.latest.score+" / "+cp.latest.total+" · Best: "+cp.best+" / "+cp.latest.total,"muted");
- checkpoint.append(sprintButton(cp.ready?(cp.attempts.length?"Retake chapter quiz":"Start chapter quiz"):"Preview chapter quiz",()=>sprintOpenCheckpoint(!cp.ready),cp.ready&&!cp.passed?"primary":""));
+ checkpoint.append(sprintButton(cp.ready&&!sprintExplore?(cp.attempts.length?"Retake chapter quiz":"Start chapter quiz"):"Preview chapter quiz",()=>sprintOpenCheckpoint(sprintExplore||!cp.ready),cp.ready&&!cp.passed?"primary":""));
  sprintText(checkpoint,"100% refers to this released chapter, not the full course or mastery.","muted");
  const warmCard=sprintPanel(root,"Memory warm-up");if(warm.length){sprintText(warmCard,"A few short recall cards are ready. Stop after any card.");warmCard.append(sprintButton("Start a warm-up",()=>sprintOpen("review",warm[0].id),"primary"));}
  else {const due=sprintNextReview(state.events);sprintText(warmCard,due&&due>Date.now()?"Next memory check: "+new Date(due).toLocaleDateString(undefined,{month:"short",day:"numeric"})+".":"No warm-up needed right now.");}
@@ -183,29 +183,29 @@ function sprintOpenCheckpoint(preview=false){
  sprintPersist();show("sprint");renderSprint();
 }
 function renderSprintCheckpoint(){
- const d=sprintSession,root=sprintRoot();root.replaceChildren();
+ const d=sprintSession,bank=d.preview?SPRINT_CHECKPOINT_PREVIEW:SPRINT_CHECKPOINT,root=sprintRoot();root.replaceChildren();
  const p=sprintPanel(root,"Chapter 1 · end quiz");
- sprintText(p,d.preview?"EXPLORE MODE · no progress recorded":"6 questions · 12 points · pass at 11 / 12","sprint-eyebrow");
+ sprintText(p,d.preview?"EXPLORE MODE · sample questions · no progress recorded":"6 questions · 12 points · pass at 11 / 12","sprint-eyebrow");
  sprintText(p,"Choose an answer, a reason and confidence. Feedback appears after submission. This checks concepts, not interview mastery.","muted");
  const history=sprintCheckpointProgress(state.events);if(!d.preview&&history.attempts.length)sprintText(p,"Retake uses the same question bank; not an unseen assessment.","muted");
  if(d.result){
  const result=d.result,box=sprintEl("div",undefined,"sprint-feedback "+(result.passed?"good":"bad"));
  box.append(sprintEl("strong",(result.passed?"Passed":"Not passed yet")+" · "+result.score+" / "+result.total));
  sprintText(box,d.preview?"Trial result only. No completion recorded.":result.passed?"Released chapter completed.":"Review the orange components, then retry.");p.append(box);
- for(const a of result.items){const q=SPRINT_CHECKPOINT.find(x=>x.id===a.id),detail=sprintEl("details");detail.open=!a.score||a.score===1;detail.append(sprintEl("summary",q.prompt+" · "+a.score+"/2"));
+ for(const a of result.items){const q=bank.find(x=>x.id===a.id),detail=sprintEl("details");detail.open=!a.score||a.score===1;detail.append(sprintEl("summary",q.prompt+" · "+a.score+"/2"));
  for(const [label,selected,correct,ok] of [["Answer",q.choices[a.answer],q.choices[q.correct],a.answerCorrect],["Reason",q.mechanisms[a.reason],q.mechanisms[q.reason],a.reasonCorrect]]){const part=sprintEl("div",undefined,"sprint-result "+(ok?"good":"bad"));part.append(sprintEl("strong",label+" · "+(ok?"Correct":"Incorrect")),sprintEl("p","Your choice: "+selected));if(!ok)part.append(sprintEl("p","Correct: "+correct,"sprint-correct-text"));detail.append(part);}
  sprintText(detail,q.why);p.append(detail);}
  p.append(sprintButton("Return to Today",()=>{if(d.preview)sprintLeavePreview();else{delete sprintDrafts[sprintTaskKey(d)];sprintSession=Object.values(sprintDrafts).find(x=>x.mode==="lesson")??Object.values(sprintDrafts)[0]??null;sprintPersist();}sprintRefresh();show("today");},"primary"));return;
  }
- const q=SPRINT_CHECKPOINT[d.index],a=d.quizAnswers[q.id]??={answer:null,reason:null,confidence:null};
- sprintText(p,"Question "+(d.index+1)+" / "+SPRINT_CHECKPOINT.length,"sprint-eyebrow");p.append(sprintEl("h2",q.prompt));sprintCode(p,q.code);
+ const q=bank[d.index],a=d.quizAnswers[q.id]??={answer:null,reason:null,confidence:null};
+ sprintText(p,"Question "+(d.index+1)+" / "+bank.length,"sprint-eyebrow");p.append(sprintEl("h2",q.prompt));sprintCode(p,q.code);
  let next;
  const ready=()=>a.answer!==null&&a.reason!==null&&a.confidence!==null;
  const update=()=>{if(next)next.disabled=sprintBusy||!ready();};
  sprintChoice(p,"Choose your answer",q.choices,"answer",a,update,q.correct);sprintChoice(p,"Choose the reason",q.mechanisms,"reason",a,update,q.reason);
  const f=sprintEl("fieldset");f.append(sprintEl("legend","Confidence before reveal"));const buttons=sprintEl("div",undefined,"sprint-actions");for(let i=1;i<=5;i++){const b=sprintButton("C"+i,()=>{a.confidence=i;sprintPersist();for(const n of buttons.children)n.setAttribute("aria-pressed",String(n===b));update();});b.setAttribute("aria-pressed",String(a.confidence===i));buttons.append(b);}f.append(buttons);sprintText(f,"C1 guessing · C5 certain","muted");p.append(f);
  const row=sprintEl("div",undefined,"sprint-actions");const prev=sprintButton("← Previous question",()=>{d.index--;sprintPersist();renderSprint();});prev.disabled=d.index===0;
- next=sprintButton(d.index===SPRINT_CHECKPOINT.length-1?"Submit quiz":"Next question →",async()=>{if(sprintBusy||!ready())return;if(d.index<SPRINT_CHECKPOINT.length-1){d.index++;sprintPersist();renderSprint();return;}sprintBusy=true;update();try{const result=sprintCheckpointGrade(d.quizAnswers);if(!d.preview){if(!sprintCheckpointProgress(state.events).ready)throw Error("Finish the lessons before recording the quiz.");await add("assessment","python-foundations",JSON.stringify({format:"sprint-checkpoint-v1",chapter:"chapter-1-released",answers:result.items.map(({id,answer,reason,confidence})=>({id,answer,reason,confidence}))}));}d.result=result;sprintPersist();renderSprint();}catch(e){sprintText(p,e.message,"bad");}finally{sprintBusy=false;update();}},"primary");row.append(prev,next);p.append(row);update();
+ next=sprintButton(d.index===bank.length-1?"Submit quiz":"Next question →",async()=>{if(sprintBusy||!ready())return;if(d.index<bank.length-1){d.index++;sprintPersist();renderSprint();return;}sprintBusy=true;update();try{const result=sprintCheckpointGrade(d.quizAnswers,!!d.preview);if(!d.preview){if(!sprintCheckpointProgress(state.events).ready)throw Error("Finish the lessons before recording the quiz.");await add("assessment","python-foundations",JSON.stringify({format:"sprint-checkpoint-v1",chapter:"chapter-1-released",answers:result.items.map(({id,answer,reason,confidence})=>({id,answer,reason,confidence}))}));}d.result=result;sprintPersist();renderSprint();}catch(e){sprintText(p,e.message,"bad");}finally{sprintBusy=false;update();}},"primary");row.append(prev,next);p.append(row);update();
  p.append(sprintButton(d.preview?"Exit trial":"Pause & return",()=>{sprintLeavePreview();sprintPersist();sprintRefresh();show("today");}));
 }
 function renderSprintJournal(){
