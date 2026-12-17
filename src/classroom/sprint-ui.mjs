@@ -97,8 +97,12 @@ function renderSprintToday(){
  const course=sprintPanel(root,"Five-month course progress");sprintText(course,p.completed.size+" / "+SPRINT_STOPS.length+" stops completed · 22 weeks","sprint-title");const overview=sprintEl("details");overview.append(sprintEl("summary","Months 2–5 · progress and quizzes"));for(let i=1;i<SPRINT_MONTH_IDS.length;i++){const id=SPRINT_MONTH_IDS[i],spec=sprintAssessmentSpec(id),cp=sprintCheckpointProgress(state.events,id),group=sprintEl("div",undefined,"sprint-word");group.append(sprintEl("strong","M"+(i+1)+" · "+SPRINT_MONTHS[i][0]));sprintText(group,cp.completed+" / "+cp.lessonCount+" lessons · "+cp.percent+"%");const meter=document.createElement("progress");meter.max=100;meter.value=cp.percent;meter.setAttribute("aria-label","Month "+(i+1)+" progress");group.append(meter);sprintText(group,cp.passed?"Checkpoint passed.":cp.ready?"Quiz ready · pass "+spec.pass+" / "+(spec.bank.length*2):"Complete this month's lessons to record the quiz.","muted");group.append(sprintButton(cp.ready&&!sprintExplore?(cp.attempts.length?"Retake Month "+(i+1)+" quiz":"Start Month "+(i+1)+" quiz"):"Preview Month "+(i+1)+" quiz",()=>sprintOpenCheckpoint(sprintExplore||!cp.ready,id)));overview.append(group);}course.append(overview);sprintText(course,"All roadmap topics have first-pass lessons. Guided completion does not measure independent mastery.","muted");
  const warmCard=sprintPanel(root,"Memory warm-up");if(warm.length){sprintText(warmCard,"A few short recall cards are ready. Stop after any card.");warmCard.append(sprintButton("Start a warm-up",()=>sprintOpen("review",warm[0].id),"primary"));}
  else {const due=sprintNextReview(state.events);sprintText(warmCard,due&&due>Date.now()?"Next memory check: "+new Date(due).toLocaleDateString(undefined,{month:"short",day:"numeric"})+".":"No warm-up needed right now.");}
- const b=sprintPanel(root,"Daily Brain Booster");
- if(boost){sprintText(b,"One 10–15 minute challenge from topics you have learned. Hints are optional.");b.append(sprintButton("Try today's challenge",()=>sprintOpen("booster",boost.id),"primary"));}
+ const b=sprintPanel(root,"Daily Brain Booster"),rec=challengeRecommendation(state.events,p.completed);
+ if(rec.task){sprintText(b,rec.done?"Today's coding practice is recorded.":rec.task.title+" · "+CHALLENGE_LEVELS[rec.task.level-1]+" · 10–15 min");
+ b.append(sprintButton(rec.done?"Review coding practice":"Open today's coding challenge",()=>codingOpen(rec.task.id,true),"primary"));
+ sprintText(b,"Local Python tests · recommendations use self-reported results, not certified mastery.","muted");
+ if(boost)b.append(sprintButton("Optional concept puzzle",()=>sprintOpen("booster",boost.id)));
+ }else if(boost){sprintText(b,"One 10–15 minute prerequisite puzzle from topics you have learned. Hints are optional.");b.append(sprintButton("Try today's challenge",()=>sprintOpen("booster",boost.id),"primary"));}
  else sprintText(b,daily.some(a=>a.mode==="booster")?"Today's Brain Booster is done.":"Complete your first lesson to unlock a challenge.");
  const done=sprintPanel(root,"A good stopping point");const n=new Set(daily.filter(a=>a.mode==="lesson").map(a=>a.q)).size;
  sprintText(done,n+" short lesson drill"+(n===1?"":"s")+" done today · "+p.completed.size+" / "+SPRINT_STOPS.length+" available stops completed.");
@@ -302,9 +306,56 @@ function exportSprintJournal(j){
 function sprintExportMentorReview(){
  const p=sprintProgress(state.events),cp=sprintCheckpointProgress(state.events);
  const attempts=sprintReviewAttempts(p),schedule=[...sprintSchedule(p.attempts).values()].map(({q,dueAt,weak,stage})=>({questionId:q,dueAt,weak,stage}));
- const data={format:"learning-mentor-review-v1",exportedAt:new Date().toISOString(),scope:"Committed learning history on this device, including synced records already received. No unsaved drafts, credentials or recovery codes. Guided evidence is not independent mastery.",completed:[...p.completed],availableLessons:SPRINT_STOPS.map(s=>({id:s.id,title:s.title})),next:p.next?.id??null,checkpoint:cp,foundationCheckpoint:sprintCheckpointProgress(state.events,"month-1-foundations"),monthlyCheckpoints:SPRINT_MONTH_IDS.map(id=>({id,...sprintCheckpointProgress(state.events,id)})),attempts,recallSchedule:schedule,journal:p.journal,events:state.events};
+ const data={format:"learning-mentor-review-v1",exportedAt:new Date().toISOString(),scope:"Committed learning history on this device, including synced records already received. No unsaved drafts, credentials or recovery codes. Guided evidence is not independent mastery.",completed:[...p.completed],availableLessons:SPRINT_STOPS.map(s=>({id:s.id,title:s.title})),next:p.next?.id??null,checkpoint:cp,foundationCheckpoint:sprintCheckpointProgress(state.events,"month-1-foundations"),monthlyCheckpoints:SPRINT_MONTH_IDS.map(id=>({id,...sprintCheckpointProgress(state.events,id)})),codingChallenges:challengeHistory(state.events),attempts,recallSchedule:schedule,journal:p.journal,events:state.events};
  sprintDownloadReview(data,"learning-mentor-review-"+sprintDay()+".json");
 }
+
+let codingDrafts={},codingActive=null;
+try{codingDrafts=JSON.parse(localStorage.getItem("learning-coding-drafts-v1")||"{}")||{};}catch{}
+function codingPersist(){try{localStorage.setItem("learning-coding-drafts-v1",JSON.stringify(codingDrafts));}catch{}}
+function codingOpen(id=null,daily=false){
+ const p=sprintProgress(state.events),rec=challengeRecommendation(state.events,p.completed),root=$("coding-challenge-content");
+ root.replaceChildren();codingActive=null;
+ if(!id){
+  sprintText(root,rec.eligible.length+" / "+CODING_CHALLENGES.length+" tasks unlocked · recommended "+CHALLENGE_LEVELS[rec.level-1],"sprint-title");
+  sprintText(root,"Write your own solution and run the downloadable tests on your computer with Python 3. All tests are visible. This is not an online judge; reported results are private and self-reported.","muted");
+  if(rec.task)root.append(sprintButton("Today's challenge · "+rec.task.title,()=>codingOpen(rec.task.id,true),"primary"));
+  for(let level=1;level<=4;level++){const d=sprintEl("details");d.open=level===rec.level;d.append(sprintEl("summary",CHALLENGE_LEVELS[level-1]));for(const t of CODING_CHALLENGES.filter(x=>x.level===level)){
+   const unlocked=rec.eligible.some(x=>x.id===t.id),b=sprintButton(t.title,()=>codingOpen(t.id,false),"sprint-map-stop");
+   const topic=SPRINT_STOPS.find(s=>s.id===t.requires[0]);b.append(sprintEl("small",unlocked?"Available · "+topic.title:"Preview · after "+topic.title));d.append(b);
+  }root.append(d);}
+ }else{
+  const t=CODING_CHALLENGES.find(t=>t.id===id);if(!t)return;
+  const unlocked=rec.eligible.some(x=>x.id===t.id),trial=!unlocked||sprintExplore;
+  const d=trial?{source:"",reason:"",assisted:false}:codingDrafts[id]??={source:"",reason:"",assisted:false};
+  codingActive={id,trial};
+  root.append(sprintButton("← All coding challenges",()=>codingOpen()));
+  sprintText(root,(trial?"TRIAL · no credit · ":"")+CHALLENGE_LEVELS[t.level-1]+" · "+SPRINT_STOPS.find(s=>s.id===t.requires[0]).title,"sprint-eyebrow");
+  root.append(sprintEl("h3",t.title));sprintText(root,t.prompt);sprintText(root,"Example input: "+JSON.stringify(t.tests[0][0])+" → "+JSON.stringify(t.tests[0][1]));
+  sprintText(root,"The harness provides def solve("+t.args+"): for you. Edit the body only; return the result. Input values must remain unchanged.","muted");
+  const editor=sprintEl("textarea");editor.id="coding-source";editor.rows=7;editor.maxLength=5000;editor.spellcheck=false;editor.className="sprint-code";editor.setAttribute("aria-label","Your Python solution body");editor.value=d.source;editor.placeholder="return ...";editor.oninput=()=>{d.source=editor.value;if(!trial)codingPersist();};root.append(editor);
+  const btn=sprintButton("Download Python tests",()=>{const url=URL.createObjectURL(new Blob([challengeScript(t,editor.value)],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download=t.id+".py";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"primary");root.append(btn);
+  sprintText(root,"Run: python "+t.id+".py (or python3). Change the code and rerun until the tests pass. Press Ctrl+C to interrupt a stuck local run.","muted");
+  const hints=sprintEl("details");hints.append(sprintEl("summary","Small hint"),sprintEl("p",t.hint));hints.ontoggle=()=>{if(hints.open){d.assisted=true;if(!trial)codingPersist();}};root.append(hints);
+  const tests=sprintEl("details");tests.append(sprintEl("summary","Visible test cases ("+t.tests.length+")"));for(const [args,expected] of t.tests)sprintCode(tests,JSON.stringify(args)+" → "+JSON.stringify(expected));root.append(tests);
+  const reference=sprintEl("details");reference.append(sprintEl("summary","Reference solution and complexity"),sprintEl("pre",t.solution,"sprint-code"),sprintEl("p",t.complexity));reference.ontoggle=()=>{if(reference.open){d.assisted=true;if(!trial)codingPersist();}};root.append(reference);
+  const explanation=sprintEl("textarea");explanation.id="coding-reason";explanation.rows=3;explanation.maxLength=1500;explanation.placeholder="How did you derive the solution? What is its cost?";explanation.setAttribute("aria-label","Your technical explanation");explanation.value=d.reason;explanation.oninput=()=>{d.reason=explanation.value;if(!trial)codingPersist();};root.append(explanation);
+  if(trial)sprintText(root,"Trial: no result, journal entry or difficulty change is recorded.","muted");
+  else {
+   const score=sprintEl("select");score.id="coding-passed";score.setAttribute("aria-label","Number of local tests passed");const empty=sprintEl("option","Select actual local test result");empty.value="";score.append(empty);for(let i=0;i<=t.tests.length;i++){const o=sprintEl("option",i+" / "+t.tests.length+" passed");o.value=String(i);score.append(o);}root.append(score);
+   const help=sprintEl("label");const cb=sprintEl("input");cb.type="checkbox";cb.checked=d.assisted;cb.onchange=()=>{if(cb.checked)d.assisted=true;cb.checked=d.assisted;codingPersist();};help.append(cb,document.createTextNode(" Used assistance (including hints/reference)"));root.append(help);
+   const status=sprintEl("p",undefined,"muted"),save=sprintButton("Save local result",async()=>{if(!editor.value.trim()||score.value===""){status.textContent="Enter your actual solution and select the local test result.";return;}save.disabled=true;try{
+     const current=challengeRecommendation(state.events,sprintProgress(state.events).completed);
+     const isDaily=!!daily||current.task?.id===id;
+     await add("practice","python-foundations",JSON.stringify({format:"coding-local-v1",id,source:editor.value,reason:explanation.value,passed:Number(score.value),total:t.tests.length,assisted:!!d.assisted||cb.checked,daily:isDaily}));
+     status.textContent="Saved locally as self-reported evidence for mentor review.";score.value="";
+    }catch(e){status.textContent=e.message;}finally{save.disabled=false;}
+   },"primary");root.append(save,status);sprintText(root,"Only report tests you actually ran. This does not certify independent mastery; your mentor can review the code and test new inputs.","muted");
+  }
+ }
+ if(!$("coding-challenge-dialog").open)$("coding-challenge-dialog").showModal();
+}
+
 function stopSprintTimer(){if(sprintTimer!==null)clearInterval(sprintTimer);sprintTimer=null;sprintEnd=0;setText("sprint-timer-status","Timer off");}
 function initSprint(){
  window.__sprintReady=true;sprintRestore();
@@ -315,7 +366,7 @@ function initSprint(){
  $("sprint-park").onclick=()=>{sprintParkContext=sprintThoughtContext();try{const raw=localStorage.getItem("learning-park-draft-v1");if(raw){let draft;try{draft=JSON.parse(raw);}catch{}if(draft&&typeof draft.body==="string"&&draft.context?.stop){$("sprint-thought").value=draft.body;sprintParkContext=draft.context;}else $("sprint-thought").value=raw;}else $("sprint-thought").value="";}catch{}setText("sprint-park-context",sprintContextLabel(sprintParkContext));$("sprint-park-dialog").showModal();};
  $("sprint-thought").oninput=()=>{try{localStorage.setItem("learning-park-draft-v1",JSON.stringify({body:$("sprint-thought").value,context:sprintParkContext}));}catch{}};
  $("sprint-park-save").onclick=async()=>{const body=$("sprint-thought").value.trim();if(!body)return;$("sprint-park-save").disabled=true;try{await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:sprintParkContext?.stop??"parked-thought",mode:"scratch",body,context:sprintParkContext}));$("sprint-thought").value="";try{localStorage.removeItem("learning-park-draft-v1");}catch{}$("sprint-park-dialog").close();}catch(e){setText("sprint-park-error",e.message);}finally{$("sprint-park-save").disabled=false;}};
- $("sprint-journal").onclick=()=>sprintShowJournal();$("sprint-journal-filter").onchange=()=>{sprintJournalFilter=$("sprint-journal-filter").value;renderSprintJournal();};$("sprint-journal-all").onclick=()=>sprintShowJournal();$("sprint-review-export").onclick=sprintExportMentorReview;
+ $("sprint-challenges").onclick=()=>codingOpen();$("sprint-journal").onclick=()=>sprintShowJournal();$("sprint-journal-filter").onchange=()=>{sprintJournalFilter=$("sprint-journal-filter").value;renderSprintJournal();};$("sprint-journal-all").onclick=()=>sprintShowJournal();$("sprint-review-export").onclick=sprintExportMentorReview;
  $("sprint-timer-start").onclick=()=>{stopSprintTimer();const minutes=Number($("sprint-timer-minutes").value);if(![10,15,25].includes(minutes))return;sprintEnd=Date.now()+minutes*60000;setText("sprint-timer-status","Focus sprint running");sprintTimer=setInterval(()=>{if(Date.now()>=sprintEnd){stopSprintTimer();setText("sprint-timer-status","Time for a short break, if you want.");}},500);};
  $("sprint-timer-stop").onclick=stopSprintTimer;
  $("sprint-timer-toggle").onclick=()=>{$("sprint-timer-dialog").showModal();};
