@@ -1,0 +1,28 @@
+name: CP-003A offline Python proof
+on:
+  push:
+    branches: [cp003a-offline-python]
+    paths:
+      - 'experiments/offline-python/**'
+      - '.github/workflows/cp003a-proof.yml'
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned proof dependencies
+        working-directory: experiments/offline-python
+        run: npm install --no-save --ignore-scripts pyodide@0.29.3 playwright@1.57.0
+      - name: Prepare same-origin static runtime
+        run: node experiments/offline-python/prepare.mjs experiments/offline-python/node_modules/pyodide
+      - name: Install Chromium
+        working-directory: experiments/offline-python
+        run: npx playwright install --with-deps chromium
+      - name: Execute real Python with network disconnected
+        run: node experiments/offline-python/test.mjs
