@@ -65,7 +65,10 @@ try{
  await offline.locator("#test").click();
  await offline.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
  assert.match(await offline.locator("#output").textContent(),/3 example tests passed/);
- assert.equal(hits.length,before,"offline run must not use server");
+ const offlineHits=hits.slice(before);console.log("Offline server hits (all rejected 503):",JSON.stringify(offlineHits));
+ // Chromium may independently check its service worker for an update on navigation.
+ // This is not a runtime asset fetch and the server is unavailable for it too.
+ assert.ok(offlineHits.every(p=>p==="/sw.js"),"Unexpected offline data request: "+JSON.stringify(offlineHits));
  assert.equal(await offline.evaluate(()=>localStorage.getItem("synthetic-private")),"NOT_FOR_RUNNER");
  console.log("PASS: real Python, errors, test cases, CSP probe, timeout/manual stop/recovery, output limit, offline cold reload and execution");
  await ctx.close();
