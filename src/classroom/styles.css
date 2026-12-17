@@ -186,3 +186,5 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 .sprint-topic-note:hover{background:var(--surface-2);border-color:var(--line)}
 .sprint-journal-row>small{display:block;margin:4px 0}.sprint-journal-row button{margin:4px 6px 0 0}
 .sprint-journal-row p{overflow-wrap:anywhere}
+
+#main>footer{padding:12px 0;font-size:.8rem}
