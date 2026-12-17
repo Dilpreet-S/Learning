@@ -60,7 +60,7 @@ function setStorageControls(enabled){for(const id of ["save-note","export","prev
 async function add(kind,module,text){
  if(!store)throw new Error("Local storage unavailable");
  const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
- state=await store.merge({schema:SCHEMA,events:[{id,kind,module,at:Date.now(),text,provenance:"self-reported"}]});counts();
+ state=await store.merge({schema:SCHEMA,events:[{id,kind,module,at:Date.now(),text,provenance:"self-reported"}]});counts();queueCloudSync();
 }
 $("save-practice").onclick=async()=>{try{await add("practice","python-foundations","Generic reference visualization explored; prediction: "+prediction);setText("practice-status","Saved locally as ungraded practice.");}catch(e){setText("practice-status",e.message);}};
 $("save-note").onclick=async()=>{try{const note=$("note").value.trim();if(!note)throw new Error("Enter a note first.");await add("note","python-foundations",note);$("note").value="";setText("data-status","Note saved locally.");}catch(e){setText("data-status",e.message);}};
@@ -80,7 +80,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store)bac
 $("preview").onclick=async()=>{
  clearPreview();try{const f=$("backup").files[0];if(!f||f.size>MAX_BYTES*2)throw new Error("Choose a valid backup below 10 MB.");if(!globalThis.crypto?.subtle)throw new Error("Encryption requires HTTPS or localhost.");const incoming=await decryptState(JSON.parse(await f.text()),$("pass").value);state=await store.read();const merged=mergeStates(state,incoming);pending=incoming;setText("import-preview","Preview: "+state.events.length+" existing, "+incoming.events.length+" imported, "+(merged.events.length-state.events.length)+" new. Existing events are retained. Export a recovery copy before merging.");$("merge").disabled=false;}catch(e){setText("import-preview",e.message);}finally{clearPass();}
 };
-$("merge").onclick=async()=>{if(!pending)return;try{state=await store.merge(pending);counts();clearPreview();setText("data-status","Merged successfully. No existing events replaced.");}catch(e){setText("data-status",e.message);clearPreview();}};
+$("merge").onclick=async()=>{if(!pending)return;try{state=await store.merge(pending);counts();queueCloudSync();clearPreview();setText("data-status","Merged successfully. No existing events replaced.");}catch(e){setText("data-status",e.message);clearPreview();}};
 let traceStep=0, drillIndex=0, baselinePending=null;
 function drawTrace(){
  const value=$("trace-value").valueAsNumber,valid=Number.isInteger(value)&&value>=-99&&value<=99,mode=$("trace-mode").value;
@@ -134,10 +134,84 @@ function renderStudyState(){
  }catch(e){setText("baseline-brief","Local diagnostic could not be read.");root.textContent=e.message;}
 }
 $("baseline-file").onchange=()=>{baselinePending=null;$("baseline-merge").disabled=true;setText("baseline-preview-status","");};
-$("baseline-preview").onclick=async()=>{baselinePending=null;$("baseline-merge").disabled=true;try{const f=$("baseline-file").files[0];if(!f||f.size>MAX_BYTES)throw new Error("Choose a diagnostic JSON file below 5 MB.");const incoming=validateState(JSON.parse(await f.text()));if(incoming.events.length!==1)throw new Error("Expected one baseline event");const b=readBaseline(incoming.events[0]),s=baselineSummary(b);mergeStates(await store.read(),incoming);baselinePending=incoming;setText("baseline-preview-status",s.total+"/"+s.possible+" points · "+b.items.length+" questions. Import stays on this device.");$("baseline-merge").disabled=false;}catch(e){setText("baseline-preview-status",e.message);}};
-$("baseline-merge").onclick=async()=>{if(!baselinePending)return;try{state=await store.merge(baselinePending);counts();setText("baseline-preview-status","Diagnostic saved locally. Export an encrypted backup and remove the plaintext transfer file.");baselinePending=null;$("baseline-merge").disabled=true;}catch(e){setText("baseline-preview-status",e.message);}};
+$("baseline-preview").onclick=async()=>{baselinePending=null;$("baseline-merge").disabled=true;try{const f=$("baseline-file").files[0];if(!f||f.size>MAX_BYTES)throw new Error("Choose a diagnostic JSON file below 5 MB.");const incoming=validateState(JSON.parse(await f.text()));if(incoming.events.length!==1)throw new Error("Expected one baseline event");const b=readBaseline(incoming.events[0]),s=baselineSummary(b);mergeStates(await store.read(),incoming);baselinePending=incoming;setText("baseline-preview-status",s.total+"/"+s.possible+" points · "+b.items.length+" questions. Import saves locally first; connected sync uploads encrypted data.");$("baseline-merge").disabled=false;}catch(e){setText("baseline-preview-status",e.message);}};
+$("baseline-merge").onclick=async()=>{if(!baselinePending)return;try{state=await store.merge(baselinePending);counts();queueCloudSync();setText("baseline-preview-status","Diagnostic saved locally. Export an encrypted backup and remove the plaintext transfer file.");baselinePending=null;$("baseline-merge").disabled=true;}catch(e){setText("baseline-preview-status",e.message);}};
+const SYNC_CODE_KEY="learning-sync-recovery-v1";
+let cloudKeys=null,cloudBusy=false,cloudQueued=false,cloudAbort=null,cloudTimer=null;
+function syncStatus(s){setText("sync-status",s);setText("sync-summary",s);}
+function syncControls(){const enabled=!!store&&globalThis.isSecureContext&&!!document.querySelector('link[rel="manifest"]');
+ $("sync-generate").disabled=!enabled||!!cloudKeys||cloudBusy;
+ $("sync-connect").disabled=!enabled||!!cloudKeys||cloudBusy;
+ $("sync-copy").disabled=!enabled||!!cloudKeys||cloudBusy;
+ $("sync-now").disabled=!cloudKeys||cloudBusy;
+ $("sync-disconnect").disabled=!cloudKeys||cloudBusy;
+ $("sync-code").disabled=!!cloudKeys||cloudBusy||!enabled;
+ $("sync-remember").disabled=!!cloudKeys||cloudBusy||!enabled;
+}
+async function cloudRequest(method,body,token,signal){
+ const r=await fetch(new URL("./api/sync",location.href),{method,headers:{"Authorization":"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store",credentials:"omit",redirect:"error",signal});
+ if(r.status===409)return {conflict:true};
+ if(r.status===401)throw new Error("Recovery code not recognized. Check your code or complete setup.");
+ if(!r.ok)throw new Error("Cloud unavailable ("+r.status+"). Local progress remains saved.");
+ if(!r.headers.get("Content-Type")?.includes("application/json"))throw new Error("Cloud sync is not activated.");
+ return r.json();
+}
+function queueCloudSync(delay=350){
+ if(!cloudKeys)return;
+ cloudQueued=true;
+ if(!navigator.onLine){syncStatus("Offline · local progress safe · sync pending");return;}
+ if(cloudBusy)return;
+ clearTimeout(cloudTimer);cloudTimer=setTimeout(runCloudSync,delay);
+}
+async function runCloudSync(){
+ if(!cloudKeys||cloudBusy)return;
+ if(!navigator.onLine){syncStatus("Offline · local progress safe · sync pending");return;}
+ cloudBusy=true;cloudQueued=false;cloudAbort=new AbortController();syncControls();
+ syncStatus("Syncing encrypted progress…");
+ let succeeded=false;
+ try{const result=await syncVault({store,keys:cloudKeys,request:cloudRequest,signal:cloudAbort.signal});state=await store.read();counts();syncStatus("Synced · "+new Date().toLocaleTimeString()+" · revision "+result.revision);succeeded=true;}
+ catch(e){syncStatus("Not synced · "+e.message);}
+ finally{cloudBusy=false;cloudAbort=null;syncControls();if(cloudQueued&&succeeded)queueCloudSync();}
+}
+$("sync-generate").onclick=async()=>{
+ if(!confirm("Generate a new recovery code for initial setup? Do not replace an existing vault code."))return;
+ const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
+ $("sync-code").value=code;
+ const {token}=await syncKeys(code),hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+ setText("sync-verifier","Setup verifier (safe to share with administrator): "+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join(""));
+ syncStatus("Save your new recovery code privately. Vault provisioning required.");
+};
+$("sync-copy").onclick=async()=>{try{await navigator.clipboard.writeText(normalizeSyncCode($("sync-code").value));syncStatus("Recovery code copied. Save privately and clear your clipboard.");}catch(e){syncStatus(e.message);}};
+$("sync-connect").onclick=async()=>{
+ cloudBusy=true;syncControls();
+ try{
+ if(!navigator.onLine)throw new Error("Connect to the internet for initial pairing.");
+ const code=normalizeSyncCode($("sync-code").value),keys=await syncKeys(code);
+ const remote=await cloudRequest("GET",null,keys.token);
+ if(!remote||!Number.isSafeInteger(remote.revision)||remote.revision<0||!("payload" in remote))throw new Error("Invalid cloud response");
+ if(remote.payload!==null)await openSyncState(remote.payload,keys.key);
+ if($("sync-remember").checked)localStorage.setItem(SYNC_CODE_KEY,code);
+ else localStorage.removeItem(SYNC_CODE_KEY);
+ cloudKeys=keys;$("sync-code").value="";setText("sync-verifier","");syncStatus("Connected. Sync pending.");
+ }catch(e){syncStatus(e.message);}
+ finally{cloudBusy=false;syncControls();if(cloudKeys)queueCloudSync(0);}
+};
+$("sync-now").onclick=()=>queueCloudSync(0);
+$("sync-disconnect").onclick=()=>{clearTimeout(cloudTimer);cloudKeys=null;cloudQueued=false;try{localStorage.removeItem(SYNC_CODE_KEY);}catch{syncStatus("Could not remove saved code. Clear this site's storage only after exporting your data.");syncControls();return;}syncStatus("Sync disconnected. Local and cloud records remain.");syncControls();};
+window.addEventListener("online",()=>queueCloudSync(0));
+window.addEventListener("offline",()=>{if(cloudKeys)syncStatus("Offline · local progress safe · sync pending");});
+window.addEventListener("focus",()=>queueCloudSync(0));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)queueCloudSync(0);});
+setInterval(()=>{if(!document.hidden)queueCloudSync(0);},60000);
+async function restoreCloud(){
+ syncControls();
+ if(!store||!globalThis.isSecureContext||!document.querySelector('link[rel="manifest"]'))return;
+ try{const code=localStorage.getItem(SYNC_CODE_KEY);if(!code)return;cloudKeys=await syncKeys(code);$("sync-remember").checked=true;syncControls();queueCloudSync(0);}
+ catch{syncStatus("Saved recovery code could not be loaded. Reconnect manually.");}
+}
 drawTrace();drawDrill();
 setStorageControls(false);try{store=await openLocalStore();state=await store.read();const next=nextTracePractice(state.events).next;drillIndex=Math.max(0,TRACE_DRILLS.findIndex(d=>d.id===next));drawDrill();counts();setText("storage-status","Local saving: "+store.mode+". Back up regularly.");setStorageControls(true);}catch(e){store=null;setText("storage-status",e.message);setStorageControls(false);}
+await restoreCloud();
 if(document.querySelector('link[rel="manifest"]')&&"serviceWorker" in navigator&&globalThis.isSecureContext){
  try{
   const reg=await navigator.serviceWorker.register("./sw.js");
