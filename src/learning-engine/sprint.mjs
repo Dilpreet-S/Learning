@@ -180,18 +180,39 @@ export const SPRINT_CHECKPOINT=[
 ];
 export const SPRINT_CHECKPOINT_PREVIEW=SPRINT_STOPS.slice(0,3).flatMap(s=>SPRINT_QUESTIONS.filter(q=>q.topic===s.id&&q.level>1).slice(0,2));
 export const SPRINT_CHECKPOINT_PASS=11;
-export function sprintCheckpointGrade(answers,preview=false){
- const bank=preview?SPRINT_CHECKPOINT_PREVIEW:SPRINT_CHECKPOINT;
+
+export const FOUNDATION_CHECKPOINT=[
+ Q("m1-c","computation-01","flaw",2,"The customer wants remaining stock, not total deliveries. Which rule matches the goal?","Initial stock 12, shipped 7",["12 + 7","12 - 7","7 - 12"],1,["Remaining means initial minus shipped.","All count problems need addition.","The order never matters for subtraction."],0,"The required remaining stock is 5."),
+ Q("m1-x","execution-02","predict",2,"What appears?","print(2 + 9)\n3 + 4\nprint(1)",["11 then 7 then 1","11 then 1","1 then 11"],1,["Only the print calls display their evaluated arguments.","Every expression is printed by a script.","Statements execute in reverse order."],0,"The bare expression does not print."),
+ Q("m1-r","representation-03","predict",2,"What appears?","print(int('2') + int('9'))",["29","Error","11"],2,["Both strings become integer values.","int joins text.","Quotes make conversion impossible."],0,"The values are converted before addition."),
+ Q("m1-v","variables-04","predict",2,"What prints?","a = 6\nb = a\na = a + 4\nprint(a, b)",["10 6","10 10","6 6"],0,["Reassignment of a leaves b bound to the old integer.","b is a live formula.","Integers mutate in place when added."],0,"Only a is rebound."),
+ Q("m1-o","operators-05","predict",2,"How many complete groups and leftovers?","print(23 // 6, 23 % 6)",["4 1","3 5","3 0"],1,["23 = 3 × 6 + 5.","Floor division rounds to nearest.","Modulo returns the quotient."],0,"There are three complete groups and five remaining."),
+ Q("m1-b","boolean-06","predict",2,"What is the Boolean result?","print(6 >= 6 and not False)",["False","6","True"],2,["Both conditions evaluate to True.","not False is False.","Equality is excluded by >=."],0,"The threshold is included and negation is true."),
+ Q("m1-i","conditions-07","predict",2,"Which line prints?","x = 0\nif x < 0:\n    print('negative')\nelse:\n    print('other')",["negative","other","Both"],1,["The predicate is false at zero, selecting else.","Zero is less than zero.","Both branches always run."],0,"Only the else body runs."),
+ Q("m1-l","loops-08","predict",2,"What prints?","n = 0\nfor x in [1, 7, 8]:\n    if x > 5:\n        n = n + 1\nprint(n)",["15","3","2"],2,["Only two items satisfy the predicate; each adds one.","Add the matching item values.","Count every item regardless of condition."],0,"The running count becomes two."),
+ Q("m1-s","collections-09","predict",2,"What prints?","items = [9, 4, 8, 2]\nprint(items[len(items)-1])",["2","8","IndexError"],0,["Length minus one is the final nonnegative index.","Length itself is the last index.","The first item is at index one."],0,"Index 3 selects 2."),
+ Q("m1-a","references-10","predict",2,"What prints?","a = [2]\nb = a\nb.append(7)\nprint(a, b)",["[2] [2, 7]","[2, 7] [2, 7]","None None"],1,["Both names refer to one mutated list.","Assignment creates a separate list.","append returns the new list into both variables."],0,"Both aliases see the mutation."),
+ Q("m1-f","functions-11","predict",2,"What prints?","def twice(x):\n    return x + x\nx = 8\nprint(twice(3), x)",["6 6","16 8","6 8"],2,["The local parameter is 3; the global x is unchanged.","The global x overrides every argument.","Calling a function rebinds the global x."],0,"Return gives 6, caller x remains 8."),
+ Q("m1-e","exceptions-12","flaw",2,"Which tests cover both conversion paths?","parse converts valid numeric strings and rejects invalid ones.",["parse('4'), parse('bad')","parse('4'), parse('5')","parse('bad'), parse('word')"],0,["One valid and one invalid case exercise both paths.","All text inputs raise exceptions.","Two valid inputs test the handler."],0,"Include both normal and failure inputs."),
+ Q("m1-m","modules-13","explain",2,"Which design lets another caller reuse the arithmetic without displaying anything?","parse → calculate → display",["Put print inside every calculation.","Have calculate return a value.","Store all results in a global variable."],1,["Return separates calculation from presentation.","Printing and returning are identical.","Global state makes every function independent."],0,"The caller decides what to do with the returned value.")
+];
+export function sprintAssessmentSpec(id="chapter-1-released"){
+ if(id==="month-1-foundations"){return {id,title:"Month 1 foundation checkpoint",bank:FOUNDATION_CHECKPOINT,preview:SPRINT_STOPS.map(s=>SPRINT_QUESTIONS.find(q=>q.topic===s.id&&q.level===2)),pass:24};}
+ return {id:"chapter-1-released",title:"Chapter 1 checkpoint",bank:SPRINT_CHECKPOINT,preview:SPRINT_CHECKPOINT_PREVIEW,pass:SPRINT_CHECKPOINT_PASS};
+}
+
+export function sprintCheckpointGrade(answers,preview=false,id="chapter-1-released"){
+ const spec=sprintAssessmentSpec(id),bank=preview?spec.preview:spec.bank;
  if(!answers||typeof answers!=="object")throw Error("Complete all checkpoint questions.");
  const items=bank.map(q=>{const a=answers[q.id];if(!a)throw Error("Complete all checkpoint questions.");return {id:q.id,answer:a.answer,reason:a.reason,confidence:a.confidence,...sprintGrade(q,a.answer,a.reason,a.confidence,false)};});
  const score=items.reduce((n,a)=>n+a.score,0),total=bank.length*2;
- return {items,score,total,passed:score>=SPRINT_CHECKPOINT_PASS};
+ return {items,score,total,passed:score>=spec.pass};
 }
-export function sprintCheckpointProgress(events){
- const scope=new Set(SPRINT_CHECKPOINT.map(q=>q.topic));
+export function sprintCheckpointProgress(events,id="chapter-1-released"){
+ const spec=sprintAssessmentSpec(id),scope=new Set(spec.bank.map(q=>q.topic));
  const completed=new Set([...sprintProgress(events).completed].filter(id=>scope.has(id)));
  const attempts=sprintRecords(events,"sprint-checkpoint-v1").flatMap(a=>{
-  try{if(a.chapter!=="chapter-1-released")return [];const result=sprintCheckpointGrade(Object.fromEntries(a.answers.map(x=>[x.id,x])));return [{...result,at:a.at,eventId:a.eventId}];}catch{return [];}
+  try{if(a.chapter!==spec.id)return [];const result=sprintCheckpointGrade(Object.fromEntries(a.answers.map(x=>[x.id,x])),false,spec.id);return [{...result,at:a.at,eventId:a.eventId}];}catch{return [];}
  });
  const ready=completed.size===scope.size,passed=ready&&attempts.some(a=>a.passed),steps=scope.size+1;
  return {ready,passed,attempts,latest:attempts.at(-1)??null,best:attempts.length?Math.max(...attempts.map(a=>a.score)):null,completed:completed.size,lessonCount:scope.size,steps,percent:Math.round(100*(completed.size+Number(passed))/steps)};
