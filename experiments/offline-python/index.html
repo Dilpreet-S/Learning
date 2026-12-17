@@ -6,7 +6,8 @@
 <h1>Offline Python · runtime proof</h1>
 <p>Test actual Python in the browser. This is an isolated engineering experiment, not the production classroom or a learning assessment.</p>
 <p id="status" role="status">Checking offline files…</p>
-<button id="install">Prepare Python offline</button>
+<button id="install">Prepare Python offline</button> <button id="repair" disabled>Reset Python files</button>
+<p><small>Reset removes only this experiment’s cached Python files. Prepare again while online if files are missing or damaged.</small></p>
 <p><label for="code">Python code</label></p>
 <textarea id="code" spellcheck="false" maxlength="12000">def count_valid(readings, limit):
     count = 0

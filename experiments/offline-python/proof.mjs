@@ -5,9 +5,9 @@ const CACHE="learning-python-proof-"+VERSION+"-v1";
 const FILES=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"];
 const MIME={"pyodide.js":"text/javascript","pyodide.asm.js":"text/javascript","pyodide.asm.wasm":"application/wasm","python_stdlib.zip":"application/zip","pyodide-lock.json":"application/json"};
 const $=id=>document.getElementById(id);
-let assets=null,frame=null,pending=null;
+let assets=null,frame=null,pending=null,preparing=false;
 const result=(kind,text,out="")=>{$("result").dataset.kind=kind;$("result").textContent=text;$("output").textContent=out;};
-const buttons=(busy=false)=>{$("run").disabled=!assets||busy;$("test").disabled=!assets||busy;$("stop").disabled=!busy;$("install").disabled=busy||!!assets;};
+const buttons=(busy=!!pending)=>{$("run").disabled=!assets||busy||preparing;$("test").disabled=!assets||busy||preparing;$("stop").disabled=!busy;$("install").disabled=busy||preparing||!!assets;$("repair").disabled=busy||preparing;};
 const assetURL=f=>new URL("./runtime/"+f,location.href).href;
 async function readAssets(download){
  const cache=await caches.open(CACHE),manifestURL=assetURL("manifest.json");
@@ -30,15 +30,23 @@ async function readAssets(download){
  return out;
 }
 async function prepare(download=false){
- $("install").disabled=true;
+ if(preparing||pending)return;
+ preparing=true;buttons();
  try{
   assets=await readAssets(download);
   if(assets){const size=Object.values(assets).reduce((a,b)=>a+b.byteLength,0);$("status").textContent="Python files cached and verified · "+(size/1048576).toFixed(1)+" MiB · ready to test.";}
   else $("status").textContent="One-time online preparation required. No Python installation.";
  }catch(e){assets=null;$("status").textContent="Preparation failed: "+e.message;}
- buttons();
+ finally{preparing=false;buttons();}
 }
 $("install").onclick=()=>prepare(true);
+$("repair").onclick=async()=>{
+ if(preparing||pending)return;
+ preparing=true;assets=null;buttons();
+ try{await caches.delete(CACHE);$("status").textContent="Python files reset. Prepare online to run again.";result("","Not run yet.");}
+ catch(e){$("status").textContent="Reset failed: "+e.message;}
+ finally{preparing=false;buttons();}
+};
 // Worker closure is serialized into a blob inside an opaque iframe. All actual
 // runtime bytes are passed in memory. CSP also blocks direct network access.
 function workerMain(){

@@ -6,10 +6,10 @@ import {fileURLToPath} from "node:url";
 import {resolve,sep,extname} from "node:path";
 const root=resolve(fileURLToPath(new URL("./",import.meta.url)));
 const types={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".json":"application/json",".wasm":"application/wasm",".zip":"application/zip"};
-let hits=[],networkEnabled=true;
+let hits=[],networkEnabled=true,failPath=null;
 const server=createServer(async(req,res)=>{
  const p=new URL(req.url,"http://localhost").pathname;hits.push(p);
- if(!networkEnabled){res.writeHead(503).end("offline");return;}
+ if(!networkEnabled||p===failPath){res.writeHead(503).end("unavailable");return;}
  const file=resolve(root,"."+p+(p.endsWith("/")?"index.html":""));
  if(!file.startsWith(root+sep)){res.writeHead(403).end();return;}
  try{const data=await readFile(file);res.writeHead(200,{"Content-Type":types[extname(file)]??"application/octet-stream","Cache-Control":"no-store"});res.end(data);}
@@ -55,6 +55,16 @@ try{
  assert.match(await page.locator("#result").textContent(),/Execution stopped/);
  await run("print('after manual stop')",/after manual stop/);
  await run("print('x'*20000)",/Output truncated/);
+ // Bounded allocation, then verify a new worker has no previous globals.
+ // This is not an OOM test or a hard memory cap.
+ await run("buffer = bytearray(16 * 1024 * 1024)\nbuffer[-1] = 7\nprint(len(buffer), buffer[-1])",/16777216 7/);
+ await run("print('buffer' in globals())",/False/);
+ // Explicitly check that failed tests are reported as errors, not success.
+ await page.locator("#code").fill("def count_valid(readings, limit):\n    return -1");
+ await page.locator("#test").click();
+ await page.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
+ assert.equal(await page.locator("#result").getAttribute("data-kind"),"error");
+ assert.match(await page.locator("#output").textContent(),/AssertionError/);
  // Close and open a new page, not just an already running interpreter.
  await page.close();
  const before=hits.length;networkEnabled=false;await ctx.setOffline(true);
@@ -71,5 +81,32 @@ try{
  assert.ok(offlineHits.every(p=>p==="/sw.js"),"Unexpected offline data request: "+JSON.stringify(offlineHits));
  assert.equal(await offline.evaluate(()=>localStorage.getItem("synthetic-private")),"NOT_FOR_RUNNER");
  console.log("PASS: real Python, errors, test cases, CSP probe, timeout/manual stop/recovery, output limit, offline cold reload and execution");
+ // Corrupt a cached file while offline; fail closed and leave the private sentinel intact.
+ const cacheName="learning-python-proof-0.29.3-v1";
+ await offline.evaluate(async name=>{
+  const c=await caches.open(name);await c.put(new URL("./runtime/pyodide.js",location.href),new Response("corrupt"));
+  const unrelated=await caches.open("synthetic-unrelated-cache");await unrelated.put(new URL("./sentinel",location.href),new Response("preserve"));
+ },cacheName);
+ await offline.reload();
+ await offline.waitForFunction(()=>document.querySelector("#status").textContent.includes("Integrity check failed"));
+ assert.equal(await offline.locator("#run").isDisabled(),true);
+ await offline.getByRole("button",{name:"Reset Python files"}).click();
+ await offline.waitForFunction(()=>document.querySelector("#status").textContent.includes("Python files reset"));
+ assert.equal(await offline.evaluate(async name=>(await caches.keys()).includes(name),cacheName),false);
+ assert.equal(await offline.evaluate(()=>localStorage.getItem("synthetic-private")),"NOT_FOR_RUNNER");
+ assert.equal(await offline.evaluate(async()=>await (await (await caches.open("synthetic-unrelated-cache")).match(new URL("./sentinel",location.href))).text()),"preserve");
+ // Partial preparation failure, retry and a fresh offline execution.
+ networkEnabled=true;await ctx.setOffline(false);failPath="/runtime/pyodide.asm.wasm";
+ await offline.getByRole("button",{name:"Prepare Python offline"}).click();
+ await offline.waitForFunction(()=>document.querySelector("#status").textContent.includes("Preparation failed"));
+ assert.equal(await offline.locator("#run").isDisabled(),true);
+ failPath=null;await offline.getByRole("button",{name:"Prepare Python offline"}).click();
+ await offline.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:90000});
+ await run("print('repaired')",/repaired/,"pass",offline);
+ await offline.close();networkEnabled=false;await ctx.setOffline(true);
+ const recovered=await ctx.newPage();await recovered.goto(url);
+ await recovered.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
+ await run("print(6 * 7)",/42/,"pass",recovered);
+ console.log("PASS: bounded allocation and fresh worker, failed test feedback, corrupt-cache rejection, isolated reset, partial-download retry, repaired offline reload");
  await ctx.close();
 }finally{await browser.close();await new Promise(r=>server.close(r));}
