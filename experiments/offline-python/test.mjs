@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
+import {resolve,sep,extname} from "node:path";
+const root=fileURLToPath(new URL("./",import.meta.url));
+const types={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".json":"application/json",".wasm":"application/wasm",".zip":"application/zip"};
+let hits=[],networkEnabled=true;
+const server=createServer(async(req,res)=>{
+ const p=new URL(req.url,"http://localhost").pathname;hits.push(p);
+ if(!networkEnabled){res.writeHead(503).end("offline");return;}
+ const file=resolve(root,"."+p+(p.endsWith("/")?"index.html":""));
+ if(!file.startsWith(root+sep)){res.writeHead(403).end();return;}
+ try{const data=await readFile(file);res.writeHead(200,{"Content-Type":types[extname(file)]??"application/octet-stream","Cache-Control":"no-store"});res.end(data);}
+ catch{res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const url="http://127.0.0.1:"+server.address().port+"/";
+const browser=await chromium.launch({headless:true});
+try{
+ const ctx=await browser.newContext({viewport:{width:390,height:844}});
+ const page=await ctx.newPage();
+ page.on("pageerror",e=>console.log("pageerror:",e.message));
+ page.on("console",m=>{if(["error","warning"].includes(m.type()))console.log("browser:",m.text().slice(0,1500));});
+ await page.goto(url);
+ await page.evaluate(()=>{localStorage.setItem("synthetic-private","NOT_FOR_RUNNER");});
+ await page.getByRole("button",{name:"Prepare Python offline"}).click();
+ await page.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:90000});
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ console.log(await page.locator("#status").textContent());
+ const run=async(code,expected,kind="pass",p=page)=>{
+  await p.locator("#code").fill(code);
+  await p.locator("#run").click();
+  await p.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
+  const result=await p.locator("#result").textContent(),output=await p.locator("#output").textContent();
+  assert.equal(await p.locator("#result").getAttribute("data-kind"),kind,result+" "+output);
+  assert.match(result+"\n"+output,expected);return output;
+ };
+ await run("print(sum([2,3,4]))",/\b9\b/);
+ await run("def f(x):\n    return x*x\nprint(f(7))",/\b49\b/);
+ await run("print(1/0)",/ZeroDivisionError/,"error");
+ await run("if :",/SyntaxError/,"error");
+ // The worker does not have access to window, DOM, parent, or storage.
+ await run("import js\nfor name in ['document','parent','localStorage']:\n    print(name, hasattr(js,name))",/document False[\s\S]*parent False[\s\S]*localStorage False/);
+ // Test actual browser CSP, not only the fetch shim: XHR bypasses the shim.
+ await run("import js\nx=js.XMLHttpRequest.new()\ntry:\n    x.open('GET','"+url+"synthetic-private-probe',False)\n    x.send()\n    print('unexpected',x.status)\nexcept Exception:\n    print('blocked')",/blocked/);
+ assert.ok(!hits.includes("/synthetic-private-probe"),"XHR must not reach server");
+ await run("while True:\n    pass",/stopped after 3 seconds/,"error");
+ await run("print('recovered')",/recovered/);
+ await page.locator("#code").fill("while True:\n    pass");
+ await page.locator("#run").click();
+ await page.waitForFunction(()=>document.querySelector("#result").textContent==="Running Python…",{},{timeout:45000});
+ await page.locator("#stop").click();
+ assert.match(await page.locator("#result").textContent(),/Execution stopped/);
+ await run("print('after manual stop')",/after manual stop/);
+ await run("print('x'*20000)",/Output truncated/);
+ // Close and open a new page, not just an already running interpreter.
+ await page.close();
+ const before=hits.length;networkEnabled=false;await ctx.setOffline(true);
+ const offline=await ctx.newPage();await offline.goto(url);
+ await offline.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
+ await run("print(sum(i*i for i in range(5)))",/\b30\b/,"pass",offline);
+ await offline.locator("#test").click();
+ await offline.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
+ assert.match(await offline.locator("#output").textContent(),/3 example tests passed/);
+ assert.equal(hits.length,before,"offline run must not use server");
+ assert.equal(await offline.evaluate(()=>localStorage.getItem("synthetic-private")),"NOT_FOR_RUNNER");
+ console.log("PASS: real Python, errors, test cases, CSP probe, timeout/manual stop/recovery, output limit, offline cold reload and execution");
+ await ctx.close();
+}finally{await browser.close();await new Promise(r=>server.close(r));}
