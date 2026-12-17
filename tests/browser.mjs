@@ -6,7 +6,8 @@ import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 execFileSync(process.execPath,["scripts/build.mjs"]);
 const allowed={"index.html":"text/html","course_sandbox.html":"text/html","recovery.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml","icon-192.png":"image/png","icon-512.png":"image/png"};
-const server=createServer(async(req,res)=>{const pathname=new URL(req.url,"http://localhost").pathname;if(pathname==="/index.html"){res.writeHead(308,{Location:"/"}).end();return;}const name=pathname.slice(1)||"index.html";if(!Object.hasOwn(allowed,name)){res.writeHead(404).end();return;}try{res.writeHead(200,{"Content-Type":allowed[name],"Cache-Control":"no-cache"});res.end(await readFile(new URL("../dist/"+name,import.meta.url)));}catch{res.writeHead(500).end();}});
+let syncRevision=0,syncPayload=null;
+const server=createServer(async(req,res)=>{if(req.url==="/api/sync"){if(!req.headers.authorization){res.writeHead(401).end();return;}let result,status=200;if(req.method==="GET")result={revision:syncRevision,payload:syncPayload};else if(req.method==="PUT"){let raw="";for await(const chunk of req)raw+=chunk;const body=JSON.parse(raw);if(body.revision!==syncRevision){status=409;result={conflict:true};}else{syncPayload=body.payload;result={revision:++syncRevision};}}else{status=405;result={error:"method"};}res.writeHead(status,{"Content-Type":"application/json","Cache-Control":"no-store"}).end(JSON.stringify(result));return;}const pathname=new URL(req.url,"http://localhost").pathname;if(pathname==="/index.html"){res.writeHead(308,{Location:"/"}).end();return;}const name=pathname.slice(1)||"index.html";if(!Object.hasOwn(allowed,name)){res.writeHead(404).end();return;}try{res.writeHead(200,{"Content-Type":allowed[name],"Cache-Control":"no-cache"});res.end(await readFile(new URL("../dist/"+name,import.meta.url)));}catch{res.writeHead(500).end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));const url="http://127.0.0.1:"+server.address().port;
 let browser;
 async function noOverflow(page,width,view){assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"horizontal overflow at "+width+" / "+view);}
@@ -88,6 +89,27 @@ try{
   await page.locator("#baseline-file").setInputFiles({name:"synthetic.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(synthetic))});
   await page.locator("#baseline-preview").click();await page.waitForFunction(()=>!document.getElementById("baseline-merge").disabled);await page.locator("#baseline-merge").click();await page.waitForFunction(()=>document.getElementById("baseline-brief").textContent.includes("35/70"));await noOverflow(page,width,"baseline");
   await page.reload();await page.waitForFunction(()=>document.getElementById("baseline-brief").textContent.includes("35/70"));
+  if(width===390){
+   await page.locator('[data-view="data"]').click();
+   await page.locator("#sync-code").fill("a1".repeat(32));await page.locator("#sync-remember").check();await page.locator("#sync-connect").click();
+   await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
+   const previous=syncRevision;
+   await context.setOffline(true);
+   await page.locator("#note").fill("Synthetic offline sync event");await page.locator("#save-note").click();
+   await page.waitForFunction(()=>document.getElementById("sync-status").textContent.includes("sync pending"));
+   assert.equal(syncRevision,previous);
+   await context.setOffline(false);
+   await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
+   assert.equal(syncRevision,previous+1);
+   const other=await browser.newContext({viewport:{width:390,height:800}});
+   try{
+    const p=await other.newPage();await p.goto(url+"/");await p.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+    await p.locator('[data-view="data"]').click();await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
+    assert.ok((await p.locator("#event-count").textContent()).startsWith("5 "));
+    assert.equal(await p.evaluate(()=>localStorage.getItem("learning-sync-recovery-v1")),null);
+   }finally{await other.close();}
+   await page.reload();await page.waitForFunction(()=>document.getElementById("sync-summary").textContent.startsWith("Synced"));
+  }
   assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
  }
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
