@@ -1,0 +1,165 @@
+// First three connected stops. Uses the existing local-first event store and encrypted sync.
+const sprintRoot=()=> $("sprint-content");
+let sprintSession=null,sprintTimer=null,sprintEnd=0,sprintRenderKey="",sprintBusy=false;
+const SPRINT_DRAFT="learning-sprint-draft-v1";
+const sprintEl=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+function sprintButton(label,fn,cls=""){const b=sprintEl("button",label,cls);b.type="button";b.onclick=fn;return b;}
+function sprintPanel(root,title){const p=sprintEl("div",undefined,"panel sprint-card");if(title)p.append(sprintEl("h2",title));root.append(p);return p;}
+function sprintText(root,text,cls=""){root.append(sprintEl("p",text,cls));}
+function sprintPersist(){try{if(sprintSession)localStorage.setItem(SPRINT_DRAFT,JSON.stringify(sprintSession));else localStorage.removeItem(SPRINT_DRAFT);}catch{setText("sprint-save-status","Draft could not be saved. Completed work remains in your learning store.");}}
+function sprintRestore(){
+ try{const d=JSON.parse(localStorage.getItem(SPRINT_DRAFT)||"null");
+ if(d&&["lesson","review","booster"].includes(d.mode)&&SPRINT_STOPS.some(s=>s.id===d.stop)&&Number.isInteger(d.stage)&&d.stage>=0&&d.stage<=3&&Number.isInteger(d.trace)&&d.trace>=0&&d.trace<=2&&Number.isInteger(d.index)&&d.index>=0&&d.index<=3&&Array.isArray(d.ids)&&d.ids.length>0&&d.ids.length<=3&&d.ids.every(id=>SPRINT_QUESTIONS.some(q=>q.id===id))&&d.answers&&typeof d.answers==="object"&&typeof d.journal==="string"&&d.journal.length<=4000){sprintSession=d;return true;}}
+ catch{}return false;
+}
+function sprintOpen(mode,id){
+ const p=sprintProgress(state.events);
+ if(mode==="lesson"){
+  const s=SPRINT_STOPS.find(x=>x.id===id);
+  if(!s||!s.requires.every(x=>p.completed.has(x)))return;
+  if(sprintSession?.mode==="lesson"&&sprintSession.stop===id){show("sprint");renderSprint();return;}
+  if(sprintSession&&!confirm("Switch tasks? Your completed work is saved, but this unfinished task will be replaced."))return;
+  sprintSession={mode,stop:id,stage:0,trace:0,index:0,ids:SPRINT_QUESTIONS.filter(q=>q.topic===id&&q.level===1).map(q=>q.id),answers:{},journal:"",edge:false,help:false};
+ }else{
+  const q=SPRINT_QUESTIONS.find(x=>x.id===id);
+  if(!q)return;
+  if(sprintSession?.mode===mode&&sprintSession.ids[0]===id){show("sprint");renderSprint();return;}
+  if(sprintSession&&!confirm("Switch tasks? Completed work is saved, but this unfinished task will be replaced."))return;
+  sprintSession={mode,stop:q.topic,stage:2,trace:0,index:0,ids:[id],answers:{},journal:"",edge:false,help:false};
+ }
+ sprintPersist();show("sprint");renderSprint();
+}
+function sprintMove(stage){sprintSession.stage=stage;sprintPersist();renderSprint();}
+function sprintBack(){
+ const d=sprintSession;if(!d)return;
+ if(d.stage===2&&d.index>0){d.index--;sprintPersist();renderSprint();return;}
+ if(d.mode!=="lesson"){show("today");return;}
+ if(d.stage>0)sprintMove(d.stage-1);else show("today");
+}
+function sprintStatusFor(stop,p){if(p.completed.has(stop.id))return "Guided practice done";if(stop.id===p.next?.id)return "Current stop";return "Not started";}
+function renderSprintMap(){
+ const root=$("sprint-map");if(!root)return;const p=sprintProgress(state.events);const open=new Set([...root.querySelectorAll("details[open]")].map(e=>e.dataset.mapKey));const initial=!root.childElementCount;root.replaceChildren();
+ SPRINT_MONTHS.forEach(([title,start,end],i)=>{
+ const month=sprintEl("details");month.dataset.mapKey="m"+i;month.open=initial?i===0:open.has(month.dataset.mapKey);
+ month.append(sprintEl("summary","M"+(i+1)+" · "+title));
+ for(const [w,heading,topics] of SPRINT_WEEKS.filter(x=>x[0]>=start&&x[0]<=end)){
+ const week=sprintEl("details");week.dataset.mapKey="w"+w;week.open=initial?w===1:open.has(week.dataset.mapKey);
+ week.append(sprintEl("summary","W"+w+" · "+heading));
+ topics.forEach(topic=>{
+ const s=SPRINT_STOPS.find(x=>x.title===topic);
+ if(s){const unlocked=s.requires.every(x=>p.completed.has(x));const b=sprintButton(topic,()=>sprintOpen("lesson",s.id),"sprint-map-stop");
+ b.disabled=!unlocked;b.classList.toggle("current",s.id===p.next?.id);b.append(sprintEl("small",sprintStatusFor(s,p)));week.append(b);}
+ else {const line=sprintEl("div",topic,"sprint-planned");line.append(sprintEl("small","Planned"));week.append(line);}
+ });month.append(week);
+ }root.append(month);
+ });
+}
+function renderSprintToday(){
+ const p=sprintProgress(state.events),root=$("sprint-today-content");if(!root)return;root.replaceChildren();
+ const next=p.next,warm=sprintWarmup(state.events),boost=sprintBooster(state.events),today=sprintDay(),daily=p.attempts.filter(a=>sprintDay(a.at)===today);
+ const card=sprintPanel(root,"5-Month Sprint");sprintText(card,"MONTH 1 · WEEK 1 · FOUNDATIONS","sprint-eyebrow");
+ if(sprintSession){const s=SPRINT_STOPS.find(x=>x.id===sprintSession.stop);sprintText(card,"Resume: "+s.title,"sprint-title");sprintText(card,sprintSession.mode==="lesson"?["Discover the problem","Trace the mechanism","Practice and verify","Explain and apply"][sprintSession.stage]:"Finish your "+sprintSession.mode);card.append(sprintButton("Resume where I stopped",()=>{show("sprint");renderSprint();},"primary"));}
+ else if(next){sprintText(card,next.title,"sprint-title");sprintText(card,next.objective);sprintText(card,next.minutes+" min · one small step","muted");card.append(sprintButton("Start next lesson",()=>sprintOpen("lesson",next.id),"primary"));}
+ else{sprintText(card,"First three stops complete.");sprintText(card,"Keep practising these concepts. The next connected stop, names and variables, is planned, not available yet.");}
+ const warmCard=sprintPanel(root,"Memory warm-up");if(warm.length){sprintText(warmCard,"A few short recall cards are ready. Stop after any card.");warmCard.append(sprintButton("Start a warm-up",()=>sprintOpen("review",warm[0].id),"primary"));}
+ else {const due=sprintNextReview(state.events);sprintText(warmCard,due&&due>Date.now()?"Next memory check: "+new Date(due).toLocaleDateString(undefined,{month:"short",day:"numeric"})+".":"No warm-up needed right now.");}
+ const b=sprintPanel(root,"Daily Brain Booster");
+ if(boost){sprintText(b,"One 10–15 minute challenge from topics you have learned. Hints are optional.");b.append(sprintButton("Try today's challenge",()=>sprintOpen("booster",boost.id),"primary"));}
+ else sprintText(b,daily.some(a=>a.mode==="booster")?"Today's Brain Booster is done.":"Complete your first lesson to unlock a challenge.");
+ const done=sprintPanel(root,"A good stopping point");const n=new Set(daily.filter(a=>a.mode==="lesson").map(a=>a.q)).size;
+ sprintText(done,n+" short lesson drill"+(n===1?"":"s")+" done today · "+p.completed.size+" / "+SPRINT_STOPS.length+" available stops completed.");
+ sprintText(done,"Take a break whenever you need. No streaks, no catch-up penalty.","muted");
+ done.append(sprintButton("Done for today",()=>{stopSprintTimer();$("sprint-done").showModal();}));
+ setText("sprint-status-label",p.next?"Month 1 · Week 1":"First slice complete");
+}
+function sprintRefresh(){
+ if(!window.__sprintReady)return;
+ renderSprintToday();renderSprintMap();renderSprintJournal();
+}
+function sprintCode(root,text){root.append(sprintEl("pre",text,"sprint-code"));}
+function sprintCells(root,cells,changed=[]){
+ const grid=sprintEl("div",undefined,"sprint-cells");
+ cells.forEach(([label,value],i)=>{const cell=sprintEl("div",undefined,"sprint-cell"+(changed.includes(i)?" changed":""));cell.append(sprintEl("small",label),sprintEl("pre",value));grid.append(cell);});root.append(grid);
+}
+function sprintNav(root,backLabel="Previous step"){const row=sprintEl("div",undefined,"sprint-actions");row.append(sprintButton("← "+backLabel,sprintBack));root.append(row);return row;}
+function sprintQuestionLabel(q){return {predict:"Predict the output",flaw:"Spot the flaw",explain:"Choose the explanation"}[q.kind];}
+function sprintFeedback(root,q,a){
+ const g=sprintGrade(q,a.answer,a.reason,a.confidence,a.assisted);
+ const card=sprintEl("div",undefined,"sprint-feedback "+(g.score===2?"good":g.score===0?"bad":"partial"));card.setAttribute("role","status");
+ card.append(sprintEl("strong",g.score===2?"Correct · 2/2":g.score===1?"Partially correct · 1/2":"Incorrect · 0/2"));
+ for(const [label,actual,correct,ok] of [["Answer",q.choices[a.answer],q.choices[q.correct],g.answerCorrect],["Reason",q.mechanisms[a.reason],q.mechanisms[q.reason],g.reasonCorrect]]){
+  const part=sprintEl("div",undefined,"sprint-result "+(ok?"good":"bad"));part.append(sprintEl("strong",label+" · "+(ok?"Correct":"Incorrect")),sprintEl("p","Your choice: "+actual));
+  if(!ok)part.append(sprintEl("p","Correct: "+correct,"sprint-correct-text"));card.append(part);
+ }
+ sprintText(card,q.why);sprintText(card,g.score<2||g.confidence<3||g.assisted?"Review scheduled. We will revisit this in a later warm-up.":"Recall scheduled to check retention.","muted");root.append(card);return g;
+}
+function sprintChoice(root,label,choices,key,a,onChange){
+ const fs=sprintEl("fieldset");fs.append(sprintEl("legend",label));
+ choices.forEach((choice,i)=>{const l=sprintEl("label",undefined,"sprint-choice");const input=document.createElement("input");input.type="radio";input.name="sprint-"+key;input.value=String(i);input.checked=a[key]===i;input.disabled=!!a.checked;
+ input.onchange=()=>{a[key]=i;sprintPersist();onChange();};l.append(input,sprintEl("span",choice));if(a.checked&&a[key]===i)l.classList.add("selected");fs.append(l);});root.append(fs);
+}
+function renderSprint(){
+ if(!sprintSession)return;const d=sprintSession,s=SPRINT_STOPS.find(x=>x.id===d.stop),root=sprintRoot();root.replaceChildren();
+ const labels=["Discover","Trace","Practice","Explain"];const head=sprintEl("div",undefined,"sprint-lesson-head");
+ head.append(sprintEl("small",d.mode==="lesson"?"MONTH 1 · WEEK 1 · STOP "+(SPRINT_STOPS.indexOf(s)+1):d.mode==="review"?"MEMORY WARM-UP":"DAILY BRAIN BOOSTER"),sprintEl("h1",s.title),sprintEl("p",s.objective,"muted"));
+ if(d.mode==="lesson"){const progress=sprintEl("div",undefined,"sprint-progress");labels.forEach((l,i)=>{const span=sprintEl("span",l,i===d.stage?"active":i<d.stage?"past":"");progress.append(span);});head.append(progress);sprintText(head,"Next: "+(d.stage===0?"visualize the rule":d.stage===1?"predict and verify":d.stage===2?"explain and apply":s.bridge),"muted");}
+ head.append(sprintButton("Pause & return",()=>{sprintPersist();show("today");}));root.append(head);
+ if(d.stage===0){const p=sprintPanel(root,"Why this matters");sprintText(p,s.story);const rule=sprintEl("div",undefined,"sprint-rule");sprintText(rule,s.rule);p.append(rule);sprintText(p,s.why);p.append(sprintButton("See how it works →",()=>sprintMove(1),"primary"));return;}
+ if(d.stage===1){const p=sprintPanel(root,"Trace the mechanism");sprintText(p,s.rule,"sprint-rule");
+ const f=s.trace[d.trace];sprintText(p,(d.trace+1)+" / "+s.trace.length+" · "+f.label,"sprint-eyebrow");sprintCode(p,f.code);sprintCells(p,f.cells,f.changed);sprintText(p,f.caption);
+ const row=sprintEl("div",undefined,"sprint-actions");const prev=sprintButton("← Previous frame",()=>{d.trace--;sprintPersist();renderSprint();});prev.disabled=d.trace===0;row.append(prev,sprintButton(d.trace===s.trace.length-1?"Practice →":"Next frame →",()=>{if(d.trace===s.trace.length-1)sprintMove(2);else{d.trace++;sprintPersist();renderSprint();}},"primary"));p.append(row);
+ const edge=sprintEl("details");edge.open=!!d.edge;edge.ontoggle=()=>{d.edge=edge.open;sprintPersist();};edge.append(sprintEl("summary","Why it breaks"));sprintText(edge,s.edge.question);sprintText(edge,s.edge.explanation);sprintCells(edge,s.edge.cells);p.append(edge);sprintNav(root);return;}
+ if(d.stage===2){
+ const q=SPRINT_QUESTIONS.find(x=>x.id===d.ids[d.index]);if(!q){sprintMove(3);return;}
+ const a=d.answers[q.id]??={answer:null,reason:null,confidence:null,assisted:false,checked:false};
+ const p=sprintPanel(root,sprintQuestionLabel(q));sprintText(p,d.mode==="lesson"?(d.index+1)+" / "+d.ids.length+" · "+q.prompt:q.prompt,"sprint-prompt");sprintCode(p,q.code);
+ let check;
+ const update=()=>{if(check)check.disabled=sprintBusy||a.checked||a.answer===null||a.reason===null||a.confidence===null;};
+ sprintChoice(p,"Choose your answer",q.choices,"answer",a,update);sprintChoice(p,"Which mechanism explains it?",q.mechanisms,"reason",a,update);
+ const conf=sprintEl("fieldset");conf.append(sprintEl("legend","Confidence before reveal"));const buttons=sprintEl("div",undefined,"sprint-actions");
+ for(let i=1;i<=5;i++){const b=sprintButton("C"+i,()=>{a.confidence=i;sprintPersist();for(const n of buttons.children)n.setAttribute("aria-pressed",String(n===b));update();});b.setAttribute("aria-pressed",String(a.confidence===i));b.disabled=a.checked;buttons.append(b);}conf.append(buttons);sprintText(conf,"C1 guessing · C5 certain","muted");p.append(conf);
+ if(!a.checked){const help=sprintEl("details");help.open=!!a.help;help.append(sprintEl("summary","Need a hint?"));sprintText(help,s.rule);sprintText(help,"Trace the input, operation and result. Compare the rule with your choices.");const learn=sprintButton("Show visual explanation",()=>{a.assisted=true;a.help=true;sprintPersist();help.append(sprintEl("p",q.why,"sprint-rule"));learn.disabled=true;});help.append(learn);help.ontoggle=()=>{if(help.open){a.assisted=true;a.help=true;sprintPersist();}};p.append(help);
+ check=sprintButton("Check answer",async()=>{if(sprintBusy)return;sprintBusy=true;update();try{const g=sprintGrade(q,a.answer,a.reason,a.confidence,a.assisted);await add(d.mode==="review"?"review":"practice","python-foundations",JSON.stringify({format:"sprint-attempt-v1",q:q.id,mode:d.mode,...g,answer:a.answer,reason:a.reason}));a.checked=true;sprintPersist();renderSprint();}catch(e){sprintText(p,e.message,"bad");}finally{sprintBusy=false;update();}},"primary");p.append(check);update();}
+ else {const g=sprintFeedback(p,q,a);if(g.score<2){p.append(sprintButton("Relearn this idea",()=>{a.assisted=true;sprintPersist();if(d.mode==="lesson"){d.stage=1;d.trace=0;sprintPersist();renderSprint();}else{const x=sprintEl("div",undefined,"sprint-rule");sprintText(x,s.rule);sprintCells(x,s.trace[s.trace.length-1].cells);sprintText(x,q.why);p.append(x);}}));}
+ p.append(sprintButton(d.mode==="lesson"?(d.index<d.ids.length-1?"Next drill →":"Explain and apply →"):"Finish challenge →",()=>{if(d.mode==="lesson"){if(d.index<d.ids.length-1){d.index++;sprintPersist();renderSprint();}else sprintMove(3);}else sprintMove(3);},"primary"));}
+ sprintNav(root,d.index>0?"Previous drill":"Previous step");return;
+ }
+ const p=sprintPanel(root,d.mode==="lesson"?"Explain and apply":"Quick explain");
+ if(d.mode==="lesson"){sprintText(p,s.apply);sprintCode(p,s.example);sprintText(p,"Worked example · read it, then explain the mechanism.","muted");}
+ sprintText(p,s.explain);
+ const vocabulary=sprintEl("details");vocabulary.append(sprintEl("summary","Technical vocabulary"));
+ for(const [term,meaning,usage] of s.vocab){const r=sprintEl("div",undefined,"sprint-word");r.append(sprintEl("strong",term),sprintEl("p",meaning),sprintEl("small",usage));vocabulary.append(r);}p.append(vocabulary);
+ const label=sprintEl("label","Your explanation (optional private journal)");label.htmlFor="sprint-journal-entry";p.append(label);
+ const area=document.createElement("textarea");area.id="sprint-journal-entry";area.rows=4;area.maxLength=4000;area.value=d.journal;area.placeholder="The input is… The rule is… The result is…";area.oninput=()=>{d.journal=area.value;sprintPersist();};p.append(area);
+ sprintText(p,"Your explanation is saved for later human feedback, not graded automatically. The checked questions are the objective practice evidence.","muted");
+ const finish=sprintButton(d.mode==="lesson"?"Finish this stop":"Finish for today",async()=>{if(sprintBusy)return;sprintBusy=true;finish.disabled=true;try{
+ if(d.journal.trim()&&!d.journalSaved){await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:s.id,mode:d.mode,body:d.journal.trim()}));d.journalSaved=true;sprintPersist();}
+ if(d.mode==="lesson"&&!sprintProgress(state.events).completed.has(s.id)){if(!d.ids.every(id=>d.answers[id]?.checked))throw Error("Complete the practice questions first.");await add("practice","python-foundations",JSON.stringify({format:"sprint-stop-v1",stop:s.id}));}
+ sprintSession=null;sprintPersist();sprintRefresh();show("today");
+ }catch(e){sprintText(p,e.message,"bad");finish.disabled=false;}finally{sprintBusy=false;}},"primary");p.append(finish);sprintNav(root);
+}
+function renderSprintJournal(){
+ const root=$("sprint-journal-list");if(!root)return;root.replaceChildren();const p=sprintProgress(state.events);
+ if(!p.journal.length){sprintText(root,"No journal entries yet.");return;}
+ for(const j of [...p.journal].reverse().slice(0,30)){const row=sprintEl("div",undefined,"sprint-journal-row");const s=SPRINT_STOPS.find(x=>x.id===j.stop);row.append(sprintEl("strong",(s?.title??"Parked thought")+" · "+new Date(j.at).toLocaleDateString()),sprintEl("p",String(j.body??"")));row.append(sprintButton("Export this entry",()=>exportSprintJournal(j)));root.append(row);}
+}
+function exportSprintJournal(j){
+ const data={format:"learning-review-submission-v1",topic:j.stop,mode:j.mode,explanation:j.body,at:j.at};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="learning-review-private.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function stopSprintTimer(){if(sprintTimer!==null)clearInterval(sprintTimer);sprintTimer=null;sprintEnd=0;setText("sprint-timer-status","Timer off");}
+function initSprint(){
+ window.__sprintReady=true;sprintRestore();
+ $("sprint-map-toggle").onclick=()=>{const side=$("sprint-sidebar");side.hidden=!side.hidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));};
+ $("sprint-focus").onclick=()=>{const side=$("sprint-sidebar");side.hidden=!side.hidden;$("sprint-map-toggle").setAttribute("aria-expanded",String(!side.hidden));$("sprint-focus").textContent=side.hidden?"Show map":"Focus mode";};
+ if(matchMedia("(max-width: 760px)").matches){$("sprint-sidebar").hidden=true;$("sprint-map-toggle").setAttribute("aria-expanded","false");}
+ $("sprint-park").onclick=()=>{try{$("sprint-thought").value=localStorage.getItem("learning-park-draft-v1")||"";}catch{}$("sprint-park-dialog").showModal();};
+ $("sprint-thought").oninput=()=>{try{localStorage.setItem("learning-park-draft-v1",$("sprint-thought").value);}catch{}};
+ $("sprint-park-save").onclick=async()=>{const body=$("sprint-thought").value.trim();if(!body)return;$("sprint-park-save").disabled=true;try{await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:"parked-thought",mode:"scratch",body}));$("sprint-thought").value="";try{localStorage.removeItem("learning-park-draft-v1");}catch{}$("sprint-park-dialog").close();}catch(e){setText("sprint-park-error",e.message);}finally{$("sprint-park-save").disabled=false;}};
+ $("sprint-journal").onclick=()=>{renderSprintJournal();$("sprint-journal-dialog").showModal();};
+ $("sprint-timer-start").onclick=()=>{stopSprintTimer();const minutes=Number($("sprint-timer-minutes").value);if(![10,15,25].includes(minutes))return;sprintEnd=Date.now()+minutes*60000;setText("sprint-timer-status","Focus sprint running");sprintTimer=setInterval(()=>{if(Date.now()>=sprintEnd){stopSprintTimer();setText("sprint-timer-status","Time for a short break, if you want.");}},500);};
+ $("sprint-timer-stop").onclick=stopSprintTimer;
+ $("sprint-timer-toggle").onclick=()=>{$("sprint-timer-dialog").showModal();};
+ sprintRefresh();if(sprintSession){show("sprint");renderSprint();}
+}
+initSprint();
