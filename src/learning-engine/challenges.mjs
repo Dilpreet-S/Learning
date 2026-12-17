@@ -63,3 +63,29 @@ ch("ch48","ranking-47",3,"Top-ranked document IDs","Given query and equal-dimens
 ch("ch49","mcp-51",2,"Least-privilege intersection","Return sorted distinct requested string capabilities that appear in allowed.","requested, allowed","return sorted(set(requested)&set(allowed))",[[[["read","write","read"],["read"]],["read"]],[[[],["read"]],[]],[[["b","a"],["a","b"]],["a","b"]]],"Intersect two sets; never infer permission from a request.","Expected O(n+m+k log k) time, O(n+m) space."),
 ch("ch50","cache-54",3,"LRU cache hits","Given integer requests and positive capacity, simulate an initially empty least-recently-used cache. Return number of hits; refresh recency on hits.","requests, capacity","from collections import OrderedDict\ncache = OrderedDict()\nhits = 0\nfor key in requests:\n    if key in cache:\n        hits += 1\n        cache.move_to_end(key)\n    else:\n        cache[key] = None\n        if len(cache)>capacity: cache.popitem(last=False)\nreturn hits",[[[[1,2,1,3,2],2],1],[[[],1],0],[[[1,1,1],1],2]],"Track recency separately from membership.","Expected O(n) time and O(capacity) space.")
 );
+
+export const CHALLENGE_LEVELS=["Beginner","Easy","Medium","Hard"];
+export function challengeDay(at=Date.now()){const d=new Date(at);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+export function challengeHistory(events){
+ const out=[];for(const e of events){try{const x=JSON.parse(e.text),t=CODING_CHALLENGES.find(t=>t.id===x.id);if(x.format==="coding-local-v1"&&t&&Number.isInteger(x.passed)&&x.passed>=0&&x.passed<=t.tests.length&&x.total===t.tests.length&&typeof x.assisted==="boolean"&&typeof x.source==="string")out.push({...x,at:e.at});}catch{}}
+ return out.sort((a,b)=>a.at-b.at);
+}
+export function challengeRecommendation(events,completed,at=Date.now()){
+ const history=challengeHistory(events),pool=CODING_CHALLENGES.filter(t=>t.requires.every(id=>completed.has(id))),recent=history.filter(a=>a.at>=at-30*86400000&&a.at<=at);
+ if(!pool.length)return {task:null,level:1,done:false,history,eligible:pool};
+ const ok=a=>a.passed===a.total&&!a.assisted;
+ let level=1;
+ for(let current=1;current<4;current++){
+  const good=recent.filter(a=>ok(a)&&CODING_CHALLENGES.find(t=>t.id===a.id)?.level===current);
+  const ids=new Set(good.map(a=>a.id)),days=new Set(good.map(a=>challengeDay(a.at)));
+  const delayed=good.some(a=>good.some(b=>b.id===a.id&&a.at-b.at>=86400000));
+  if(ids.size>=3&&days.size>=2&&delayed)level=current+1;else break;
+ }
+ const last=recent.slice(-2);if(last.length===2&&last.every(a=>!ok(a)))level=Math.max(1,level-1);
+ const daily=history.filter(a=>a.daily&&challengeDay(a.at)===challengeDay(at));
+ const seen=new Map(history.map(a=>[a.id,a]));
+ const dueRepeat=t=>{const a=seen.get(t.id);return a&&t.level===level&&ok(a)&&at-a.at>=86400000&&!recent.some(b=>b.id===a.id&&b.at-a.at>=86400000);};
+ const eligible=pool.filter(t=>t.level<=level),priority=t=>{const a=seen.get(t.id);return a&&!ok(a)&&at-a.at>=86400000?0:!a?1:dueRepeat(t)?2:3;};
+ const sorted=[...eligible].sort((a,b)=>priority(a)-priority(b)||b.level-a.level||(seen.get(a.id)?.at??0)-(seen.get(b.id)?.at??0)||a.id.localeCompare(b.id));
+ return {task:daily.length?pool.find(t=>t.id===daily[0].id)??sorted[0]:sorted[0],level,done:daily.length>0,history,eligible:pool};
+}
