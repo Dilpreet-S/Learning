@@ -165,8 +165,24 @@ try{
   await page.getByRole("button",{name:"← CPU step",exact:true}).click();
   assert.match(await page.locator(".vw-deeper svg").getAttribute("aria-label"),/output empty/);
   await page.locator(".vw-deeper summary").first().click();
+  // Direct stage navigation permits inspection without awarding completion.
+  await page.getByRole("navigation",{name:"Lesson stages"}).getByRole("button",{name:"Explain",exact:true}).click();
+  await page.locator("#sprint-build-code").fill("13");await page.getByRole("button",{name:"Check my solution"}).click();
+  assert.ok(await page.getByRole("button",{name:"Finish this stop"}).isDisabled());
+  await page.getByRole("navigation",{name:"Lesson stages"}).getByRole("button",{name:"Discover",exact:true}).click();
   await page.getByRole("button",{name:"See how it works"}).click();await noOverflow(page,width,"trace");
-  await page.getByRole("button",{name:"Next frame"}).click();await page.reload();
+  await page.getByRole("button",{name:"Next trace frame",exact:true}).click();
+  assert.equal(await page.locator("#vw-trace-position").inputValue(),"1");
+  await page.getByRole("button",{name:"Previous trace frame",exact:true}).click();
+  assert.equal(await page.locator("#vw-trace-position").inputValue(),"0");
+  await page.locator("#vw-trace-position").fill("2");assert.match(await page.locator("#sprint-content").textContent(),/3 \/ 3 · Output/);
+  await page.getByRole("button",{name:"Reset trace",exact:true}).click();assert.equal(await page.locator("#vw-trace-position").inputValue(),"0");
+  await page.getByLabel("Playback speed").selectOption("2");await page.getByRole("button",{name:"Play trace",exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector("#vw-trace-position")?.value==="1");
+  await page.getByRole("button",{name:"Pause trace",exact:true}).click();
+  await page.getByRole("navigation",{name:"Lesson stages"}).getByRole("button",{name:"Explain",exact:true}).click();assert.equal(await page.locator("#sprint-build-code").inputValue(),"13");
+  await page.getByRole("navigation",{name:"Lesson stages"}).getByRole("button",{name:"Trace",exact:true}).click();assert.equal(await page.locator("#vw-trace-position").inputValue(),"1");
+  await page.reload();
   await page.waitForFunction(()=>document.getElementById("sprint-content").textContent.includes("2 / 3 · Process"));
   await page.getByRole("button",{name:"Previous frame"}).click();assert.ok((await page.locator("#sprint-content").textContent()).includes("1 / 3"));
   await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Practice →"}).click();
