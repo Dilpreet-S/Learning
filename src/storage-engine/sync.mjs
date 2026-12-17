@@ -1,3 +1,4 @@
+import {validateState,emptyState} from "./state.mjs";
 // Cloud sync uses a high-entropy recovery code, never a human password.
 // The server receives only a separate derived bearer token and AES-GCM ciphertext.
 export const SYNC_MAX_BYTES=1_000_000;
