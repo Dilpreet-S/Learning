@@ -6,13 +6,16 @@ const setText=(id,s)=>{$(id).textContent=s;};
 function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textContent="Play";}
 function show(view){
   stop();
+  if(view==="data"){if(! $("data-drawer").open)$("data-drawer").showModal();return;}
+  if($("data-drawer").open)$("data-drawer").close();
   for(const s of document.querySelectorAll("main > section"))s.hidden=s.id!==view;
   for(const b of document.querySelectorAll("[data-view]")){if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
   $("main").focus({preventScroll:true});
 }
 for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>show(b.dataset.view);
 for(const b of document.querySelectorAll("[data-go]"))b.onclick=()=>show(b.dataset.go);
-try{document.documentElement.dataset.theme=localStorage.getItem("learning-theme")||"light";}catch{}
+for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>$(b.dataset.close).close();
+try{document.documentElement.dataset.theme=localStorage.getItem("learning-theme")||"dark";}catch{}
 $("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("learning-theme",t);}catch{}};
 function renderTracks(){
  const q=$("search").value.toLowerCase().trim(),root=$("tracks");root.replaceChildren();
@@ -55,7 +58,7 @@ function backupReminder(){
   setText("backup-reminder",age>=7*86400000?"Weekly backup due. Export a new encrypted copy.":changed>0?changed+" new learning event(s) since last confirmed backup.":"Backup confirmed on this device within the last 7 days.");
  }catch{setText("backup-reminder","Backup reminder unavailable. Keep an independent encrypted copy.");}
 }
-function counts(){setText("event-count",state.events.length+" local activity event(s). Not a mastery score.");backupReminder();renderStudyState();}
+function counts(){setText("event-count",state.events.length+" local activity event(s). Not a mastery score.");backupReminder();renderStudyState();sprintRefresh();}
 function setStorageControls(enabled){for(const id of ["save-note","export","preview","baseline-preview","drill-submit"])$(id).disabled=!enabled;if(!enabled){$("merge").disabled=true;$("confirm-saved").disabled=true;setText("backup-reminder","No local store available.");}renderLab();}
 async function add(kind,module,text){
  if(!store)throw new Error("Local storage unavailable");
@@ -138,7 +141,7 @@ $("baseline-preview").onclick=async()=>{baselinePending=null;$("baseline-merge")
 $("baseline-merge").onclick=async()=>{if(!baselinePending)return;try{state=await store.merge(baselinePending);counts();queueCloudSync();setText("baseline-preview-status","Diagnostic saved locally. Export an encrypted backup and remove the plaintext transfer file.");baselinePending=null;$("baseline-merge").disabled=true;}catch(e){setText("baseline-preview-status",e.message);}};
 const SYNC_CODE_KEY="learning-sync-recovery-v1";
 let cloudKeys=null,cloudBusy=false,cloudQueued=false,cloudAbort=null,cloudTimer=null;
-function syncStatus(s){setText("sync-status",s);setText("sync-summary",s);}
+function syncStatus(s){setText("sync-status",s);setText("sync-summary",s);const label=s.startsWith("Synced")?"Saved · synced":s.startsWith("Offline")?"Saved locally · offline":s.startsWith("Not synced")?"Saved locally · sync needs attention":s.startsWith("Syncing")?"Saved locally · syncing":"Saved locally · Backup";setText("quiet-status",label);$("quiet-status").title=s;}
 function syncControls(){const enabled=!!store&&globalThis.isSecureContext&&!!document.querySelector('link[rel="manifest"]');
  $("sync-generate").disabled=!enabled||!!cloudKeys||cloudBusy;
  $("sync-connect").disabled=!enabled||!!cloudKeys||cloudBusy;
@@ -210,15 +213,15 @@ async function restoreCloud(){
  catch{syncStatus("Saved recovery code could not be loaded. Reconnect manually.");}
 }
 drawTrace();drawDrill();
-setStorageControls(false);try{store=await openLocalStore();state=await store.read();const next=nextTracePractice(state.events).next;drillIndex=Math.max(0,TRACE_DRILLS.findIndex(d=>d.id===next));drawDrill();counts();setText("storage-status","Local saving: "+store.mode+". Back up regularly.");setStorageControls(true);}catch(e){store=null;setText("storage-status",e.message);setStorageControls(false);}
+setStorageControls(false);try{store=await openLocalStore();state=await store.read();const next=nextTracePractice(state.events).next;drillIndex=Math.max(0,TRACE_DRILLS.findIndex(d=>d.id===next));drawDrill();counts();setText("storage-status","Local saving: "+store.mode+". Back up regularly.");setText("quiet-status","Saved locally · Backup");setStorageControls(true);}catch(e){store=null;setText("storage-status",e.message);setText("quiet-status","Storage needs attention");setStorageControls(false);}
 await restoreCloud();
-if(document.querySelector('link[rel="manifest"]')&&"serviceWorker" in navigator&&globalThis.isSecureContext){
+void (async()=>{if(document.querySelector('link[rel="manifest"]')&&"serviceWorker" in navigator&&globalThis.isSecureContext){
  try{
   const reg=await navigator.serviceWorker.register("./sw.js");
-  const update=()=>{$("update").hidden=!reg.waiting;};
+  const update=()=>{$("update").hidden=!reg.waiting;if(reg.waiting){setText("quiet-status","Update available · Backup");$("quiet-status").title="Open storage status to apply the update.";}};
   update();reg.addEventListener("updatefound",()=>reg.installing?.addEventListener("statechange",update));
   $("update").onclick=()=>{if(reg.waiting){reg.waiting.postMessage("ACTIVATE");$("update").disabled=true;}};
   let reloading=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloading&&$("update").disabled){reloading=true;location.reload();}else setText("offline-status","Offline cache installed; reload once before travel.");});
   await navigator.serviceWorker.ready;setText("offline-status","Offline cache installed. Verify airplane-mode launch before travel.");
  }catch(e){setText("offline-status",navigator.serviceWorker.controller?"Existing offline cache is controlling this page; update check unavailable.":"Offline installation failed: "+e.message);}
-}else setText("offline-status","Standalone file: core visuals need no internet. PWA installation requires hosted HTTPS or localhost.");
+}else setText("offline-status","Standalone file: core visuals need no internet. PWA installation requires hosted HTTPS or localhost.");})();
