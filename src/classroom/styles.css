@@ -106,3 +106,8 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 .chapter-story{max-width:640px;margin:0 auto 14px}.chapter-story>p{margin:6px 0 12px;max-width:62ch}.chapter-request{border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--surface-2);padding:10px 12px;border-radius:8px}.chapter-request small{display:block;color:var(--blue);font-size:.72rem;letter-spacing:.04em}.chapter-request strong{display:block;margin-top:3px}
 .chapter-result{margin:10px 0;padding:10px 12px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--line)}.chapter-result p{margin:4px 0}.chapter-ok{border-color:var(--good);color:var(--good);background:var(--good-bg)}.chapter-wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
 .chapter-transition{margin:12px 0;padding:12px;background:var(--surface-2);border-left:3px solid var(--accent);border-radius:6px}.chapter-transition p{margin:5px 0;color:var(--muted)}
+
+/* Explore trials and recorded chapter progress are deliberately distinct. */
+.sprint-explore-toggle{width:100%;font-size:.85rem;margin:4px 0}.sprint-explore-toggle[aria-pressed=true]{border-color:var(--blue);background:var(--surface-2);color:var(--blue)}
+.sprint-preview-banner{padding:12px;border:1px solid var(--blue);border-radius:8px;background:var(--surface-2);margin-bottom:12px;color:var(--blue);display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sprint-preview-banner small{flex:1 1 180px;color:var(--muted)}.sprint-preview-banner strong{font-size:.83rem}
+.sprint-card progress{width:100%;height:12px;accent-color:var(--accent);margin:6px 0}.sprint-planned{cursor:pointer}.sprint-planned:hover{border-color:var(--line);background:var(--surface-2)}
