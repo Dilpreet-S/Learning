@@ -1,3 +1,4 @@
+import {FOUNDATION_UNITS,foundationUnit,foundationStop,foundationCheck} from "./foundation.mjs";
 // Original, generic curriculum. No personal data or external runtime.
 export const SPRINT_INTERVALS=[1,3,7,16,35];
 export const SPRINT_REVIEW_CAP=6;
@@ -9,9 +10,9 @@ export const SPRINT_CHAPTER={
  {id:"computation-01",label:"1 · The goal",question:"Why does a machine need exact instructions?",context:"A lab processes samples in two shifts. Every day someone has to add the counts by hand. Your mission: make a little computer program do the reporting.",carry:"Start with the human request, not code.",next:"You have a rule. How do you get a machine to carry it out?",takeaway:"You turned a human goal into inputs, a rule and a result."},
  {id:"execution-02",label:"2 · The instructions",question:"How does the machine carry out our rule?",context:"The lab's total is now a precise calculation. Turn that rule into Python instructions so the computer can repeat it. The second line reports the afternoon count.",carry:"Earlier: two shift counts and a rule for the total.",next:"What happens when the counts arrive as text instead of numbers?",takeaway:"You turned a rule into an executable program and followed the output."},
  {id:"representation-03",label:"3 · The information",question:"How does a computer know what its data means?",context:"The same lab starts receiving its counts from a text file. The digits look identical, but adding text joins the characters. Fix the report by converting them to numbers.",carry:"Earlier: Python runs a rule and displays the result.",next:"Our program still repeats literal values. Next, give values names so we can reuse them.",takeaway:"You fixed a real data-type bug in the same report."},
- {id:"variables-planned",label:"4 · Remember values",question:"How can we reuse a value without typing it again?",context:"Names and variables are the next planned stop."}
+ {id:"variables-04",label:"4 · Remember values",question:"How can we reuse a value without typing it again?"}
  ]};
-export function sprintChapterStep(id){return SPRINT_CHAPTER.steps.find(x=>x.id===id)??null;}
+export function sprintChapterStep(id){const u=foundationUnit(id);return u?{...u,label:String(4+FOUNDATION_UNITS.indexOf(u))+" · "+u.title}:SPRINT_CHAPTER.steps.find(x=>x.id===id)??null;}
 
 export const SPRINT_STOPS=[
 {id:"computation-01",title:"From problem to computation",minutes:12,requires:[],objective:"Turn an everyday problem into inputs, rules and an output.",why:"Before writing code, an engineer must know exactly what the result should mean.",story:"A lab processes samples in two shifts. Its daily report needs the total number of processed samples. A computer cannot infer the intended goal; we specify the inputs, the rule and the output.",rule:"Computation transforms inputs into outputs by following explicit rules.",bridge:"Next, express the lab counter rule as a Python program.",vocab:[["input","Information supplied to a computation","The two record counts are inputs."],["algorithm","A finite, well-defined sequence of steps for solving a problem","Read counts, add them, report the total."],["output","The result produced by the computation","The total is the output."]],trace:[
@@ -33,6 +34,7 @@ apply:"A monitoring script must display the total number of checks first, then t
 edge:{question:"What if a value cannot be converted?",explanation:"int('eight') raises ValueError because 'eight' is not a valid integer literal for int. A robust program needs to validate or handle bad input. We will learn exception handling later.",cells:[["int('8')","8"],["int('eight')","ValueError"]]},
 apply:"A CSV file contains the counts '12' and '3' as text. Display the numeric total, not the joined text.",example:"print(int('12') + int('3'))",explain:"Explain why adding two quoted counts can silently produce the wrong result and how conversion fixes it."}
 ];
+SPRINT_STOPS.push(...FOUNDATION_UNITS.map(foundationStop));
 export const SPRINT_WEEKS=[
 [1,"Computation and Python execution",["From problem to computation","How a program follows instructions","Numbers, text and representation","Names and variables"]],
 [2,"Expressions and decisions",["Operators and data types","Boolean logic","Conditions and branching"]],
@@ -80,6 +82,12 @@ Q("r-p2","representation-03","predict",2,"Predict the displayed value.","print(i
 Q("r-f2","representation-03","flaw",2,"What happens when this script runs?","print(int('eight'))",["It displays 8.","It displays eight.","It raises ValueError."],2,["The text is not a valid integer representation for int.","All words automatically convert to numbers.","print turns invalid text into zero."],0,"The conversion fails before print receives a value."),
 Q("r-p3","representation-03","predict",3,"Select the program that displays the numeric total first, then the original text joined.","Text inputs: '6', '4'",["print('6' + '4')\nprint(int('6') + int('4'))","print(int('6') + int('4'))\nprint('6' + '4')","print('6' + '4')\nprint('6' + '4')"],1,["Use integer conversion for the first expression and concatenation for the second.","Both statements must use the same operand type.","Print always converts text to an integer."],0,"The first line displays 10; the second displays 64.","print(int('6') + int('4'))\nprint('6' + '4')","10\n64\n")
 ];
+// Keep old question IDs stable. Each new lesson has three guided and three booster questions.
+for(const u of FOUNDATION_UNITS){u.drills.forEach((q,i)=>{
+ const id=u.id+"-q"+(i+1),shift=(i+u.id.length)%3;
+ const answers=[q.answer,...q.wrong];const choices=[...answers.slice(shift),...answers.slice(0,shift)];
+ SPRINT_QUESTIONS.push(Q(id,u.id,q.kind,i<3?1:i<5?2:3,q.prompt,q.code,choices,(3-shift)%3,[q.reason,...q.misconceptions],0,q.why,q.py,q.stdout));
+});}
 export const sprintDay=(at=Date.now())=>{const d=new Date(at);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 function sprintRecords(events,format){return events.flatMap(e=>{try{const p=JSON.parse(e.text);return p.format===format?[{...p,at:e.at,eventId:e.id,provenance:e.provenance}]:[];}catch{return [];}}).sort((a,b)=>a.at-b.at||a.eventId.localeCompare(b.eventId));}
 export function sprintProgress(events){
@@ -150,7 +158,9 @@ export const SPRINT_BUILD={
  "execution-02":{prompt:"Write two print statements. Display the sum of 9 and 4 first, then display 4.",starter:"",expected:["13","4"],kind:"code",hint:"Use print(9 + 4), then a separate print call for 4."},
  "representation-03":{prompt:"Two numeric strings arrive: '7' and '6'. Write a print statement that converts both and displays their numeric sum.",starter:"",expected:["13"],kind:"code",hint:"Use int on each quoted count before adding."}
 };
+for(const u of FOUNDATION_UNITS)SPRINT_BUILD[u.id]={...u.task,kind:"guided",starter:""};
 export function sprintCheckBuild(stop,source){
+ if(foundationUnit(stop))return foundationCheck(stop,source);
  const b=SPRINT_BUILD[stop];if(!b)throw Error("Unknown exercise.");
  const output=b.kind==="number"?[String(source).trim()]:sprintRunMini(source);
  const correct=output.length===b.expected.length&&output.every((v,i)=>v===b.expected[i]);
@@ -168,7 +178,7 @@ export const SPRINT_CHECKPOINT=[
  Q("cp-r1","representation-03","predict",2,"What is displayed?","print('4' + '9')",["13","49","Error"],1,["Two strings concatenate.","The quotes disappear before evaluation.","+ always performs integer addition."],0,"The result is the string 49."),
  Q("cp-r2","representation-03","flaw",3,"Which program prints the numeric sum of the two text inputs?","Counts: '3' and '8'",["print('3' + '8')","print(int('3') + '8')","print(int('3') + int('8'))"],2,["Convert both inputs to integers before adding.","Convert only the first operand.","Adding strings always returns an integer."],0,"Both strings convert to integers, producing 11.")
 ];
-export const SPRINT_CHECKPOINT_PREVIEW=SPRINT_STOPS.flatMap(s=>SPRINT_QUESTIONS.filter(q=>q.topic===s.id&&q.level>1).slice(0,2));
+export const SPRINT_CHECKPOINT_PREVIEW=SPRINT_STOPS.slice(0,3).flatMap(s=>SPRINT_QUESTIONS.filter(q=>q.topic===s.id&&q.level>1).slice(0,2));
 export const SPRINT_CHECKPOINT_PASS=11;
 export function sprintCheckpointGrade(answers,preview=false){
  const bank=preview?SPRINT_CHECKPOINT_PREVIEW:SPRINT_CHECKPOINT;
