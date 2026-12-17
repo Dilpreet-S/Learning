@@ -177,7 +177,7 @@ try{
   assert.equal(await page.locator("#vw-trace-position").inputValue(),"0");
   await page.locator("#vw-trace-position").fill("2");assert.match(await page.locator("#sprint-content").textContent(),/3 \/ 3 · Output/);
   await page.getByRole("button",{name:"Reset trace",exact:true}).click();assert.equal(await page.locator("#vw-trace-position").inputValue(),"0");
-  await page.getByLabel("Playback speed").selectOption("2");await page.getByRole("button",{name:"Play trace",exact:true}).click();
+  await page.locator(".vw-player").getByLabel("Playback speed").selectOption("2");await page.getByRole("button",{name:"Play trace",exact:true}).click();
   await page.waitForFunction(()=>document.querySelector("#vw-trace-position")?.value==="1");
   await page.getByRole("button",{name:"Pause trace",exact:true}).click();
   await page.getByRole("navigation",{name:"Lesson stages"}).getByRole("button",{name:"Explain",exact:true}).click();assert.equal(await page.locator("#sprint-build-code").inputValue(),"13");
