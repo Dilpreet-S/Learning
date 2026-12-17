@@ -4,7 +4,7 @@ import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {resolve,sep,extname} from "node:path";
-const root=fileURLToPath(new URL("./",import.meta.url));
+const root=resolve(fileURLToPath(new URL("./",import.meta.url)));
 const types={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".json":"application/json",".wasm":"application/wasm",".zip":"application/zip"};
 let hits=[],networkEnabled=true;
 const server=createServer(async(req,res)=>{
