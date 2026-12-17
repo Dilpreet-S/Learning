@@ -294,6 +294,10 @@ try{
    await page.getByRole("button",{name:"Start Month 1 quiz"}).click();
    for(const [i,q] of FOUNDATION_CHECKPOINT.entries()){await page.locator('input[name="sprint-answer"][value="'+q.correct+'"]').check();await page.locator('input[name="sprint-reason"][value="'+q.reason+'"]').check();await page.getByRole("button",{name:"C4",exact:true}).click();await page.getByRole("button",{name:i===FOUNDATION_CHECKPOINT.length-1?"Submit quiz":"Next question →"}).click();}
    await page.waitForFunction(()=>document.querySelector(".sprint-feedback")?.textContent.includes("Passed · 26 / 26"));await page.getByRole("button",{name:"Return to Today",exact:true}).click();assert.equal(await page.locator('progress[aria-label="Month 1 foundation progress"]').getAttribute("value"),"100");
+   await page.getByRole("button",{name:"Coding Challenges",exact:true}).click();await page.getByRole("button",{name:/Shift total Available/}).click();
+   await page.locator("#coding-source").fill("return morning + evening");await page.locator("#coding-reason").fill("Add both counts. Constant arithmetic operations.");
+   const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download Python tests"}).click();const script=await download;const python=await readFile(await script.path(),"utf8");assert.match(python,/def solve\(morning, evening\)/);assert.match(python,/return morning \+ evening/);
+   await page.locator("#coding-passed").selectOption("3");await page.getByRole("button",{name:"Save local result"}).click();await page.getByText("Saved locally as self-reported evidence for mentor review.",{exact:true}).waitFor();await page.locator('[data-close="coding-challenge-dialog"]').click();
    await context.setOffline(false);await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
    assert.ok(syncRevision>before);
    const linked=await browser.newContext({viewport:{width:390,height:800}});
