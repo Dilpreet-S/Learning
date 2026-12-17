@@ -109,7 +109,58 @@ function visualTracePlayer(root,d,frameCount,onFrame){
  counter.textContent=(d.trace+1)+" / "+frameCount;prev.disabled=d.trace===0;next.disabled=d.trace===frameCount-1;
  return {halt};
 }
+
+// The new foundation lessons use small computed object/state graphs, not a
+// generic Python interpreter. Code and active state come from the same model.
+function foundationDraw(root,id,n,variant,frameIndex){
+ const m=foundationModel(id,n,variant),f=m.frames[frameIndex],nodes=f.nodes;
+ const depths=new Map(nodes.map(node=>[node.name,0]));
+ for(let i=0;i<nodes.length;i++)for(const [from,to] of f.links)depths.set(to,Math.max(depths.get(to)??0,(depths.get(from)??0)+1));
+ if(!f.links.length&&nodes.length>2)nodes.forEach((node,i)=>depths.set(node.name,Math.floor(i/2)));
+ const layers=[...new Set(depths.values())].sort((a,b)=>a-b),positions=new Map();
+ for(const [i,depth] of layers.entries()){const group=nodes.filter(node=>depths.get(node.name)===depth),w=Math.min(250,(340-8*(group.length-1))/group.length);group.forEach((node,j)=>positions.set(node.name,{x:(360-group.length*w-(group.length-1)*8)/2+j*(w+8),y:8+i*91,w,h:68}));}
+ const height=layers.length*91+4;
+ const svg=visualCanvas(root,f.label+": "+nodes.map(x=>x.name+" "+(Array.isArray(x.value)?x.value.join(", "):x.value)).join("; "),height);
+ for(const [from,to] of f.links){const a=positions.get(from),b=positions.get(to);if(a&&b)visualLine(svg,a.x+a.w/2,a.y+a.h,b.x+b.w/2,b.y,true);}
+ for(const node of nodes){const p=positions.get(node.name),isArray=Array.isArray(node.value);
+  visualBox(svg,p.x,p.y,p.w,p.h,node.name,isArray?undefined:node.value,node.active);
+  if(isArray){const values=node.value,perRow=Math.max(1,Math.floor((p.w-10)/22)),size=Math.min(22,(p.w-10)/Math.min(Math.max(values.length,1),perRow));
+   if(!values.length)visualText(svg,p.x+p.w/2,p.y+45,"empty");
+   values.forEach((val,i)=>{const col=i%perRow,row=Math.floor(i/perRow),x=p.x+5+col*size,y=p.y+22+row*20;const selected=node.kind==="array:"+i;svg.append(visualSVG("rect",{x,y,width:size-2,height:18,rx:3,class:"vw-node"+(selected?" vw-active":"")}));visualText(svg,x+(size-2)/2,y+13,val,"vw-code");if(selected)visualText(svg,x+(size-2)/2,y+29,""+i,"vw-label");});
+  }
+ }
+ return f;
+}
+function foundationExplainVisual(root,s,d){
+ const v=d.foundationVisual??{n:8,variant:0};foundationDraw(root,s.id,v.n??8,v.variant??0,2);
+}
+function foundationWorld(root,s,d,discover){
+ const u=foundationUnit(s.id),v=d.foundationVisual??={n:8,variant:0};
+ if(!Number.isInteger(v.n)||v.n<0||v.n>9)v.n=8;if(v.variant!==1)v.variant=0;
+ let frame=discover?0:d.trace;
+ const p=sprintPanel(root,discover?u.question:"Trace the mechanism");
+ if(discover){const story=sprintEl("div",undefined,"chapter-story");sprintText(story,u.context);p.append(story);}
+ const world=sprintEl("div",undefined,"visual-world"),controls=sprintEl("div",undefined,"vw-controls-panel"),scene=sprintEl("div",undefined,"vw-scene-panel");world.append(controls,scene);p.append(world);
+ const input=sprintEl("input");input.type="range";input.min="0";input.max="9";input.step="1";input.value=String(v.n);input.id="foundation-input";input.setAttribute("aria-label","Example input");
+ const label=sprintEl("label","Example input: "+v.n);label.htmlFor=input.id;controls.append(label,input);
+ const code=sprintEl("div",undefined,"foundation-code sprint-code");controls.append(code);
+ const heading=sprintEl("p",undefined,"sprint-eyebrow"),canvas=sprintEl("div",undefined,"vw-canvas"),caption=sprintEl("p",undefined,"vw-caption"),output=sprintEl("p",undefined,"foundation-output");scene.append(heading,canvas,caption,output);
+ const draw=()=>{const m=foundationModel(u.id,v.n,v.variant),f=m.frames[frame];label.textContent="Example input: "+v.n;heading.textContent=(frame+1)+" / "+m.frames.length+" · "+f.label;code.replaceChildren();
+ m.code.split("\n").forEach((line,i)=>{const lineEl=sprintEl("div",undefined,"foundation-line"+(i===f.line?" active":""));lineEl.append(sprintEl("small",String(i+1)),sprintEl("span",line));code.append(lineEl);});
+ canvas.replaceChildren();foundationDraw(canvas,u.id,v.n,v.variant,frame);caption.textContent=f.caption;output.textContent=f.output==="—"?"Output: not displayed yet":"Output of this example: "+f.output;
+ if(next)next.textContent=frame===2?"Practice →":"Next frame →";if(prev)prev.disabled=frame===0;
+ };
+ let next=null,prev=null;
+ input.oninput=()=>{v.n=Number(input.value);sprintPersist();draw();};
+ if(u.variants){const row=sprintEl("div",undefined,"vw-mode");u.variants.forEach((name,i)=>{const b=sprintButton(name,()=>{v.variant=i;sprintPersist();[...row.children].forEach((x,j)=>x.setAttribute("aria-pressed",String(i===j)));draw();});b.setAttribute("aria-pressed",String(v.variant===i));row.append(b);});controls.append(row);}
+ controls.append(sprintButton("Reset example",()=>{v.n=8;v.variant=0;input.value="8";sprintPersist();renderSprint();}));
+ if(discover){sprintText(p,u.rule,"vw-short");p.append(sprintButton("See how it works →",()=>{d.trace=0;sprintMove(1);},"primary"));}
+ else{const player=visualTracePlayer(scene,d,3,i=>{frame=i;draw();});const row=sprintEl("div",undefined,"sprint-actions");prev=sprintButton("← Previous frame",()=>{player.halt();d.trace--;sprintPersist();renderSprint();});next=sprintButton("Next frame →",()=>{player.halt();if(frame===2)sprintMove(2);else{d.trace++;sprintPersist();renderSprint();}},"primary");row.append(prev,next);p.append(row);}
+ const detail=sprintEl("details",undefined,"vw-deeper");detail.append(sprintEl("summary","Why it works / edge case"));sprintText(detail,u.edge.question);sprintText(detail,u.edge.explanation);p.append(detail);sprintNav(root);draw();
+}
+
 function visualWorld(root,s,d,discover=false){
+ if(foundationUnit(s.id)){foundationWorld(root,s,d,discover);return;}
  const v=visualState(d),chapter=sprintChapterStep(s.id),mission=discover&&s.id==="computation-01";let frame=discover?2:d.trace;
  if(mission&&typeof d.missionRan!=="boolean")d.missionRan=false;
  const title=discover?{ "computation-01":"Give the machine a goal", "execution-02":"Turn our rule into a program", "representation-03":"Fix the lab report"}[s.id]:"Trace the mechanism";
