@@ -12,3 +12,8 @@ Checkpoints describe evidence, decisions and remaining work. A documented plan i
 | CP-003C | Proposed | Not implemented | CNN connected prerequisite/activation benchmark. |
 
 Future work: read AGENTS.md and latest audit plus program, experience, decisions and build status. Verify actual source/deployment, record implementation/test/personal acceptance separately. Keep earlier checkpoints immutable; append new entries after significant changes.
+
+## CP-003A validation follow-up — 2026-12-17
+- Verified branch commit `f5e8979a735e371f58295b6163da6ff3af24288b` and completed successful CI run `50102611737` (job `154477925940`). Logs confirm 12,284,602 bytes of core runtime assets, real Python, errors, visible tests, CSP probe, timeout/manual stop/recovery, output limit and offline cold reload/execution. Only `/sw.js` reached the offline test server, receiving HTTP 503; this browser update probe is not a successful runtime data fetch. Automated proof gate passes; not a comprehensive security or device certification.
+- Read-only production check confirmed canonical deployment `76e02e39-e270-4127-b427-9fc567a40061`, commit `71cef6e9ea2354417ad97fec22e2cf1192afe0ef`, successful. Experiment is not merged or deployed.
+- Accepted direction: close remaining CP-003A gates (physical mobile/offline, resource/memory recovery, cache failure/update and license/security review), then CP-003B integrated laboratory and one connected M1 lesson, then CP-003C CNN educational benchmark, then incremental M1–M5 rebuild after personal acceptance. Preserve all existing requirements, IDs, navigation and private state. Acceptance of direction is not acceptance of the pilots, scope changes or a deployment authorization.
