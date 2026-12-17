@@ -1,4 +1,4 @@
-import {FOUNDATION_UNITS,foundationUnit,foundationStop,foundationCheck} from "./foundation.mjs";
+import {FOUNDATION_UNITS,COURSE_UNITS,foundationUnit,foundationStop,foundationCheck} from "./foundation.mjs";
 // Original, generic curriculum. No personal data or external runtime.
 export const SPRINT_INTERVALS=[1,3,7,16,35];
 export const SPRINT_REVIEW_CAP=6;
@@ -12,7 +12,7 @@ export const SPRINT_CHAPTER={
  {id:"representation-03",label:"3 · The information",question:"How does a computer know what its data means?",context:"The same lab starts receiving its counts from a text file. The digits look identical, but adding text joins the characters. Fix the report by converting them to numbers.",carry:"Earlier: Python runs a rule and displays the result.",next:"Our program still repeats literal values. Next, give values names so we can reuse them.",takeaway:"You fixed a real data-type bug in the same report."},
  {id:"variables-04",label:"4 · Remember values",question:"How can we reuse a value without typing it again?"}
  ]};
-export function sprintChapterStep(id){const u=foundationUnit(id);return u?{...u,label:String(4+FOUNDATION_UNITS.indexOf(u))+" · "+u.title}:SPRINT_CHAPTER.steps.find(x=>x.id===id)??null;}
+export function sprintChapterStep(id){const u=foundationUnit(id);return u?{...u,label:String(4+COURSE_UNITS.indexOf(u))+" · "+u.title}:SPRINT_CHAPTER.steps.find(x=>x.id===id)??null;}
 
 export const SPRINT_STOPS=[
 {id:"computation-01",title:"From problem to computation",minutes:12,requires:[],objective:"Turn an everyday problem into inputs, rules and an output.",why:"Before writing code, an engineer must know exactly what the result should mean.",story:"A lab processes samples in two shifts. Its daily report needs the total number of processed samples. A computer cannot infer the intended goal; we specify the inputs, the rule and the output.",rule:"Computation transforms inputs into outputs by following explicit rules.",bridge:"Next, express the lab counter rule as a Python program.",vocab:[["input","Information supplied to a computation","The two record counts are inputs."],["algorithm","A finite, well-defined sequence of steps for solving a problem","Read counts, add them, report the total."],["output","The result produced by the computation","The total is the output."]],trace:[
@@ -34,7 +34,7 @@ apply:"A monitoring script must display the total number of checks first, then t
 edge:{question:"What if a value cannot be converted?",explanation:"int('eight') raises ValueError because 'eight' is not a valid integer literal for int. A robust program needs to validate or handle bad input. We will learn exception handling later.",cells:[["int('8')","8"],["int('eight')","ValueError"]]},
 apply:"A CSV file contains the counts '12' and '3' as text. Display the numeric total, not the joined text.",example:"print(int('12') + int('3'))",explain:"Explain why adding two quoted counts can silently produce the wrong result and how conversion fixes it."}
 ];
-SPRINT_STOPS.push(...FOUNDATION_UNITS.map(foundationStop));
+SPRINT_STOPS.push(...COURSE_UNITS.map(foundationStop));
 export const SPRINT_WEEKS=[
 [1,"Computation and Python execution",["From problem to computation","How a program follows instructions","Numbers, text and representation","Names and variables"]],
 [2,"Expressions and decisions",["Operators and data types","Boolean logic","Conditions and branching"]],
@@ -83,7 +83,7 @@ Q("r-f2","representation-03","flaw",2,"What happens when this script runs?","pri
 Q("r-p3","representation-03","predict",3,"Select the program that displays the numeric total first, then the original text joined.","Text inputs: '6', '4'",["print('6' + '4')\nprint(int('6') + int('4'))","print(int('6') + int('4'))\nprint('6' + '4')","print('6' + '4')\nprint('6' + '4')"],1,["Use integer conversion for the first expression and concatenation for the second.","Both statements must use the same operand type.","Print always converts text to an integer."],0,"The first line displays 10; the second displays 64.","print(int('6') + int('4'))\nprint('6' + '4')","10\n64\n")
 ];
 // Keep old question IDs stable. Each new lesson has three guided and three booster questions.
-for(const u of FOUNDATION_UNITS){u.drills.forEach((q,i)=>{
+for(const u of COURSE_UNITS){u.drills.forEach((q,i)=>{
  const id=u.id+"-q"+(i+1),shift=(i+u.id.length)%3;
  const answers=[q.answer,...q.wrong];const choices=[...answers.slice(shift),...answers.slice(0,shift)];
  SPRINT_QUESTIONS.push(Q(id,u.id,q.kind,i<3?1:i<5?2:3,q.prompt,q.code,choices,(3-shift)%3,[q.reason,...q.misconceptions],0,q.why,q.py,q.stdout));
@@ -196,8 +196,13 @@ export const FOUNDATION_CHECKPOINT=[
  Q("m1-e","exceptions-12","flaw",2,"Which tests cover both conversion paths?","parse converts valid numeric strings and rejects invalid ones.",["parse('4'), parse('bad')","parse('4'), parse('5')","parse('bad'), parse('word')"],0,["One valid and one invalid case exercise both paths.","All text inputs raise exceptions.","Two valid inputs test the handler."],0,"Include both normal and failure inputs."),
  Q("m1-m","modules-13","explain",2,"Which design lets another caller reuse the arithmetic without displaying anything?","parse → calculate → display",["Put print inside every calculation.","Have calculate return a value.","Store all results in a global variable."],1,["Return separates calculation from presentation.","Printing and returning are identical.","Global state makes every function independent."],0,"The caller decides what to do with the returned value.")
 ];
+export const SPRINT_MONTH_IDS=["month-1-foundations","month-2","month-3","month-4","month-5"];
+export function sprintMonth(week){return SPRINT_MONTHS.findIndex(m=>week>=m[1]&&week<=m[2])+1||1;}
 export function sprintAssessmentSpec(id="chapter-1-released"){
- if(id==="month-1-foundations"){return {id,title:"Month 1 foundation checkpoint",bank:FOUNDATION_CHECKPOINT,preview:SPRINT_STOPS.map(s=>SPRINT_QUESTIONS.find(q=>q.topic===s.id&&q.level===2)),pass:24};}
+ if(id==="month-1-foundations"){return {id,title:"Month 1 foundation checkpoint",bank:FOUNDATION_CHECKPOINT,preview:SPRINT_STOPS.slice(0,13).map(s=>SPRINT_QUESTIONS.find(q=>q.topic===s.id&&q.level===2)),pass:24};}
+ const month=SPRINT_MONTH_IDS.indexOf(id)+1;
+ if(month>=2){const units=COURSE_UNITS.filter(u=>sprintMonth(u.week)===month),bank=units.map(u=>{const q=u.checkpoint;return Q("cp-"+u.id,u.id,q.kind,2,q.prompt,q.code,[q.answer,...q.wrong],0,[q.reason,...q.misconceptions],0,q.why,q.py,q.stdout);});
+ return {id,title:"Month "+month+" checkpoint",bank,preview:units.map(u=>SPRINT_QUESTIONS.find(q=>q.topic===u.id&&q.level===2)),pass:Math.ceil(bank.length*2*0.9)};}
  return {id:"chapter-1-released",title:"Chapter 1 checkpoint",bank:SPRINT_CHECKPOINT,preview:SPRINT_CHECKPOINT_PREVIEW,pass:SPRINT_CHECKPOINT_PASS};
 }
 
