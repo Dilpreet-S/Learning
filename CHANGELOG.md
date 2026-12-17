@@ -1,4 +1,8 @@
 # Changelog
+## 0.4.0-dev — 2026-12-16
+- Add local-only diagnostic preview/merge and summary with qualitative question observations, confidence and coaching priorities; no private state in build.
+- Add guided list-reference tracing, three output prediction variants, reasoning and confidence capture, next-day practice recall and resume.
+- Extend learning protocol for reasoning, communication, verification and confidence calibration. First micro-concept only; full curriculum and independent assessment remain pending.
 ## 0.3.0-dev — 2026-12-15
 - Add generic responsive classroom shell, interactive memory prototype, local event storage and encrypted backup/merge controls.
 - Add deterministic standalone/PWA build and browser smoke tests. No runtime dependencies.
