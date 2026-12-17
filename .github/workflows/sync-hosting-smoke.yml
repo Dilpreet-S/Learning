@@ -18,6 +18,11 @@ jobs:
           base=https://learning-classroom-preview.pages.dev
           curl -fsSL --max-time 20 "$base/" -o /tmp/learning-page
           grep -q 'id="sync-connect"' /tmp/learning-page
+          grep -q 'id="sprint-content"' /tmp/learning-page
+          grep -q 'From problem to computation' /tmp/learning-page
+          curl -fsSL --max-time 20 "$base/recovery.html" -o /tmp/learning-recovery
+          grep -q 'Repair and reopen classroom' /tmp/learning-recovery
+          echo 'Current sprint shell and same-origin recovery page confirmed'
           for mode in absent invalid; do
             args=()
             if [[ "$mode" == invalid ]]; then args=(-H "Authorization: Bearer $(printf '%064d' 0)"); fi
