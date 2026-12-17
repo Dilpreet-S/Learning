@@ -34,7 +34,7 @@ function sprintMove(stage){sprintSession.stage=stage;sprintPersist();renderSprin
 function sprintBack(){
  const d=sprintSession;if(!d)return;
  if(d.stage===2&&d.index>0){d.index--;sprintPersist();renderSprint();return;}
- if(d.mode!=="lesson"){show("today");return;}
+ if(d.mode!=="lesson"){if(d.stage===3)sprintMove(2);else{sprintRefresh();show("today");}return;}
  if(d.stage>0)sprintMove(d.stage-1);else show("today");
 }
 function sprintStatusFor(stop,p){if(p.completed.has(stop.id))return "Guided practice done";if(stop.id===p.next?.id)return "Current stop";return "Not started";}
@@ -94,10 +94,10 @@ function sprintFeedback(root,q,a){
  }
  sprintText(card,q.why);const scheduled=sprintSchedule(sprintProgress(state.events).attempts).get(q.id);sprintText(card,(g.score<2||g.confidence<3||g.assisted?"Revision scheduled":"Recall scheduled")+(scheduled?" · "+new Date(scheduled.dueAt).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"")+". This will appear in your warm-up.","muted");root.append(card);return g;
 }
-function sprintChoice(root,label,choices,key,a,onChange){
+function sprintChoice(root,label,choices,key,a,onChange,correctIndex){
  const fs=sprintEl("fieldset");fs.append(sprintEl("legend",label));
  choices.forEach((choice,i)=>{const l=sprintEl("label",undefined,"sprint-choice");const input=document.createElement("input");input.type="radio";input.name="sprint-"+key;input.value=String(i);input.checked=a[key]===i;input.disabled=!!a.checked;
- input.onchange=()=>{a[key]=i;sprintPersist();onChange();};l.append(input,sprintEl("span",choice));if(a.checked&&a[key]===i)l.classList.add("selected");fs.append(l);});root.append(fs);
+ input.onchange=()=>{a[key]=i;sprintPersist();onChange();};l.append(input,sprintEl("span",choice));if(a.checked&&(a[key]===i||i===correctIndex)){const correct=i===correctIndex;l.classList.add(correct?"choice-good":"choice-bad");l.append(sprintEl("small",a[key]===i?(correct?"Your choice · Correct":"Your choice · Incorrect"):"Correct choice",correct?"sprint-correct-text":""));}fs.append(l);});root.append(fs);
 }
 function renderSprint(){
  if(!sprintSession)return;const d=sprintSession,s=SPRINT_STOPS.find(x=>x.id===d.stop),root=sprintRoot();root.replaceChildren();
@@ -116,12 +116,12 @@ function renderSprint(){
  const p=sprintPanel(root,sprintQuestionLabel(q));sprintText(p,d.mode==="lesson"?(d.index+1)+" / "+d.ids.length+" · "+q.prompt:q.prompt,"sprint-prompt");sprintCode(p,q.code);
  let check;
  const update=()=>{if(check)check.disabled=sprintBusy||a.checked||a.answer===null||a.reason===null||a.confidence===null;};
- sprintChoice(p,"Choose your answer",q.choices,"answer",a,update);sprintChoice(p,"Which mechanism explains it?",q.mechanisms,"reason",a,update);
+ sprintChoice(p,"Choose your answer",q.choices,"answer",a,update,q.correct);sprintChoice(p,"Which mechanism explains it?",q.mechanisms,"reason",a,update,q.reason);
  const conf=sprintEl("fieldset");conf.append(sprintEl("legend","Confidence before reveal"));const buttons=sprintEl("div",undefined,"sprint-actions");
  for(let i=1;i<=5;i++){const b=sprintButton("C"+i,()=>{a.confidence=i;sprintPersist();for(const n of buttons.children)n.setAttribute("aria-pressed",String(n===b));update();});b.setAttribute("aria-pressed",String(a.confidence===i));b.disabled=a.checked;buttons.append(b);}conf.append(buttons);sprintText(conf,"C1 guessing · C5 certain","muted");p.append(conf);
  if(!a.checked){const help=sprintEl("details");help.open=!!a.help;help.append(sprintEl("summary","Need a hint?"));sprintText(help,s.rule);sprintText(help,"Trace the input, operation and result. Compare the rule with your choices.");const learn=sprintButton("Show visual explanation",()=>{a.assisted=true;a.help=true;sprintPersist();help.append(sprintEl("p",q.why,"sprint-rule"));learn.disabled=true;});help.append(learn);help.ontoggle=()=>{if(help.open){a.assisted=true;a.help=true;sprintPersist();}};p.append(help);
  check=sprintButton("Check answer",async()=>{if(sprintBusy)return;sprintBusy=true;update();try{const g=sprintGrade(q,a.answer,a.reason,a.confidence,a.assisted);await add(d.mode==="review"?"review":"practice","python-foundations",JSON.stringify({format:"sprint-attempt-v1",q:q.id,mode:d.mode,...g,answer:a.answer,reason:a.reason}));a.checked=true;sprintPersist();renderSprint();}catch(e){sprintText(p,e.message,"bad");}finally{sprintBusy=false;update();}},"primary");p.append(check);update();}
- else {const g=sprintFeedback(p,q,a);if(g.score<2){p.append(sprintButton("Relearn this idea",()=>{a.assisted=true;sprintPersist();if(d.mode==="lesson"){d.stage=1;d.trace=0;sprintPersist();renderSprint();}else{const x=sprintEl("div",undefined,"sprint-rule");sprintText(x,s.rule);sprintCells(x,s.trace[s.trace.length-1].cells);sprintText(x,q.why);p.append(x);}}));}
+ else {const g=sprintFeedback(p,q,a);if(g.score<2){p.append(sprintButton("Relearn this idea",()=>{if(d.mode==="lesson"){d.stage=1;d.trace=0;sprintPersist();renderSprint();}else{const x=sprintEl("div",undefined,"sprint-rule");sprintText(x,s.rule);sprintCells(x,s.trace[s.trace.length-1].cells);sprintText(x,q.why);p.append(x);}}));}
  p.append(sprintButton(d.mode==="lesson"?(d.index<d.ids.length-1?"Next drill →":"Explain and apply →"):"Finish challenge →",()=>{if(d.mode==="lesson"){if(d.index<d.ids.length-1){d.index++;sprintPersist();renderSprint();}else sprintMove(3);}else sprintMove(3);},"primary"));}
  sprintNav(root,d.index>0?"Previous drill":"Previous step");return;
  }
@@ -141,7 +141,7 @@ function renderSprint(){
  for(const [term,meaning,usage] of s.vocab){const r=sprintEl("div",undefined,"sprint-word");r.append(sprintEl("strong",term),sprintEl("p",meaning),sprintEl("small",usage));vocabulary.append(r);}p.append(vocabulary);
  const label=sprintEl("label","Your explanation (optional private journal)");label.htmlFor="sprint-journal-entry";p.append(label);
  const area=document.createElement("textarea");area.id="sprint-journal-entry";area.rows=4;area.maxLength=4000;area.value=d.journal;area.placeholder="The input is… The rule is… The result is…";area.oninput=()=>{d.journal=area.value;sprintPersist();};p.append(area);
- sprintText(p,"Your explanation is saved for later human feedback, not graded automatically. The checked questions are the objective practice evidence.","muted");
+ sprintText(p,"Private note, not auto-graded. Export it from Journal if you want mentor feedback.","muted");
  const finish=sprintButton(d.mode==="lesson"?"Finish this stop":"Finish for today",async()=>{if(sprintBusy)return;sprintBusy=true;finish.disabled=true;try{
  if(d.journal.trim()&&!d.journalSaved){await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:s.id,mode:d.mode,body:d.journal.trim()}));d.journalSaved=true;sprintPersist();}
  if(d.mode==="lesson"&&!sprintProgress(state.events).completed.has(s.id)){if(!d.buildResult?.correct)throw Error("Correct your applied solution first.");if(!d.ids.every(id=>d.answers[id]?.checked))throw Error("Complete the practice questions first.");await add("practice","python-foundations",JSON.stringify({format:"sprint-stop-v1",stop:s.id,build:{source:d.buildCode??"",correct:!!d.buildResult?.correct,assisted:!!d.buildAssisted}}));}
