@@ -145,6 +145,28 @@ try{
   await page.getByRole("button",{name:"Park a thought",exact:true}).click();await page.locator("#sprint-thought").fill("Synthetic idea");await page.locator("#sprint-park-save").click();
   await page.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await page.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));await page.locator('[data-close="sprint-journal-dialog"]').click();
   await noOverflow(page,width,"sprint");
+  if(width===390){
+   // Actual hosted-style PWA: new lesson events save offline and merge into a fresh device.
+   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+   await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
+   const before=syncRevision;
+   await context.setOffline(true);
+   for(const [title,code] of [["How a program follows instructions","print(9 + 4)\nprint(4)"],["Numbers, text and representation","print(int('7') + int('6'))"]]){
+    if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+    await page.getByRole("button",{name:new RegExp(title)}).click();
+    await page.getByRole("button",{name:"See how it works"}).click();
+    await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Practice →"}).click();
+    for(let j=0;j<3;j++){await page.locator('input[name="sprint-answer"][value="0"]').check();await page.locator('input[name="sprint-reason"][value="0"]').check();await page.getByRole("button",{name:"C3",exact:true}).click();await page.getByRole("button",{name:"Check answer",exact:true}).click();await page.locator(".sprint-feedback").waitFor();await page.getByRole("button",{name:j<2?"Next drill":"Explain and apply"}).click();}
+    await page.locator("#sprint-build-code").fill(code);await page.getByRole("button",{name:"Check my solution"}).click();assert.ok(await page.getByRole("button",{name:"Finish this stop"}).isEnabled());
+    await page.getByRole("button",{name:"Finish this stop"}).click();await page.waitForFunction(()=>!document.getElementById("today").hidden);
+   }
+   assert.equal(syncRevision,before);
+   assert.ok((await page.locator("#sprint-today-content").textContent()).includes("3 / 3 available stops completed"));
+   await context.setOffline(false);await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
+   assert.ok(syncRevision>before);
+   const linked=await browser.newContext({viewport:{width:390,height:800}});
+   try{const p=await linked.newPage();await p.goto(url+"/");await p.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await go(p,"data");await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));await go(p,"today");assert.ok((await p.locator("#sprint-today-content").textContent()).includes("First three stops complete"));await p.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await p.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));}finally{await linked.close();}
+  }
   assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
  }
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
