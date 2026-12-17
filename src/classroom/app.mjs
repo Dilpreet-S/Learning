@@ -11,6 +11,7 @@ function show(view){
   for(const s of document.querySelectorAll("main > section"))s.hidden=s.id!==view;
   for(const b of document.querySelectorAll("[data-view]")){if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
   $("main").focus({preventScroll:true});
+  if(window.__sprintReady){sprintOutlineView(view);window.scrollTo(0,0);}
 }
 for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>show(b.dataset.view);
 for(const b of document.querySelectorAll("[data-go]"))b.onclick=()=>show(b.dataset.go);
