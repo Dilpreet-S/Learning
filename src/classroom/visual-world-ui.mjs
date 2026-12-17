@@ -78,7 +78,7 @@ function visualCPUWidget(root,v,d){
 function visualBitWidget(root,v,d){
  const details=sprintEl("details",undefined,"vw-deeper");details.open=!!d.bitsOpen;details.append(sprintEl("summary","Explore the bits · switch them on and off"));root.append(details);
  details.ontoggle=()=>{d.bitsOpen=details.open;sprintPersist();};
- sprintText(details,"A byte has eight bits. Each switch contributes its place value when on.","muted");
+ sprintText(details,"A byte has eight bits. Switch a bit on to add its place value.","muted");
  const bits=sprintEl("div",undefined,"vw-switches"),result=sprintEl("p",undefined,"vw-caption");details.append(bits,result);
  const btns=visualBits(v.byte).map((_,i)=>{const b=sprintButton("",()=>{v.byte^=1<<(7-i);sprintPersist();draw();});bits.append(b);return b;});
  function draw(){visualBits(v.byte).forEach((bit,i)=>{const place=1<<(7-i),b=btns[i];b.replaceChildren(sprintEl("small",String(place)),sprintEl("strong",String(bit)));b.setAttribute("aria-label","Bit "+place+": "+bit);b.setAttribute("aria-pressed",String(!!bit));});const char=v.byte>=32&&v.byte<=126?" · ASCII character: "+JSON.stringify(String.fromCharCode(v.byte)):"";result.textContent="Unsigned byte: "+v.byte+char;}
@@ -102,7 +102,9 @@ function visualWorld(root,s,d,discover=false){
  modes.forEach(([key,label])=>toggle.append(sprintButton(label,()=>{v.operation=key;sprintPersist();refresh();draw();})));refresh();stage.append(toggle);}
  if(!discover)sprintText(stage,(frame+1)+" / "+s.trace.length+" · "+s.trace[frame].label,"sprint-eyebrow");
  stage.append(canvas,caption);draw();
- if(discover){const why={"computation-01":"A computer follows a rule; your goal determines which rule to choose.","execution-02":"Programs turn a rule into precise, executable instructions.","representation-03":"The type determines what an operation means."};sprintText(p,why[s.id],"vw-short");p.append(sprintButton("See how it works →",()=>sprintMove(1),"primary"));return;}
+ if(s.id==="representation-03")sprintText(stage,"Bytes shown are simplified integer / ASCII examples, not Python memory layouts.","muted");
+ const reset=sprintButton("Reset inputs",()=>{v.a=8;v.b=5;v.operation="sum";v.cpu=0;sprintPersist();renderSprint();},"vw-reset");stage.append(reset);
+ if(discover){const why={"computation-01":"A computer follows a rule; your goal determines which rule to choose.","execution-02":"Programs turn a rule into precise, executable instructions.","representation-03":"The type determines what an operation means."};sprintText(p,why[s.id],"vw-short");p.append(sprintButton("See how it works →",()=>sprintMove(1),"primary"));if(s.id==="computation-01"||s.id==="execution-02")cpuDraw=visualCPUWidget(p,v,d);if(s.id==="representation-03")visualBitWidget(p,v,d);return;}
  const prev=sprintButton("← Previous frame",()=>{d.trace--;sprintPersist();renderSprint();});prev.disabled=frame===0;
  row.append(prev,sprintButton(frame===2?"Practice →":"Next frame →",()=>{if(frame===2)sprintMove(2);else{d.trace++;sprintPersist();renderSprint();}},"primary"));p.append(row);
  if(s.id==="computation-01"||s.id==="execution-02")cpuDraw=visualCPUWidget(p,v,d);
