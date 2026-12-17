@@ -99,14 +99,14 @@ export function sprintWarmup(events,at=Date.now()){
 export function sprintBooster(events,at=Date.now()){
  const p=sprintProgress(events);if(p.attempts.some(a=>a.mode==="booster"&&sprintDay(a.at)===sprintDay(at)))return null;
  const pool=SPRINT_QUESTIONS.filter(q=>p.completed.has(q.topic));if(!pool.length)return null;
- const latest=new Map(),levels=new Map();
+ const latest=new Map(),levels=new Map(),topicLast=new Map();
  for(const a of p.attempts){latest.set(a.q,a);const q=SPRINT_QUESTIONS.find(x=>x.id===a.q);if(!q)continue;
-  if(a.mode==="booster"){const n=levels.get(q.topic)??1;levels.set(q.topic,a.score===2&&a.confidence>=3&&!a.assisted?Math.min(3,n+1):Math.max(1,n-1));}
+  if(a.mode==="booster"){topicLast.set(q.topic,a.at);const n=levels.get(q.topic)??1;levels.set(q.topic,a.score===2&&a.confidence>=3&&!a.assisted?Math.min(3,n+1):Math.max(1,n-1));}
  }
  const schedule=sprintSchedule(p.attempts);
  return pool.filter(q=>q.level<=(levels.get(q.topic)??1)).sort((a,b)=>{
   const priority=q=>{const x=schedule.get(q.id);return x?.weak&&x.dueAt<=at?0:!latest.has(q.id)?1:2;};
-  return priority(a)-priority(b)||((latest.get(a.id)?.at??0)-(latest.get(b.id)?.at??0))||b.level-a.level||a.id.localeCompare(b.id);
+  return priority(a)-priority(b)||((topicLast.get(a.topic)??0)-(topicLast.get(b.topic)??0))||((latest.get(a.id)?.at??0)-(latest.get(b.id)?.at??0))||b.level-a.level||a.id.localeCompare(b.id);
  })[0]??null;
 }
 export function sprintNextReview(events){const p=sprintProgress(events);return [...sprintSchedule(p.attempts).values()].sort((a,b)=>a.dueAt-b.dueAt)[0]?.dueAt??null;}
