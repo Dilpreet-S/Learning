@@ -55,8 +55,8 @@ function backupReminder(){
   setText("backup-reminder",age>=7*86400000?"Weekly backup due. Export a new encrypted copy.":changed>0?changed+" new learning event(s) since last confirmed backup.":"Backup confirmed on this device within the last 7 days.");
  }catch{setText("backup-reminder","Backup reminder unavailable. Keep an independent encrypted copy.");}
 }
-function counts(){setText("event-count",state.events.length+" local activity event(s). Not a mastery score.");backupReminder();}
-function setStorageControls(enabled){for(const id of ["save-note","export","preview"])$(id).disabled=!enabled;if(!enabled){$("merge").disabled=true;$("confirm-saved").disabled=true;setText("backup-reminder","No local store available.");}renderLab();}
+function counts(){setText("event-count",state.events.length+" local activity event(s). Not a mastery score.");backupReminder();renderStudyState();}
+function setStorageControls(enabled){for(const id of ["save-note","export","preview","baseline-preview","drill-submit"])$(id).disabled=!enabled;if(!enabled){$("merge").disabled=true;$("confirm-saved").disabled=true;setText("backup-reminder","No local store available.");}renderLab();}
 async function add(kind,module,text){
  if(!store)throw new Error("Local storage unavailable");
  const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
@@ -81,6 +81,62 @@ $("preview").onclick=async()=>{
  clearPreview();try{const f=$("backup").files[0];if(!f||f.size>MAX_BYTES*2)throw new Error("Choose a valid backup below 10 MB.");if(!globalThis.crypto?.subtle)throw new Error("Encryption requires HTTPS or localhost.");const incoming=await decryptState(JSON.parse(await f.text()),$("pass").value);state=await store.read();const merged=mergeStates(state,incoming);pending=incoming;setText("import-preview","Preview: "+state.events.length+" existing, "+incoming.events.length+" imported, "+(merged.events.length-state.events.length)+" new. Existing events are retained. Export a recovery copy before merging.");$("merge").disabled=false;}catch(e){setText("import-preview",e.message);}finally{clearPass();}
 };
 $("merge").onclick=async()=>{if(!pending)return;try{state=await store.merge(pending);counts();clearPreview();setText("data-status","Merged successfully. No existing events replaced.");}catch(e){setText("data-status",e.message);clearPreview();}};
+let traceStep=0, drillIndex=0, baselinePending=null;
+function drawTrace(){
+ const value=$("trace-value").valueAsNumber,valid=Number.isInteger(value)&&value>=-99&&value<=99,mode=$("trace-mode").value;
+ const f=traceFrame(mode,traceStep,valid?value:7,12);
+ setText("trace-line",f.line);
+ const root=$("trace-diagram");root.replaceChildren();
+ const node=(text,cls)=>{const el=document.createElement("div");el.className=cls;el.textContent=text;root.append(el);};
+ if(f.shared){node("a, b →","trace-name");node("List A  ["+f.a.join(", ")+"]","trace-object");}
+ else {node("a →","trace-name");node("List A  ["+f.a.join(", ")+"]","trace-object");if(f.b){node("b →","trace-name");node("List B  ["+f.b.join(", ")+"]","trace-object");}}
+ setText("trace-caption",traceStep===0?"One name points to one list.":traceStep===1?"Two names, one list object. No copy.":mode==="append"?"Same object, changed contents. Both names see the update.":"New list object; b now refers to it. a is unchanged.");
+ $("trace-prev").disabled=traceStep===0;$("trace-next").disabled=!valid||traceStep===2;
+}
+$("trace-next").onclick=()=>{traceStep=Math.min(2,traceStep+1);drawTrace();};
+$("trace-prev").onclick=()=>{traceStep=Math.max(0,traceStep-1);drawTrace();};
+$("trace-reset").onclick=()=>{traceStep=0;drawTrace();};
+$("trace-mode").onchange=$("trace-reset").onclick;$("trace-value").oninput=$("trace-reset").onclick;
+function drawDrill(){
+ const d=TRACE_DRILLS[drillIndex];setText("drill-progress","Variation "+(drillIndex+1)+" of "+TRACE_DRILLS.length);setText("drill-code",d.code);
+ const fs=$("drill-options");fs.replaceChildren();const legend=document.createElement("legend");legend.textContent="Select an output";fs.append(legend);
+ d.choices.forEach((choice,i)=>{const label=document.createElement("label");label.className="choice";const input=document.createElement("input");input.type="radio";input.name="drill-choice";input.value=String(i);label.append(input,document.createTextNode(choice));fs.append(label);});
+ $("drill-reason").value="";$("drill-confidence").value="";setText("drill-feedback","");$("drill-submit").disabled=!store;$("drill-next").hidden=true;
+}
+$("drill-submit").onclick=async()=>{
+ $("drill-submit").disabled=true;
+ try{
+ const choice=document.querySelector('input[name="drill-choice"]:checked');
+ const result=practiceResult({drillId:TRACE_DRILLS[drillIndex].id,choice:choice?Number(choice.value):-1,reason:$("drill-reason").value,confidence:Number($("drill-confidence").value),at:Date.now()});
+ await add("practice","python-foundations",JSON.stringify(result));
+ setText("drill-feedback",(result.correct?"Output correct. ":"Output needs revision. ")+TRACE_DRILLS[drillIndex].why+" Compare your reasoning with this explanation. Review tomorrow.");
+ $("drill-next").hidden=false;
+ }catch(e){setText("drill-feedback",e.message);$("drill-submit").disabled=!store;}
+};
+$("drill-next").onclick=()=>{drillIndex=(drillIndex+1)%TRACE_DRILLS.length;drawDrill();};
+function renderStudyState(){
+ const p=nextTracePractice(state.events);
+ setText("next-study",p.next?"Practice list references, then verify your reasoning.":"All three variations attempted. Request a fresh independent question.");
+ setText("review-status",p.due?"Next scheduled practice recall: "+new Date(p.due).toLocaleDateString()+". "+(p.due<=Date.now()?"Due now.":"Not due yet."):"No recall scheduled yet. Complete a variation.");
+ const root=$("baseline-detail");root.replaceChildren();
+ const e=state.events.filter(e=>e.kind==="assessment"&&e.module==="diagnostic-baseline").sort((a,b)=>b.at-a.at)[0];
+ if(!e){setText("baseline-brief","No private baseline imported.");return;}
+ try{
+ const b=readBaseline(e),s=baselineSummary(b);
+ setText("baseline-brief","Local diagnostic: "+s.total+"/"+s.possible+" points · preliminary, not mastery.");
+ const addText=(tag,t,parent=root)=>{const n=document.createElement(tag);n.textContent=t;parent.append(n);return n;};
+ addText("h3","Diagnostic: "+s.total+"/"+s.possible+" ("+(100*s.total/s.possible).toFixed(1)+"%)");
+ for(const [name,d] of Object.entries(s.domains))addText("p",name+": "+d.earned+"/"+d.possible);
+ addText("p",s.highPartial+" high-confidence partial/incorrect answers; "+s.missingConfidence+" missing confidence ratings.");
+ for(const [title,values] of [["Coaching observations",b.observations],["Learning priorities",b.priorities],["Question-level record",b.items.map(i=>"Q"+i.q+" · "+i.topic+" · "+i.score+"/2 · C"+(i.confidence??" not provided")+" · "+i.observation)]]){
+ const section=document.createElement("details");addText("summary",title,section);for(const v of values)addText("p",v,section);root.append(section);
+ }
+ }catch(e){setText("baseline-brief","Local diagnostic could not be read.");root.textContent=e.message;}
+}
+$("baseline-file").onchange=()=>{baselinePending=null;$("baseline-merge").disabled=true;setText("baseline-preview-status","");};
+$("baseline-preview").onclick=async()=>{baselinePending=null;$("baseline-merge").disabled=true;try{const f=$("baseline-file").files[0];if(!f||f.size>MAX_BYTES)throw new Error("Choose a diagnostic JSON file below 5 MB.");const incoming=validateState(JSON.parse(await f.text()));if(incoming.events.length!==1)throw new Error("Expected one baseline event");const b=readBaseline(incoming.events[0]),s=baselineSummary(b);mergeStates(await store.read(),incoming);baselinePending=incoming;setText("baseline-preview-status",s.total+"/"+s.possible+" points · "+b.items.length+" questions. Import stays on this device.");$("baseline-merge").disabled=false;}catch(e){setText("baseline-preview-status",e.message);}};
+$("baseline-merge").onclick=async()=>{if(!baselinePending)return;try{state=await store.merge(baselinePending);counts();setText("baseline-preview-status","Diagnostic saved locally. Export an encrypted backup and remove the plaintext transfer file.");baselinePending=null;$("baseline-merge").disabled=true;}catch(e){setText("baseline-preview-status",e.message);}};
+drawTrace();drawDrill();
 setStorageControls(false);try{store=await openLocalStore();state=await store.read();counts();setText("storage-status","Local saving: "+store.mode+". Back up regularly.");setStorageControls(true);}catch(e){store=null;setText("storage-status",e.message);setStorageControls(false);}
 if(document.querySelector('link[rel="manifest"]')&&"serviceWorker" in navigator&&globalThis.isSecureContext){
  try{
