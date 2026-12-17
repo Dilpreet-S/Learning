@@ -1,8 +1,8 @@
 // Experiment scope only; never delete classroom caches.
-const SHELL="learning-python-proof-shell-v1";
+const SHELL="learning-python-proof-shell-v2";
 const PATHS=["./","./index.html","./proof.mjs"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(SHELL);await c.addAll(PATHS);await self.skipWaiting();})()));
-self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{await self.clients.claim();await caches.delete("learning-python-proof-shell-v1");})()));
 self.addEventListener("fetch",e=>{
  const u=new URL(e.request.url),scope=new URL(self.registration.scope);
  if(e.request.method!=="GET"||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;

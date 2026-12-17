@@ -10,3 +10,15 @@ The proof provides an explicit runtime-only reset; never reset classroom data or
 Resource boundary: the pinned distribution has no documented per-instance hard heap cap (see https://github.com/pyodide/pyodide/issues/6482 and https://pyodide.org/en/latest/project/changelog.html; the newer development API is not adopted). Timeouts, fresh workers and output limits are not hard memory protection. Do not deliberately exhaust a physical device. A production decision must separately review bounded runtime builds and all JS/WASM allocation paths; no full adversarial safety claim.
 License screening: pinned package metadata https://unpkg.com/pyodide@0.29.3/package.json and official https://pyodide.org/en/0.29.3/project/about.html identify MPL-2.0. Full corresponding-source, bundled third-party notices and transitive dependency review remain open; no runtime redistribution approval or version change here.
 Physical-device gate (pending): use a separately authorized HTTPS staging origin or a local secure-context test setup, never the live classroom. Prepare online; record device/browser and cache size; run arithmetic, a failing test, manual Stop and recovery. Turn on airplane mode, close/reopen the page, execute Python and example tests. Record startup latency, responsive touch controls, any reload/crash, and successful recovery. Do not enter private data or credentials. No public deployment authorized by this document.
+
+### Local physical Android test (no public deployment)
+On a development computer with Node.js and Android platform tools already installed, clone this branch and run from the repository root:
+```sh
+cd experiments/offline-python
+npm install --no-save --ignore-scripts pyodide@0.29.3
+node prepare.mjs
+node serve.mjs
+```
+In another terminal, connect an authorized USB-debugging Android device and run `adb reverse tcp:8765 tcp:8765`. Open `http://localhost:8765/` in the phone browser. The localhost test is a secure context; the test server binds to loopback only. Complete online preparation, run the checks above, then **stop the local server** and enable airplane mode before closing and reopening the browser. This ensures the USB tunnel cannot supply the runtime. Restore the server when testing repair. Remove the reverse mapping with `adb reverse --remove tcp:8765` after testing. No learner-side Python installation, no production state or credentials. If USB debugging is not acceptable, request a separately approved isolated HTTPS staging test instead.
+
+Pinned-source screening: https://github.com/pyodide/pyodide/blob/0.29.3/Makefile.envs specifies a 20 MiB initial WASM heap, growth enabled and 4 GB maximum; this is a build setting, not observed phone memory or a safe limit. The tag's https://github.com/pyodide/pyodide/blob/0.29.3/LICENSE is MPL-2.0; https://github.com/pyodide/pyodide/blob/0.29.3/src/js/vendor/stackframe/LICENSE has a separate MIT-style notice. CPython/Emscripten and other bundled components need further notice inventory. The proof shell cache is versioned independently of the runtime and upgrades remove only the known obsolete proof shell cache. Verify on device; no broad cache cleanup.
