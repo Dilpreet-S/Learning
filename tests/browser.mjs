@@ -79,6 +79,15 @@ try{
     await context.setOffline(false);
     await page.goto(url+"/recovery.html");await page.locator("#repair").click();await page.waitForURL("**/?repaired=1");await page.waitForFunction(()=>document.getElementById("storage-status")?.textContent.includes("IndexedDB"));await page.locator('[data-view="data"]').click();assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
   }
+  await page.locator('[data-view="study"]').click();await noOverflow(page,width,"study");
+  await page.locator("#trace-mode").selectOption("concat");await page.locator("#trace-next").click();await page.locator("#trace-next").click();
+  assert.ok((await page.locator("#trace-diagram").textContent()).includes("List B"));
+  await page.locator('input[name="drill-choice"][value="1"]').check();await page.locator("#drill-reason").fill("Synthetic: both names point at one list.");await page.locator("#drill-confidence").selectOption("3");await page.locator("#drill-submit").click();await page.waitForFunction(()=>document.getElementById("drill-feedback").textContent.startsWith("Output correct"));
+  await page.locator('[data-view="data"]').click();
+  const synthetic={schema:1,events:[{id:"synthetic-baseline",kind:"assessment",module:"diagnostic-baseline",at:1700000000000,provenance:"self-reported",text:JSON.stringify({format:"learning-diagnostic-v1",items:Array.from({length:35},(_,i)=>({q:i+1,domain:"Synthetic",topic:"Example",score:1,confidence:3,observation:"Example only"})),observations:["Synthetic observation"],priorities:["Synthetic priority"]})}]};
+  await page.locator("#baseline-file").setInputFiles({name:"synthetic.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(synthetic))});
+  await page.locator("#baseline-preview").click();await page.waitForFunction(()=>!document.getElementById("baseline-merge").disabled);await page.locator("#baseline-merge").click();await page.waitForFunction(()=>document.getElementById("baseline-brief").textContent.includes("35/70"));await noOverflow(page,width,"baseline");
+  await page.reload();await page.waitForFunction(()=>document.getElementById("baseline-brief").textContent.includes("35/70"));
   assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
  }
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
