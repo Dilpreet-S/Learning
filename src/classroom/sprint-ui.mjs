@@ -55,7 +55,7 @@ function sprintPlanned(topic,w,heading){
 }
 function renderSprintMap(){
  const root=$("sprint-map");if(!root)return;const p=sprintProgress(state.events);const open=new Set([...root.querySelectorAll("details[open]")].map(e=>e.dataset.mapKey));const initial=!root.childElementCount;root.replaceChildren();
- const explore=sprintButton(sprintExplore?"Explore mode: ON":"Explore mode: OFF",()=>{sprintExplore=!sprintExplore;renderSprintMap();},"sprint-explore-toggle");explore.setAttribute("aria-pressed",String(sprintExplore));root.append(explore);sprintText(root,sprintExplore?"Try lessons without recording progress.":"Future lessons can be previewed.","muted");
+ const explore=sprintButton(sprintExplore?"Explore mode: ON":"Explore mode: OFF",()=>{sprintExplore=!sprintExplore;renderSprintMap();renderSprintToday();},"sprint-explore-toggle");explore.setAttribute("aria-pressed",String(sprintExplore));root.append(explore);sprintText(root,sprintExplore?"Try lessons without recording progress.":"Future lessons can be previewed.","muted");
  SPRINT_MONTHS.forEach(([title,start,end],i)=>{
  const month=sprintEl("details");month.dataset.mapKey="m"+i;month.open=initial?i===0:open.has(month.dataset.mapKey);
  month.append(sprintEl("summary","M"+(i+1)+" · "+title));
