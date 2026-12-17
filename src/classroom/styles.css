@@ -59,3 +59,5 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 #data-drawer .panel{margin:10px 0}
 @media(max-width:760px){.sprint-header,.sprint-nav,footer{padding:9px 12px}.sprint-header{flex-wrap:wrap}.sprint-top-actions{justify-content:flex-start;gap:6px}.sprint-nav{gap:6px}.sprint-nav button{flex:0 1 auto;font-size:.8rem}.sprint-top-actions button{font-size:.82rem;padding:8px}.sprint-layout{display:block}#sprint-sidebar{border-right:0;border-bottom:1px solid var(--line);padding:12px} .sprint-layout main{padding:16px 12px}.sprint-card{padding:14px}.sprint-cells{gap:6px}.sprint-cell{padding:9px}.sprint-cell pre{font-size:.86rem}.sprint-actions button{flex:0 1 auto}#data-drawer{margin:auto;height:auto;max-height:90dvh} }
 @media(prefers-reduced-motion:reduce){.sprint-cell.changed{animation:none}}
+
+.sprint-choice.choice-good{color:var(--good);background:var(--good-bg);border-color:var(--good)}.sprint-choice.choice-bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad)}.sprint-choice small{margin-left:auto;font-size:.75rem;white-space:normal;text-align:right;flex:0 1 8rem}.sprint-choice span{min-width:0}
