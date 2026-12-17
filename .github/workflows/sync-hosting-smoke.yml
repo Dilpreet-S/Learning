@@ -1,0 +1,29 @@
+name: Private sync public endpoint smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync-hosting-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check canonical app and reject unauthorized access
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://learning-classroom-preview.pages.dev
+          curl -fsSL --max-time 20 "$base/" -o /tmp/learning-page
+          grep -q 'id="sync-connect"' /tmp/learning-page
+          for mode in absent invalid; do
+            args=()
+            if [[ "$mode" == invalid ]]; then args=(-H "Authorization: Bearer $(printf '%064d' 0)"); fi
+            status=$(curl -sS --max-time 20 "${args[@]}" -D /tmp/sync-headers -o /tmp/sync-body -w '%{http_code}' "$base/api/sync")
+            test "$status" = 401
+            grep -qi '^cache-control: no-store' /tmp/sync-headers
+            grep -q 'Unauthorized' /tmp/sync-body
+            echo "$mode authorization rejected (401, no-store)"
+          done
