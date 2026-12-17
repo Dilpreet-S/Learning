@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.0-dev — connected sprint classroom
+- Add five-month, 22-week course map, quiet data drawer, focus mode, optional timer, parked thoughts and private journal.
+- Author three prerequisite-linked stops: computation, program execution and numeric/text representation. Include worked examples, three guided checks per stop, animated state changes, typed applied exercises and four-level technical vocabulary.
+- Add 18 original prompts, adaptive cumulative Brain Booster, six-card warm-up, 1/3/7/16/35-day recall and explicit component feedback.
+- Keep existing diagnostic, encrypted backup and sync format. Device-local drafts preserve interruptions; committed new records sync. Existing legacy tools are secondary.
+- Browser Python support remains a restricted expression checker, not an unrestricted interpreter. Further lessons, independent coding and interview readiness remain pending.
 ## 0.4.0-dev — 2026-12-16
 - Add local-only diagnostic preview/merge and summary with qualitative question observations, confidence and coaching priorities; no private state in build.
 - Add guided list-reference tracing, three output prediction variants, reasoning and confidence capture, next-day practice recall and resume.
