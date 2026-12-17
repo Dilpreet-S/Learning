@@ -50,7 +50,7 @@ function workerMain(){
   self.onmessage=null;
   const {id,assets,code}=ev.data;
   let output="",truncated=false;
-  const append=s=>{if(output.length>=16000){truncated=true;return;}const line=String(s)+"\n";output+=line.slice(0,16000-output.length);if(line.length>16000)truncated=true;};
+  const append=s=>{if(output.length>=16000){truncated=true;return;}const line=String(s)+"\n";const remaining=16000-output.length;output+=line.slice(0,remaining);if(line.length>remaining)truncated=true;};
   try{
    // Return only exact preverified files. Actual fetch is never called.
    self.fetch=async input=>{
@@ -124,5 +124,5 @@ addEventListener("message",e=>{
 $("run").onclick=()=>run($("code").value);
 $("test").onclick=()=>run($("code").value+"\nassert count_valid([2,6,8],5)==2\nassert count_valid([],5)==0\nassert count_valid([5,5],5)==0\nprint('3 example tests passed')");
 $("stop").onclick=()=>{closeRun();result("error","Execution stopped.");};
-if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(e=>{$("status").textContent="Offline shell registration failed: "+e.message;});}
+if("serviceWorker" in navigator&&!navigator.serviceWorker.controller){navigator.serviceWorker.register("./sw.js").catch(e=>{$("status").textContent="Offline shell registration failed: "+e.message;});}
 prepare();
