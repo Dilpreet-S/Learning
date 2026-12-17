@@ -122,6 +122,19 @@ try{
   await go(page,"today");
   await page.getByRole("button",{name:"Start next lesson"}).click();
   assert.ok(await page.getByRole("heading",{name:"From problem to computation"}).isVisible());
+  assert.ok(await page.locator(".visual-world-svg").first().isVisible());
+  await page.getByRole("button",{name:"Increase Morning"}).click();
+  assert.match(await page.locator(".vw-canvas").textContent(),/14 records/);
+  await page.getByRole("button",{name:"Average",exact:true}).click();
+  assert.match(await page.locator(".vw-canvas").textContent(),/7 \/ batch/);
+  await page.getByRole("button",{name:"Reset inputs"}).click();
+  await page.locator(".vw-deeper summary").first().click();
+  for(let i=0;i<12;i++)await page.getByRole("button",{name:"CPU step →",exact:true}).click();
+  assert.ok((await page.locator(".vw-deeper").first().textContent()).includes("Execute · OUT"));
+  assert.match(await page.locator(".vw-deeper svg").getAttribute("aria-label"),/output 13/);
+  await page.getByRole("button",{name:"← CPU step",exact:true}).click();
+  assert.match(await page.locator(".vw-deeper svg").getAttribute("aria-label"),/output empty/);
+  await page.locator(".vw-deeper summary").first().click();
   await page.getByRole("button",{name:"See how it works"}).click();await noOverflow(page,width,"trace");
   await page.getByRole("button",{name:"Next frame"}).click();await page.reload();
   await page.waitForFunction(()=>document.getElementById("sprint-content").textContent.includes("2 / 3 · Process"));
@@ -154,6 +167,14 @@ try{
    for(const [title,code] of [["How a program follows instructions","print(9 + 4)\nprint(4)"],["Numbers, text and representation","print(int('7') + int('6'))"]]){
     if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
     await page.getByRole("button",{name:new RegExp(title)}).click();
+    if(title.startsWith("Numbers")){
+      await page.getByRole("button",{name:"Text",exact:true}).click();assert.match(await page.locator(".vw-canvas").textContent(),/'85'/);
+      await page.locator(".vw-deeper summary").first().click();
+      await page.getByRole("button",{name:"Bit 1: 0",exact:true}).click();
+      assert.match(await page.locator(".vw-deeper").first().textContent(),/Unsigned byte: 9/);
+      await page.reload();await page.waitForFunction(()=>document.querySelector(".vw-deeper")?.textContent.includes("Unsigned byte: 9"));
+      await page.locator(".vw-deeper summary").first().click();
+    }else{await page.getByRole("button",{name:"Increase Morning"}).click();assert.match(await page.locator(".vw-canvas svg").getAttribute("aria-label"),/14, 5/);}
     await page.getByRole("button",{name:"See how it works"}).click();
     await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Practice →"}).click();
     for(let j=0;j<3;j++){await page.locator('input[name="sprint-answer"][value="0"]').check();await page.locator('input[name="sprint-reason"][value="0"]').check();await page.getByRole("button",{name:"C3",exact:true}).click();await page.getByRole("button",{name:"Check answer",exact:true}).click();await page.locator(".sprint-feedback").waitFor();await page.getByRole("button",{name:j<2?"Next drill":"Explain and apply"}).click();}
