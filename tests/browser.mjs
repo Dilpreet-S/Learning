@@ -10,6 +10,13 @@ let syncRevision=0,syncPayload=null;
 const server=createServer(async(req,res)=>{if(req.url==="/api/sync"){if(!req.headers.authorization){res.writeHead(401).end();return;}let result,status=200;if(req.method==="GET")result={revision:syncRevision,payload:syncPayload};else if(req.method==="PUT"){let raw="";for await(const chunk of req)raw+=chunk;const body=JSON.parse(raw);if(body.revision!==syncRevision){status=409;result={conflict:true};}else{syncPayload=body.payload;result={revision:++syncRevision};}}else{status=405;result={error:"method"};}res.writeHead(status,{"Content-Type":"application/json","Cache-Control":"no-store"}).end(JSON.stringify(result));return;}const pathname=new URL(req.url,"http://localhost").pathname;if(pathname==="/index.html"){res.writeHead(308,{Location:"/"}).end();return;}const name=pathname.slice(1)||"index.html";if(!Object.hasOwn(allowed,name)){res.writeHead(404).end();return;}try{res.writeHead(200,{"Content-Type":allowed[name],"Cache-Control":"no-cache"});res.end(await readFile(new URL("../dist/"+name,import.meta.url)));}catch{res.writeHead(500).end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));const url="http://127.0.0.1:"+server.address().port;
 let browser;
+async function go(page,view){
+ if(view==="data"){if(!await page.locator("#data-drawer").evaluate(e=>e.open))await page.locator('[data-view="data"]').click();return;}
+ if(view==="lab"||view==="study"){await go(page,"data");if(!await page.locator("#legacy-tools").evaluate(e=>e.open))await page.locator("#legacy-tools summary").click();await page.locator('[data-view="'+view+'"]').click();return;}
+ if(await page.locator("#data-drawer").evaluate(e=>e.open))await page.locator('[data-close="data-drawer"]').click();
+ if(view==="roadmap"&&await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+ await page.locator('[data-view="'+view+'"]').click();
+}
 async function noOverflow(page,width,view){assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"horizontal overflow at "+width+" / "+view);}
 try{
  browser=await chromium.launch({headless:true});
@@ -30,10 +37,10 @@ try{
       assert.deepEqual(dims,[size,size]);
     }
   }
-  await page.locator('[data-view="roadmap"]').click();
+  await go(page,"roadmap");
   await noOverflow(page,width,"roadmap");
   await page.locator("#search").fill("Triton");assert.equal(await page.locator(".track").count(),1);
-  await page.locator('[data-view="lab"]').click();
+  await go(page,"lab");
   await noOverflow(page,width,"lab");
   await page.locator("#number").fill("42");assert.equal(await page.locator("#line").textContent(),"a = [42]");
   await page.locator("#next").click();assert.ok(await page.locator("#next").isDisabled());
@@ -41,7 +48,7 @@ try{
   assert.equal(await page.locator("#line").textContent(),"a.append(20)");
   assert.ok((await page.locator("#explain").textContent()).startsWith("Correct!"));
   await page.locator("#save-practice").click();await page.waitForFunction(()=>document.getElementById("practice-status").textContent.includes("Saved"));
-  await page.locator('[data-view="data"]').click();await page.locator("#note").fill("Synthetic browser fixture");await page.locator("#save-note").click();
+  await go(page,"data");await page.locator("#note").fill("Synthetic browser fixture");await page.locator("#save-note").click();
   await page.waitForFunction(()=>document.getElementById("event-count").textContent.startsWith("2 "));
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   assert.equal(overflow,false,"horizontal overflow at "+width);
@@ -58,7 +65,7 @@ try{
     try{
       const restored=await fresh.newPage();await restored.goto(url+"/index.html");
       await restored.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
-      await restored.locator('[data-view="data"]').click();
+      await go(restored,"data");
       assert.ok((await restored.locator("#event-count").textContent()).startsWith("0 "));
       await restored.locator("#backup").setInputFiles(path);
       await restored.locator("#pass").fill("incorrect-passphrase");
@@ -72,25 +79,25 @@ try{
       await restored.waitForFunction(()=>document.getElementById("event-count").textContent.startsWith("2 "));
       await restored.reload();
       await restored.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
-      await restored.locator('[data-view="data"]').click();
+      await go(restored,"data");
       assert.ok((await restored.locator("#event-count").textContent()).startsWith("2 "));
     }finally{await fresh.close();}
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
-    await context.setOffline(true);await page.goto(url+"/");await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await page.locator('[data-view="data"]').click();assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
+    await context.setOffline(true);await page.goto(url+"/");await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await go(page,"data");assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
     await context.setOffline(false);
-    await page.goto(url+"/recovery.html");await page.locator("#repair").click();await page.waitForURL("**/?repaired=1");await page.waitForFunction(()=>document.getElementById("storage-status")?.textContent.includes("IndexedDB"));await page.locator('[data-view="data"]').click();assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
+    await page.goto(url+"/recovery.html");await page.locator("#repair").click();await page.waitForURL("**/?repaired=1");await page.waitForFunction(()=>document.getElementById("storage-status")?.textContent.includes("IndexedDB"));await go(page,"data");assert.ok((await page.locator("#event-count").textContent()).startsWith("2 "));
   }
-  await page.locator('[data-view="study"]').click();await noOverflow(page,width,"study");
+  await go(page,"study");await noOverflow(page,width,"study");
   await page.locator("#trace-mode").selectOption("concat");await page.locator("#trace-next").click();await page.locator("#trace-next").click();
   assert.ok((await page.locator("#trace-diagram").textContent()).includes("List B"));
   await page.locator('input[name="drill-choice"][value="1"]').check();await page.locator("#drill-reason").fill("Synthetic: both names point at one list.");await page.locator("#drill-confidence").selectOption("3");await page.locator("#drill-submit").click();await page.waitForFunction(()=>document.getElementById("drill-feedback").textContent.startsWith("Output correct"));
-  await page.locator('[data-view="data"]').click();
+  await go(page,"data");
   const synthetic={schema:1,events:[{id:"synthetic-baseline",kind:"assessment",module:"diagnostic-baseline",at:1700000000000,provenance:"self-reported",text:JSON.stringify({format:"learning-diagnostic-v1",items:Array.from({length:35},(_,i)=>({q:i+1,domain:"Synthetic",topic:"Example",score:1,confidence:3,observation:"Example only"})),observations:["Synthetic observation"],priorities:["Synthetic priority"]})}]};
   await page.locator("#baseline-file").setInputFiles({name:"synthetic.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(synthetic))});
   await page.locator("#baseline-preview").click();await page.waitForFunction(()=>!document.getElementById("baseline-merge").disabled);await page.locator("#baseline-merge").click();await page.waitForFunction(()=>document.getElementById("baseline-brief").textContent.includes("35/70"));await noOverflow(page,width,"baseline");
   await page.reload();await page.waitForFunction(()=>document.getElementById("baseline-brief").textContent.includes("35/70"));
   if(width===390){
-   await page.locator('[data-view="data"]').click();
+   await go(page,"data");
    await page.locator("#sync-code").fill("a1".repeat(32));await page.locator("#sync-remember").check();await page.locator("#sync-connect").click();
    await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
    const previous=syncRevision;
@@ -104,12 +111,40 @@ try{
    const other=await browser.newContext({viewport:{width:390,height:800}});
    try{
     const p=await other.newPage();await p.goto(url+"/");await p.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
-    await p.locator('[data-view="data"]').click();await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
+    await go(p,"data");await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
     assert.ok((await p.locator("#event-count").textContent()).startsWith("5 "));
     assert.equal(await p.evaluate(()=>localStorage.getItem("learning-sync-recovery-v1")),null);
    }finally{await other.close();}
    await page.reload();await page.waitForFunction(()=>document.getElementById("sync-summary").textContent.startsWith("Synced"));
   }
+
+  // New sequence: fresh device, exact interruption recovery, feedback, applied code, cumulative challenge.
+  await go(page,"today");
+  await page.getByRole("button",{name:"Start next lesson"}).click();
+  assert.ok(await page.getByRole("heading",{name:"From problem to computation"}).isVisible());
+  await page.getByRole("button",{name:"See how it works"}).click();await noOverflow(page,width,"trace");
+  await page.getByRole("button",{name:"Next frame"}).click();await page.reload();
+  await page.waitForFunction(()=>document.getElementById("sprint-content").textContent.includes("2 / 3 · Process"));
+  await page.getByRole("button",{name:"Previous frame"}).click();assert.ok((await page.locator("#sprint-content").textContent()).includes("1 / 3"));
+  await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Practice →"}).click();
+  await page.locator('input[name="sprint-answer"][value="0"]').check();
+  await page.locator('input[name="sprint-reason"][value="0"]').check();
+  await page.getByRole("button",{name:"C2",exact:true}).click();
+  await page.reload();await page.waitForFunction(()=>document.querySelector('input[name="sprint-answer"][value="0"]')?.checked);
+  await page.getByRole("button",{name:"Check answer",exact:true}).click();await page.locator(".sprint-feedback").waitFor();
+  assert.ok((await page.locator(".sprint-feedback").textContent()).includes("Incorrect"));
+  assert.ok((await page.locator(".sprint-feedback").textContent()).includes("Revision scheduled"));
+  await page.getByRole("button",{name:"Next drill"}).click();
+  for(let j=1;j<3;j++){await page.locator('input[name="sprint-answer"][value="0"]').check();await page.locator('input[name="sprint-reason"][value="0"]').check();await page.getByRole("button",{name:"C3",exact:true}).click();await page.getByRole("button",{name:"Check answer",exact:true}).click();await page.locator(".sprint-feedback").waitFor();await page.getByRole("button",{name:j===1?"Next drill":"Explain and apply"}).click();}
+  await page.locator("#sprint-build-code").fill("11");await page.getByRole("button",{name:"Check my solution"}).click();assert.ok(await page.getByRole("button",{name:"Finish this stop"}).isDisabled());
+  await page.locator("#sprint-build-code").fill("13");await page.getByRole("button",{name:"Check my solution"}).click();assert.ok(await page.getByRole("button",{name:"Finish this stop"}).isEnabled());
+  await page.locator("#sprint-journal-entry").fill("Synthetic: define inputs, rule and output.");
+  await page.getByRole("button",{name:"Finish this stop"}).click();await page.waitForFunction(()=>document.getElementById("sprint-today-content").textContent.includes("How a program follows instructions"));
+  await page.getByRole("button",{name:"Try today's challenge"}).click();assert.ok((await page.locator("#sprint-content").textContent()).includes("From problem to computation"));
+  await page.getByRole("button",{name:"Pause & return"}).click();await page.getByRole("button",{name:"Resume where I stopped"}).click();assert.ok((await page.locator("#sprint-content").textContent()).includes("DAILY BRAIN BOOSTER"));
+  await page.getByRole("button",{name:"Park a thought",exact:true}).click();await page.locator("#sprint-thought").fill("Synthetic idea");await page.locator("#sprint-park-save").click();
+  await page.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await page.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));await page.locator('[data-close="sprint-journal-dialog"]').click();
+  await noOverflow(page,width,"sprint");
   assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
  }
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
