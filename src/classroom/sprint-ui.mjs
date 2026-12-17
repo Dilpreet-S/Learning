@@ -83,7 +83,7 @@ function renderSprintToday(){
  if(active){const s=SPRINT_STOPS.find(x=>x.id===active.stop);sprintText(card,"Resume: "+(active.mode==="checkpoint"?"Chapter 1 checkpoint":s?.title??"Practice"),"sprint-title");sprintText(card,active.mode==="lesson"?["Discover the problem","Trace the mechanism","Practice and verify","Explain and apply"][active.stage]:"Finish your "+active.mode);card.append(sprintButton("Resume where I stopped",()=>{sprintLeavePreview();show("sprint");renderSprint();},"primary"));}
  else if(next){sprintText(card,next.title,"sprint-title");sprintText(card,next.objective);sprintText(card,next.minutes+" min · one small step","muted");card.append(sprintButton("Start next lesson",()=>sprintOpen("lesson",next.id),"primary"));}
  else{sprintText(card,"First three stops complete.");sprintText(card,"Keep practising these concepts. The next connected stop, names and variables, is planned, not available yet.");}
- const cp=sprintCheckpointProgress(state.events),checkpoint=sprintPanel(root,"Chapter 1 progress");sprintText(checkpoint,cp.completed+" / "+SPRINT_STOPS.length+" available lessons completed · "+cp.percent+"%","sprint-title");
+ const cp=sprintCheckpointProgress(state.events),checkpoint=sprintPanel(root,"Chapter 1 progress");sprintText(checkpoint,cp.completed+" / "+cp.lessonCount+" available lessons completed · "+cp.percent+"%","sprint-title");
  const bar=document.createElement("progress");bar.max=100;bar.value=cp.percent;bar.setAttribute("aria-label","Released chapter progress");checkpoint.append(bar);
  sprintText(checkpoint,cp.passed?"Checkpoint passed.":cp.ready?"End quiz ready. Pass with 11 / 12 points.":"Finish the available lessons to unlock the recorded end quiz.");
  if(cp.latest)sprintText(checkpoint,"Latest quiz: "+cp.latest.score+" / "+cp.latest.total+" · Best: "+cp.best+" / "+cp.latest.total,"muted");
@@ -98,7 +98,7 @@ function renderSprintToday(){
  sprintText(done,n+" short lesson drill"+(n===1?"":"s")+" done today · "+p.completed.size+" / "+SPRINT_STOPS.length+" available stops completed.");
  sprintText(done,"Take a break whenever you need. No streaks, no catch-up penalty.","muted");
  done.append(sprintButton("Done for today",()=>{stopSprintTimer();$("sprint-done").showModal();}));
- setText("sprint-status-label",p.next?"Month 1 · Week 1":"First slice complete");
+ setText("sprint-status-label",p.next?"Month 1 · Week 1":cp.passed?"Chapter checkpoint passed":"Chapter quiz ready");
 }
 function sprintRefresh(){
  if(!window.__sprintReady)return;
