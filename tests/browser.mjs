@@ -186,6 +186,10 @@ try{
   await page.waitForFunction(()=>document.getElementById("sprint-content").textContent.includes("2 / 3 · Process"));
   // Persistent top and contextual outline, including scroll navigation on narrow screens.
   assert.ok(await page.locator("#sprint-outline").isVisible());
+  const outlineLabels=await page.locator("#sprint-outline-links button").allTextContents();
+  assert.deepEqual(outlineLabels,["Lesson overview","Interactive visual","Peek inside a computer · CPU, memory and instructions","Why it breaks"]);
+  assert.equal(await page.locator("#sprint-outline-links").getByRole("button",{name:"Change the inputs",exact:true}).count(),0);
+  assert.ok(await page.locator(".vw-controls-panel").isVisible());assert.ok(await page.locator(".vw-player").isVisible());
   if(!await page.locator("#sprint-outline-details").evaluate(e=>e.open))await page.locator("#sprint-outline-details summary").click();
   await page.locator("#sprint-outline-links").getByRole("button",{name:"Why it breaks",exact:true}).click();
   assert.ok(await page.locator(".vw-deeper").last().evaluate(e=>e.open));
