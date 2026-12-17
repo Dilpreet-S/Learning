@@ -3,7 +3,7 @@
 const visualSVGNS="http://www.w3.org/2000/svg";
 function visualSVG(tag,attrs={},text){const el=document.createElementNS(visualSVGNS,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));if(text!==undefined)el.textContent=text;return el;}
 function visualCanvas(root,label,height=272){const svg=visualSVG("svg",{viewBox:"0 0 360 "+height,role:"img","aria-label":label,class:"visual-world-svg"});root.append(svg);return svg;}
-function visualBox(svg,x,y,w,h,title,value,active=false){svg.append(visualSVG("rect",{x,y,width:w,height:h,rx:10,class:"vw-node"+(active?" vw-active":"")}));svg.append(visualSVG("text",{x:x+w/2,y:y+16,"text-anchor":"middle",class:"vw-label"},title));if(value!==undefined)svg.append(visualSVG("text",{x:x+w/2,y:y+h-11,"text-anchor":"middle",class:"vw-value"},String(value)));}
+function visualBox(svg,x,y,w,h,title,value,active=false){svg.append(visualSVG("rect",{x,y,width:w,height:h,rx:10,class:"vw-node"+(active?" vw-active":"")}));svg.append(visualSVG("text",{x:x+w/2,y:y+16,"text-anchor":"middle",class:"vw-label"},title));if(value!==undefined)svg.append(visualSVG("text",{x:x+w/2,y:y+h-11,"text-anchor":"middle",class:"vw-value"+(String(value).length>15?" vw-small":"")},String(value)));}
 function visualText(svg,x,y,value,cls="vw-label"){svg.append(visualSVG("text",{x,y,"text-anchor":"middle",class:cls},String(value)));}
 function visualLine(svg,x1,y1,x2,y2,active=false){svg.append(visualSVG("path",{d:"M "+x1+" "+y1+" L "+x2+" "+y2,class:"vw-wire"+(active?" vw-live":"")}));const angle=Math.atan2(y2-y1,x2-x1);const p=(dx,dy)=>[x2+dx*Math.cos(angle)-dy*Math.sin(angle),y2+dx*Math.sin(angle)+dy*Math.cos(angle)].join(",");svg.append(visualSVG("polygon",{points:[p(0,0),p(-7,-4),p(-7,4)].join(" "),class:active?"vw-arrow vw-lit":"vw-arrow"}));if(active){const dot=visualSVG("circle",{cx:x2,cy:y2,r:3.5,class:"vw-packet"});if(!matchMedia("(prefers-reduced-motion: reduce)").matches)dot.append(visualSVG("animateMotion",{path:"M "+(x1-x2)+" "+(y1-y2)+" L 0 0",dur:".48s",fill:"freeze"}));svg.append(dot);}}
 function visualTokens(svg,x,y,n){for(let i=0;i<n;i++)svg.append(visualSVG("rect",{x:x+(i%5)*11,y:y+Math.floor(i/5)*11,width:8,height:8,rx:2,class:"vw-token"}));}
@@ -56,10 +56,10 @@ function visualCPUScene(root,v){
  visualText(svg,80,15,"PROGRAM MEMORY","vw-title");visualText(svg,260,15,"CPU","vw-title");
  s.program.forEach((line,i)=>{svg.append(visualSVG("rect",{x:10,y:23+i*32,width:144,height:29,rx:5,class:"vw-node"+(s.active===i?" vw-active":"")}));visualText(svg,82,42+i*32,i+"  "+line,"vw-code");});
  visualLine(svg,154,37+32*(s.active??0),190,56,s.phase==="Fetch");
- visualBox(svg,190,23,160,59,"Control · PC",s.pc,s.phase==="Fetch"||s.phase==="Decode");
+ visualBox(svg,190,23,160,59,"Control · program counter",s.pc,s.phase==="Fetch"||s.phase==="Decode");
  visualLine(svg,270,82,270,103,s.phase==="Execute");
  visualBox(svg,190,104,160,67,"ALU + accumulator",s.acc,s.phase==="Execute");
- visualText(svg,80,198,"DATA RAM","vw-title");
+ visualText(svg,80,198,"DATA RAM (MEMORY)","vw-title");
  s.ram.forEach((val,i)=>visualBox(svg,10+i*49,205,45,57,"["+i+"]",val,s.active===i&&s.phase==="Execute"||i===2&&s.active===2&&s.phase==="Execute"));
  visualLine(svg,155,232,190,137,s.phase==="Execute"&&s.active!==null&&s.active<3);
  visualLine(svg,270,171,270,205,s.active===3&&s.phase==="Execute");
@@ -69,7 +69,7 @@ function visualCPUScene(root,v){
 function visualCPUWidget(root,v,d){
  const details=sprintEl("details",undefined,"vw-deeper");details.open=!!d.hardwareOpen;details.append(sprintEl("summary","Peek inside a computer · CPU, memory and instructions"));root.append(details);
  details.ontoggle=()=>{d.hardwareOpen=details.open;sprintPersist();};
- const label=sprintEl("p","Toy CPU: real computers run machine instructions, not Python source directly. This simplified CPU adds the same two numbers.","muted");details.append(label);
+ const label=sprintEl("p","Toy CPU · the Python interpreter itself runs machine instructions. Step through a tiny example of how a CPU reads instructions and changes memory.","muted");details.append(label);
  const canvas=sprintEl("div"),status=sprintEl("p",undefined,"vw-caption"),buttons=sprintEl("div",undefined,"sprint-actions");details.append(canvas,status,buttons);
  const draw=()=>{canvas.replaceChildren();const s=visualCPUScene(canvas,v);status.textContent=s.halted?"Halted · result stays in memory.":s.phase==="Ready"?"Ready · two inputs in memory.":s.phase+" · "+s.program[s.active]+(s.phase==="Fetch"?" · read instruction":s.phase==="Decode"?" · identify operation":" · update state");back.disabled=v.cpu===0;next.disabled=v.cpu>=15;};
  const back=sprintButton("← CPU step",()=>{v.cpu--;sprintPersist();draw();}),next=sprintButton("CPU step →",()=>{v.cpu++;sprintPersist();draw();},"primary"),reset=sprintButton("Reset CPU",()=>{v.cpu=0;sprintPersist();draw();});
@@ -102,7 +102,7 @@ function visualWorld(root,s,d,discover=false){
  modes.forEach(([key,label])=>toggle.append(sprintButton(label,()=>{v.operation=key;sprintPersist();refresh();draw();})));refresh();stage.append(toggle);}
  if(!discover)sprintText(stage,(frame+1)+" / "+s.trace.length+" · "+s.trace[frame].label,"sprint-eyebrow");
  stage.append(canvas,caption);draw();
- if(s.id==="representation-03")sprintText(stage,"Bytes shown are simplified integer / ASCII examples, not Python memory layouts.","muted");
+ if(s.id==="representation-03")sprintText(stage,"Illustrative 8-bit numbers / ASCII digits, not Python object layouts.","muted");
  const reset=sprintButton("Reset inputs",()=>{v.a=8;v.b=5;v.operation="sum";v.cpu=0;sprintPersist();renderSprint();},"vw-reset");stage.append(reset);
  if(discover){const why={"computation-01":"A computer follows a rule; your goal determines which rule to choose.","execution-02":"Programs turn a rule into precise, executable instructions.","representation-03":"The type determines what an operation means."};sprintText(p,why[s.id],"vw-short");p.append(sprintButton("See how it works →",()=>sprintMove(1),"primary"));if(s.id==="computation-01"||s.id==="execution-02")cpuDraw=visualCPUWidget(p,v,d);if(s.id==="representation-03")visualBitWidget(p,v,d);return;}
  const prev=sprintButton("← Previous frame",()=>{d.trace--;sprintPersist();renderSprint();});prev.disabled=frame===0;
