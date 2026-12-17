@@ -10,7 +10,7 @@ const read=p=>readFileSync(new URL("../dist/"+p,import.meta.url),"utf8");
 test("reproducible standalone and PWA build with valid embedded JavaScript",()=>{
  execFileSync(process.execPath,["scripts/build.mjs"]);
  const html=read("course_sandbox.html"),index=read("index.html"),sw=read("sw.js");
- assert.ok(html.includes("Foundation preview"));assert.ok(!/<link\s+rel="manifest"/i.test(html));
+ assert.ok(html.includes('id="study"'));assert.ok(html.includes('id="baseline-file"'));assert.ok(!/<link\s+rel="manifest"/i.test(html));
  assert.ok(/<link\s+rel="manifest"/i.test(index));assert.ok(!/<script[^>]+src=|<link[^>]+stylesheet/i.test(html));
  assert.ok(!html.includes("/*INLINE_"));assert.ok(!html.includes("synthetic-test-passphrase"));
  assert.ok(!html.includes("<!--PWA_LINKS-->"));
