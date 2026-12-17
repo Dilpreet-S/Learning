@@ -134,7 +134,14 @@ try{
   await page.getByRole("button",{name:"See how it works"}).click();await page.locator("#foundation-input").fill("3");await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();assert.match(await page.locator(".foundation-output").textContent(),/3 5/);assert.match(await page.locator(".vw-canvas svg").getAttribute("aria-label"),/object B 5/);
   await page.getByRole("button",{name:"Exit trial"}).click();
   await page.locator('details[data-map-key="m1"] > summary').click();await page.locator('details[data-map-key="w5"] > summary').click();
-  await page.getByRole("button",{name:/Complexity and growth/}).click();assert.ok(await page.getByText("Planned · lesson not authored yet",{exact:true}).isVisible());await page.getByRole("button",{name:"Back to Today",exact:true}).click();
+  await page.getByRole("button",{name:/Complexity and growth/}).click();assert.ok(await page.getByText("EXPLORE MODE · trial only",{exact:true}).isVisible());
+  await page.getByRole("button",{name:"See how it works"}).click();await page.locator("#foundation-input").fill("4");await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();assert.match(await page.locator(".foundation-output").textContent(),/16/);await noOverflow(page,width,"complexity");await page.getByRole("button",{name:"Exit trial"}).click();
+  for(const [month,week,title] of [[2,12,"Loss and gradients"],[3,15,"Attention and transformers"],[4,18,"Queues and scaling"]]){
+   await page.locator('details[data-map-key="m'+month+'"] > summary').click();await page.locator('details[data-map-key="w'+week+'"] > summary').click();
+   await page.getByRole("button",{name:new RegExp(title)}).click();assert.ok(await page.getByRole("heading",{name:title,exact:true}).isVisible());
+   await page.getByRole("button",{name:"See how it works"}).click();await page.locator("#foundation-input").fill("5");await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();assert.ok(await page.locator(".vw-canvas svg").isVisible());await noOverflow(page,width,title);await page.getByRole("button",{name:"Exit trial"}).click();
+  }
+  assert.equal(await page.locator("#event-count").textContent(),initialCount);
   await page.getByRole("button",{name:"Explore mode: OFF"}).click();await page.getByRole("button",{name:/From problem to computation/}).click();assert.ok(await page.getByText("EXPLORE MODE · trial only",{exact:true}).isVisible());await page.getByRole("button",{name:"Exit trial"}).click();await page.getByRole("button",{name:"Explore mode: ON"}).click();
   await page.getByRole("button",{name:"Preview chapter quiz"}).click();
   for(const [i,q] of SPRINT_CHECKPOINT_PREVIEW.entries()){await page.locator('input[name="sprint-answer"][value="'+q.correct+'"]').check();await page.locator('input[name="sprint-reason"][value="'+q.reason+'"]').check();await page.getByRole("button",{name:"C4",exact:true}).click();await page.getByRole("button",{name:i===5?"Submit quiz":"Next question →"}).click();}
@@ -256,7 +263,7 @@ try{
     await page.getByRole("button",{name:"Finish this stop"}).click();await page.waitForFunction(()=>!document.getElementById("today").hidden);
    }
    assert.equal(syncRevision,before);
-   assert.ok((await page.locator("#sprint-today-content").textContent()).includes("3 / 13 available stops completed"));
+   assert.ok((await page.locator("#sprint-today-content").textContent()).includes("3 / 67 available stops completed"));
    assert.equal(await page.locator('progress[aria-label="Released chapter progress"]').getAttribute("value"),"75");
    await page.getByRole("button",{name:"Start chapter quiz"}).click();
    for(const [i,q] of SPRINT_CHECKPOINT.entries()){await page.locator('input[name="sprint-answer"][value="'+((q.correct+1)%q.choices.length)+'"]').check();await page.locator('input[name="sprint-reason"][value="'+q.reason+'"]').check();await page.getByRole("button",{name:"C3",exact:true}).click();await page.getByRole("button",{name:i===5?"Submit quiz":"Next question →"}).click();}
@@ -290,7 +297,7 @@ try{
    await context.setOffline(false);await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
    assert.ok(syncRevision>before);
    const linked=await browser.newContext({viewport:{width:390,height:800}});
-   try{const p=await linked.newPage();await p.goto(url+"/");await p.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await go(p,"data");await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));await go(p,"today");assert.ok((await p.locator("#sprint-today-content").textContent()).includes("Month 1 lessons complete"));assert.equal(await p.locator('progress[aria-label="Released chapter progress"]').getAttribute("value"),"100");assert.equal(await p.locator('progress[aria-label="Month 1 foundation progress"]').getAttribute("value"),"100");await p.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await p.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));}finally{await linked.close();}
+   try{const p=await linked.newPage();await p.goto(url+"/");await p.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await go(p,"data");await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));await go(p,"today");assert.ok((await p.locator("#sprint-today-content").textContent()).includes("Complexity and growth"));assert.equal(await p.locator('progress[aria-label="Released chapter progress"]').getAttribute("value"),"100");assert.equal(await p.locator('progress[aria-label="Month 1 foundation progress"]').getAttribute("value"),"100");await p.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await p.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));}finally{await linked.close();}
   }
   assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
  }
