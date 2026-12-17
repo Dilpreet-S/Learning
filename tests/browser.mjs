@@ -4,7 +4,7 @@ import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
-import {SPRINT_CHECKPOINT} from "../src/learning-engine/sprint.mjs";
+import {SPRINT_CHECKPOINT,SPRINT_CHECKPOINT_PREVIEW} from "../src/learning-engine/sprint.mjs";
 execFileSync(process.execPath,["scripts/build.mjs"]);
 const allowed={"index.html":"text/html","course_sandbox.html":"text/html","recovery.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml","icon-192.png":"image/png","icon-512.png":"image/png"};
 let syncRevision=0,syncPayload=null;
@@ -132,7 +132,7 @@ try{
   await page.getByRole("button",{name:/Names and variables/}).click();assert.ok(await page.getByText("Planned · lesson not authored yet",{exact:true}).isVisible());await page.getByRole("button",{name:"Back to Today",exact:true}).click();
   await page.getByRole("button",{name:"Explore mode: OFF"}).click();await page.getByRole("button",{name:/From problem to computation/}).click();assert.ok(await page.getByText("EXPLORE MODE · trial only",{exact:true}).isVisible());await page.getByRole("button",{name:"Exit trial"}).click();await page.getByRole("button",{name:"Explore mode: ON"}).click();
   await page.getByRole("button",{name:"Preview chapter quiz"}).click();
-  for(const [i,q] of SPRINT_CHECKPOINT.entries()){await page.locator('input[name="sprint-answer"][value="'+q.correct+'"]').check();await page.locator('input[name="sprint-reason"][value="'+q.reason+'"]').check();await page.getByRole("button",{name:"C4",exact:true}).click();await page.getByRole("button",{name:i===5?"Submit quiz":"Next question →"}).click();}
+  for(const [i,q] of SPRINT_CHECKPOINT_PREVIEW.entries()){await page.locator('input[name="sprint-answer"][value="'+q.correct+'"]').check();await page.locator('input[name="sprint-reason"][value="'+q.reason+'"]').check();await page.getByRole("button",{name:"C4",exact:true}).click();await page.getByRole("button",{name:i===5?"Submit quiz":"Next question →"}).click();}
   assert.match(await page.locator(".sprint-feedback").textContent(),/Passed · 12 \/ 12/);await page.getByRole("button",{name:"Return to Today",exact:true}).click();assert.equal(await page.locator("#event-count").textContent(),initialCount);assert.equal(await page.locator("progress").getAttribute("value"),"0");
 
   // New sequence: fresh device, exact interruption recovery, feedback, applied code, cumulative challenge.
