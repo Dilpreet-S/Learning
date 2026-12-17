@@ -20,3 +20,4 @@
 | D017 | Review 1/3/7/16/35 days, six cards maximum daily | User-approved schedule; weak/assisted answers reset to one day |
 | D018 | Separate answer and mechanism feedback, green/orange and explicit partial | Recognition and guided completion are not independent mastery |
 | D019 | Private engineering journal, selected manual mentor export | No personal answers in public Git; no external AI dependency |
+| D020 | Teach concepts as a continuous chapter, not disconnected demos | Start with a human goal, revisit one evolving scenario, expose the conceptual bridge and transfer to new problems. The first chapter follows a lab counter from intention through program execution to representation. |
