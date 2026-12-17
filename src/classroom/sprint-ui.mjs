@@ -55,10 +55,15 @@ function renderSprintMap(){
  }root.append(month);
  });
 }
+function sprintChapterPath(root,id){
+ const wrap=sprintEl("details",undefined,"chapter-path");wrap.append(sprintEl("summary","Chapter 1 · "+SPRINT_CHAPTER.title));
+ const list=sprintEl("ol",undefined,"chapter-steps");for(const step of SPRINT_CHAPTER.steps){const item=sprintEl("li",undefined,step.id===id?"chapter-current":"");item.append(sprintEl("strong",step.label),sprintEl("small",step.id==="variables-planned"?"Planned":step.question));if(step.id===id)item.setAttribute("aria-current","step");list.append(item);}
+ wrap.append(list);root.append(wrap);
+}
 function renderSprintToday(){
  const p=sprintProgress(state.events),root=$("sprint-today-content");if(!root)return;root.replaceChildren();
  const next=p.next,warm=sprintWarmup(state.events),boost=sprintBooster(state.events),today=sprintDay(),daily=p.attempts.filter(a=>sprintDay(a.at)===today);
- const card=sprintPanel(root,"5-Month Sprint");sprintText(card,"MONTH 1 · WEEK 1 · FOUNDATIONS","sprint-eyebrow");
+ const card=sprintPanel(root,"5-Month Sprint");sprintText(card,"MONTH 1 · WEEK 1 · CHAPTER 1","sprint-eyebrow");sprintText(card,SPRINT_CHAPTER.title,"chapter-title");sprintText(card,SPRINT_CHAPTER.promise,"muted");
  if(sprintSession){const s=SPRINT_STOPS.find(x=>x.id===sprintSession.stop);sprintText(card,"Resume: "+s.title,"sprint-title");sprintText(card,sprintSession.mode==="lesson"?["Discover the problem","Trace the mechanism","Practice and verify","Explain and apply"][sprintSession.stage]:"Finish your "+sprintSession.mode);card.append(sprintButton("Resume where I stopped",()=>{show("sprint");renderSprint();},"primary"));}
  else if(next){sprintText(card,next.title,"sprint-title");sprintText(card,next.objective);sprintText(card,next.minutes+" min · one small step","muted");card.append(sprintButton("Start next lesson",()=>sprintOpen("lesson",next.id),"primary"));}
  else{sprintText(card,"First three stops complete.");sprintText(card,"Keep practising these concepts. The next connected stop, names and variables, is planned, not available yet.");}
@@ -101,9 +106,10 @@ function sprintChoice(root,label,choices,key,a,onChange,correctIndex){
 }
 function renderSprint(){
  if(!sprintSession)return;const d=sprintSession,s=SPRINT_STOPS.find(x=>x.id===d.stop),root=sprintRoot();root.replaceChildren();
- const labels=["Discover","Trace","Practice","Explain"];const head=sprintEl("div",undefined,"sprint-lesson-head");
+ const labels=["Discover","Trace","Practice","Explain"],chapter=sprintChapterStep(s.id);const head=sprintEl("div",undefined,"sprint-lesson-head");
+ if(d.mode==="lesson")sprintChapterPath(head,s.id);
  head.append(sprintEl("small",d.mode==="lesson"?"MONTH 1 · WEEK 1 · STOP "+(SPRINT_STOPS.indexOf(s)+1):d.mode==="review"?"MEMORY WARM-UP":"DAILY BRAIN BOOSTER"),sprintEl("h1",s.title),sprintEl("p",s.objective,"muted"));
- if(d.mode==="lesson"){const progress=sprintEl("div",undefined,"sprint-progress");labels.forEach((l,i)=>{const span=sprintEl("span",l,i===d.stage?"active":i<d.stage?"past":"");progress.append(span);});head.append(progress);sprintText(head,"Next: "+(d.stage===0?"visualize the rule":d.stage===1?"predict and verify":d.stage===2?"explain and apply":s.bridge),"muted");}
+ if(d.mode==="lesson"){sprintText(head,chapter.question,"chapter-question");if(d.stage===0)sprintText(head,chapter.carry,"muted");const progress=sprintEl("div",undefined,"sprint-progress");labels.forEach((l,i)=>{const span=sprintEl("span",l,i===d.stage?"active":i<d.stage?"past":"");progress.append(span);});head.append(progress);sprintText(head,"Next: "+(d.stage===0?"explore how it works":d.stage===1?"predict and verify":d.stage===2?"explain and apply":chapter.next),"muted");}
  head.append(sprintButton("Pause & return",()=>{sprintPersist();sprintRefresh();show("today");}));root.append(head);
  if(d.stage===0||d.stage===1){visualWorld(root,s,d,d.stage===0);return;}
  if(d.stage===2){
@@ -138,6 +144,7 @@ function renderSprint(){
  const label=sprintEl("label","Your explanation (optional private journal)");label.htmlFor="sprint-journal-entry";p.append(label);
  const area=document.createElement("textarea");area.id="sprint-journal-entry";area.rows=4;area.maxLength=4000;area.value=d.journal;area.placeholder="The input is… The rule is… The result is…";area.oninput=()=>{d.journal=area.value;sprintPersist();};p.append(area);
  sprintText(p,"Private note, not auto-graded. Export it from Journal if you want mentor feedback.","muted");
+ if(d.mode==="lesson"){const transition=sprintEl("div",undefined,"chapter-transition");transition.append(sprintEl("strong",chapter.takeaway),sprintEl("p",chapter.next));p.append(transition);}
  const finish=sprintButton(d.mode==="lesson"?"Finish this stop":"Finish for today",async()=>{if(sprintBusy)return;sprintBusy=true;finish.disabled=true;try{
  if((d.journal.trim()||d.mode==="lesson")&&!d.journalSaved){await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:s.id,mode:d.mode,body:d.journal.trim(),...(d.mode==="lesson"?{build:{source:d.buildCode??"",correct:!!d.buildResult?.correct,assisted:!!d.buildAssisted}}:{})}));d.journalSaved=true;sprintPersist();}
  if(d.mode==="lesson"&&!sprintProgress(state.events).completed.has(s.id)){if(!d.buildResult?.correct)throw Error("Correct your applied solution first.");if(!d.ids.every(id=>d.answers[id]?.checked))throw Error("Complete the practice questions first.");await add("practice","python-foundations",JSON.stringify({format:"sprint-stop-v1",stop:s.id,build:{source:d.buildCode??"",correct:!!d.buildResult?.correct,assisted:!!d.buildAssisted}}));}
