@@ -111,3 +111,13 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 .sprint-explore-toggle{width:100%;font-size:.85rem;margin:4px 0}.sprint-explore-toggle[aria-pressed=true]{border-color:var(--blue);background:var(--surface-2);color:var(--blue)}
 .sprint-preview-banner{padding:12px;border:1px solid var(--blue);border-radius:8px;background:var(--surface-2);margin-bottom:12px;color:var(--blue);display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sprint-preview-banner small{flex:1 1 180px;color:var(--muted)}.sprint-preview-banner strong{font-size:.83rem}
 .sprint-card progress{width:100%;height:12px;accent-color:var(--accent);margin:6px 0}.sprint-planned{cursor:pointer}.sprint-planned:hover{border-color:var(--line);background:var(--surface-2)}
+
+/* Lesson tabs and trace timeline: controls are not completion badges. */
+.sprint-progress button{border:0;border-top:3px solid var(--line);border-radius:0;background:transparent;padding:8px 2px;color:var(--muted);font-size:.85rem;min-height:44px;font-weight:500}
+.sprint-progress button.active{border-color:var(--accent);color:var(--text);font-weight:700;background:var(--surface-2)}
+.sprint-progress button:hover{background:var(--surface-2);color:var(--text)}
+.sprint-progress button:focus-visible,.vw-player button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.vw-player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);padding:10px 12px;margin:10px 0;border-radius:9px;background:var(--surface-2)}
+.vw-player-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vw-player-controls button{min-height:44px}.vw-player-controls select{width:auto;min-height:44px;margin-left:auto}
+.vw-player label,.vw-player output{font-size:.78rem;color:var(--muted)}.vw-player input[type=range]{padding:0;width:100%;min-height:44px;accent-color:var(--accent)}
+@media(max-width:500px){.vw-player{padding:8px;grid-template-columns:minmax(0,1fr) auto}.vw-player label{grid-column:1/-1}.vw-player-controls button{padding:8px 10px}.vw-player-controls select{margin-left:0}}
