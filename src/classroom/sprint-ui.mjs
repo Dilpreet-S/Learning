@@ -39,7 +39,7 @@ function sprintOpen(mode,id){
  }
  sprintPersist();show("sprint");renderSprint();
 }
-function sprintMove(stage){sprintSession.stage=stage;sprintPersist();renderSprint();}
+function sprintMove(stage){if(!sprintSession||sprintBusy||!Number.isInteger(stage)||stage<0||stage>3)return;sprintSession.stage=stage;sprintPersist();renderSprint();}
 function sprintBack(){
  const d=sprintSession;if(!d)return;
  if(d.stage===2&&d.index>0){d.index--;sprintPersist();renderSprint();return;}
@@ -132,7 +132,7 @@ function renderSprint(){
  const labels=["Discover","Trace","Practice","Explain"],chapter=sprintChapterStep(s.id);const head=sprintEl("div",undefined,"sprint-lesson-head");
  if(d.mode==="lesson")sprintChapterPath(head,s.id);
  head.append(sprintEl("small",d.mode==="lesson"?"MONTH 1 · WEEK 1 · STOP "+(SPRINT_STOPS.indexOf(s)+1):d.mode==="review"?"MEMORY WARM-UP":"DAILY BRAIN BOOSTER"),sprintEl("h1",s.title),sprintEl("p",s.objective,"muted"));
- if(d.mode==="lesson"){sprintText(head,chapter.question,"chapter-question");if(d.stage===0)sprintText(head,chapter.carry,"muted");const progress=sprintEl("div",undefined,"sprint-progress");labels.forEach((l,i)=>{const span=sprintEl("span",l,i===d.stage?"active":i<d.stage?"past":"");progress.append(span);});head.append(progress);sprintText(head,"Next: "+(d.stage===0?"explore how it works":d.stage===1?"predict and verify":d.stage===2?"explain and apply":chapter.next),"muted");}
+ if(d.mode==="lesson"){sprintText(head,chapter.question,"chapter-question");if(d.stage===0)sprintText(head,chapter.carry,"muted");const progress=sprintEl("nav",undefined,"sprint-progress");progress.setAttribute("aria-label","Lesson stages");labels.forEach((l,i)=>{const button=sprintButton(l,()=>sprintMove(i),i===d.stage?"active":"");if(i===d.stage)button.setAttribute("aria-current","step");progress.append(button);});head.append(progress);sprintText(head,"Next: "+(d.stage===0?"explore how it works":d.stage===1?"predict and verify":d.stage===2?"explain and apply":chapter.next),"muted");}
  head.append(sprintButton("Pause & return",()=>{sprintLeavePreview();sprintPersist();sprintRefresh();show("today");}));root.append(head);
  if(d.stage===0||d.stage===1){visualWorld(root,s,d,d.stage===0);return;}
  if(d.stage===2){
@@ -145,7 +145,7 @@ function renderSprint(){
  const conf=sprintEl("fieldset");conf.append(sprintEl("legend","Confidence before reveal"));const buttons=sprintEl("div",undefined,"sprint-actions");
  for(let i=1;i<=5;i++){const b=sprintButton("C"+i,()=>{a.confidence=i;sprintPersist();for(const n of buttons.children)n.setAttribute("aria-pressed",String(n===b));update();});b.setAttribute("aria-pressed",String(a.confidence===i));b.disabled=a.checked;buttons.append(b);}conf.append(buttons);sprintText(conf,"C1 guessing · C5 certain","muted");p.append(conf);
  if(!a.checked){const help=sprintEl("details");help.open=!!a.help;help.append(sprintEl("summary","Need a hint?"));sprintText(help,s.rule);sprintText(help,"Trace the input, operation and result. Compare the rule with your choices.");const learn=sprintButton("Show visual explanation",()=>{a.assisted=true;a.help=true;sprintPersist();const v=visualState(d);if(s.id==="computation-01")visualComputation(help,v,2);else if(s.id==="execution-02")visualExec(help,v,2);else visualTypes(help,v,1);help.append(sprintEl("p",q.why,"sprint-rule"));learn.disabled=true;});help.append(learn);help.ontoggle=()=>{if(help.open){a.assisted=true;a.help=true;sprintPersist();}};p.append(help);
- check=sprintButton("Check answer",async()=>{if(sprintBusy)return;sprintBusy=true;update();try{const g=sprintGrade(q,a.answer,a.reason,a.confidence,a.assisted);if(!d.preview)await add(d.mode==="review"?"review":"practice","python-foundations",JSON.stringify({format:"sprint-attempt-v1",q:q.id,mode:d.mode,...g,answer:a.answer,reason:a.reason}));a.checked=true;sprintPersist();renderSprint();}catch(e){sprintText(p,e.message,"bad");}finally{sprintBusy=false;update();}},"primary");p.append(check);update();}
+ check=sprintButton("Check answer",async()=>{if(sprintBusy)return;sprintBusy=true;update();try{const g=sprintGrade(q,a.answer,a.reason,a.confidence,a.assisted);if(!d.preview)await add(d.mode==="review"?"review":"practice","python-foundations",JSON.stringify({format:"sprint-attempt-v1",q:q.id,mode:d.mode,...g,answer:a.answer,reason:a.reason}));a.checked=true;sprintPersist();}catch(e){sprintText(p,e.message,"bad");}finally{sprintBusy=false;update();}if(a.checked&&sprintSession===d)renderSprint();},"primary");p.append(check);update();}
  else {const g=sprintFeedback(p,q,a);if(g.score<2){p.append(sprintButton("Relearn this idea",()=>{if(d.mode==="lesson"){d.stage=1;d.trace=0;sprintPersist();renderSprint();}else{const x=sprintEl("div",undefined,"sprint-rule");const v=visualState(d);if(s.id==="computation-01")visualComputation(x,v,2);else if(s.id==="execution-02")visualExec(x,v,2);else visualTypes(x,v,1);sprintText(x,q.why);p.append(x);}}));}
  p.append(sprintButton(d.mode==="lesson"?(d.index<d.ids.length-1?"Next drill →":"Explain and apply →"):"Finish challenge →",()=>{if(d.mode==="lesson"){if(d.index<d.ids.length-1){d.index++;sprintPersist();renderSprint();}else sprintMove(3);}else sprintMove(3);},"primary"));}
  sprintNav(root,d.index>0?"Previous drill":"Previous step");return;
@@ -156,7 +156,7 @@ function renderSprint(){
  const editor=document.createElement("textarea");editor.id="sprint-build-code";editor.rows=3;editor.maxLength=500;editor.spellcheck=false;editor.className="sprint-code";editor.setAttribute("aria-label","Your applied solution");editor.value=d.buildCode??task.starter;editor.oninput=()=>{d.buildCode=editor.value;d.buildChecked=false;d.buildResult=null;sprintPersist();result.replaceChildren();finish.disabled=true;};p.append(editor);
  sprintText(p,task.kind==="code"?"Small syntax checker: print, integer literals, strings, + and int only. Not a full Python runtime.":"Enter the numeric result.","muted");
  const result=sprintEl("div");p.append(result);const showResult=()=>{result.replaceChildren();if(!d.buildResult)return;const g=d.buildResult;const box=sprintEl("div",undefined,"sprint-feedback "+(g.correct?"good":"bad"));box.append(sprintEl("strong",g.correct?"Correct":"Incorrect"),sprintEl("p",g.why));if(g.output)box.append(sprintEl("pre","Your output: "+g.output.join(" · ")+"\\nExpected: "+g.expected.join(" · ")));result.append(box);};
- p.append(sprintButton("Check my solution",()=>{try{d.buildResult=sprintCheckBuild(s.id,editor.value);}catch(e){d.buildResult={correct:false,why:e.message};}d.buildChecked=true;sprintPersist();showResult();finish.disabled=!d.buildResult.correct;},"primary"));
+ p.append(sprintButton("Check my solution",()=>{try{d.buildResult=sprintCheckBuild(s.id,editor.value);}catch(e){d.buildResult={correct:false,why:e.message};}d.buildChecked=true;sprintPersist();showResult();finish.disabled=!d.buildResult.correct||!d.ids.every(id=>d.answers[id]?.checked);},"primary"));
  const hint=sprintEl("details");hint.append(sprintEl("summary","Small hint"),sprintEl("p",task.hint));hint.ontoggle=()=>{if(hint.open){d.buildAssisted=true;sprintPersist();}};p.append(hint);showResult();
  }
  sprintText(p,s.explain);
@@ -169,11 +169,12 @@ function renderSprint(){
  sprintText(p,d.preview?"Trial note · not saved.":"Private note, not auto-graded. Export it from Journal if you want mentor feedback.","muted");
  if(d.mode==="lesson"){const transition=sprintEl("div",undefined,"chapter-transition");transition.append(sprintEl("strong",chapter.takeaway),sprintEl("p",chapter.next));p.append(transition);}
  const finish=sprintButton(d.mode==="lesson"?"Finish this stop":"Finish for today",async()=>{if(sprintBusy)return;sprintBusy=true;finish.disabled=true;try{
+ if(d.mode==="lesson"&&(!d.buildResult?.correct||!d.ids.every(id=>d.answers[id]?.checked)))throw Error("Complete the practice questions and correct applied solution first.");
  if(d.preview){sprintLeavePreview();sprintRefresh();show("today");return;}
  if((d.journal.trim()||d.mode==="lesson")&&!d.journalSaved){await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:s.id,mode:d.mode,body:d.journal.trim(),...(d.mode==="lesson"?{build:{source:d.buildCode??"",correct:!!d.buildResult?.correct,assisted:!!d.buildAssisted}}:{})}));d.journalSaved=true;sprintPersist();}
  if(d.mode==="lesson"&&!sprintProgress(state.events).completed.has(s.id)){if(!d.buildResult?.correct)throw Error("Correct your applied solution first.");if(!d.ids.every(id=>d.answers[id]?.checked))throw Error("Complete the practice questions first.");await add("practice","python-foundations",JSON.stringify({format:"sprint-stop-v1",stop:s.id,build:{source:d.buildCode??"",correct:!!d.buildResult?.correct,assisted:!!d.buildAssisted}}));}
  delete sprintDrafts[sprintTaskKey(d)];sprintSession=Object.values(sprintDrafts).find(x=>x.mode==="lesson")??Object.values(sprintDrafts)[0]??null;sprintPersist();sprintRefresh();show("today");
- }catch(e){sprintText(p,e.message,"bad");finish.disabled=d.mode==="lesson"&&!d.buildResult?.correct;}finally{sprintBusy=false;}},"primary");finish.disabled=d.mode==="lesson"&&!d.buildResult?.correct;p.append(finish);sprintNav(root);
+ }catch(e){sprintText(p,e.message,"bad");finish.disabled=d.mode==="lesson"&&(!d.buildResult?.correct||!d.ids.every(id=>d.answers[id]?.checked));}finally{sprintBusy=false;}},"primary");finish.disabled=d.mode==="lesson"&&(!d.buildResult?.correct||!d.ids.every(id=>d.answers[id]?.checked));if(d.mode==="lesson"&&!d.ids.every(id=>d.answers[id]?.checked)){sprintText(p,"Finish the practice questions before completing this stop.","muted");p.append(sprintButton("Go to unfinished practice",()=>{d.index=d.ids.findIndex(id=>!d.answers[id]?.checked);sprintMove(2);}));}p.append(finish);sprintNav(root);
 }
 function sprintOpenCheckpoint(preview=false){
  const cp=sprintCheckpointProgress(state.events);
