@@ -61,6 +61,7 @@ try{
  const offline=await ctx.newPage();await offline.goto(url);
  await offline.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
  await run("print(sum(i*i for i in range(5)))",/\b30\b/,"pass",offline);
+ await offline.locator("#code").fill("def count_valid(readings, limit):\n    return sum(x > limit for x in readings)");
  await offline.locator("#test").click();
  await offline.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
  assert.match(await offline.locator("#output").textContent(),/3 example tests passed/);
