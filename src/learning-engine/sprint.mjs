@@ -110,3 +110,39 @@ export function sprintBooster(events,at=Date.now()){
  })[0]??null;
 }
 export function sprintNextReview(events){const p=sprintProgress(events);return [...sprintSchedule(p.attempts).values()].sort((a,b)=>a.dueAt-b.dueAt)[0]?.dueAt??null;}
+
+// A tiny, deliberately restricted expression checker, not a general Python interpreter.
+// Supports integer literals, quoted digit/text strings, +, int(...), print(...).
+export function sprintRunMini(source){
+ if(typeof source!=="string"||source.length>500)throw Error("Use at most 500 characters for this small exercise.");
+ const lines=source.trim().split(/\r?\n/).filter(x=>x.trim());if(!lines.length||lines.length>4)throw Error("Write one to four print statements.");
+ const output=[];
+ for(const line of lines){
+  let i=0;const t=line.trim();const ws=()=>{while(/\s/.test(t[i]??"")&&i<t.length)i++;};
+  function accept(x){ws();if(t.slice(i,i+x.length)===x){i+=x.length;return true;}return false;}
+  function atom(depth=0){
+   if(depth>8)throw Error("Keep the expression small.");ws();
+   if(accept("int(")){const v=expr(depth+1);if(!accept(")"))throw Error("Close int with ).");if(typeof v==="number")return v;if(!/^[+-]?\d+$/.test(v.trim()))throw Error("ValueError: that text is not an integer.");const n=Number(v);if(!Number.isSafeInteger(n))throw Error("Use smaller integers.");return n;}
+   const m=/^(?:'([^'\\]*)'|"([^"\\]*)"|(-?\d+))/.exec(t.slice(i));
+   if(!m)throw Error("Use an integer, quoted string or int(...).");
+   i+=m[0].length;
+   if(m[3]!==undefined){if(!/^-?(?:0|[1-9]\d*)$/.test(m[3]))throw Error("Use an integer without leading zeros.");const n=Number(m[3]);if(!Number.isSafeInteger(n))throw Error("Use smaller integers.");return n;}
+   return m[1]??m[2];
+  }
+  function expr(depth=0){let v=atom(depth);while(accept("+")){const next=atom(depth);if(typeof v!==typeof next)throw Error("TypeError: + needs two numbers or two strings here.");v=v+next;if(typeof v==="number"&&!Number.isSafeInteger(v))throw Error("Use smaller integers.");}return v;}
+  if(!accept("print("))throw Error("Start each line with print(.");const value=expr();if(!accept(")"))throw Error("Close print with ).");ws();if(i!==t.length)throw Error("Use only the taught expression syntax in this checker.");output.push(String(value));
+ }return output;
+}
+export const SPRINT_BUILD={
+ "computation-01":{prompt:"New problem: 9 completed checks and 4 failed checks. The goal is total checks. Write the total as a number.",starter:"",expected:["13"],kind:"number",hint:"Total includes both groups. Add 9 and 4."},
+ "execution-02":{prompt:"Write two print statements. Display the sum of 9 and 4 first, then display 4.",starter:"",expected:["13","4"],kind:"code",hint:"Use print(9 + 4), then a separate print call for 4."},
+ "representation-03":{prompt:"Two numeric strings arrive: '7' and '6'. Write a print statement that converts both and displays their numeric sum.",starter:"",expected:["13"],kind:"code",hint:"Use int on each quoted count before adding."}
+};
+export function sprintCheckBuild(stop,source){
+ const b=SPRINT_BUILD[stop];if(!b)throw Error("Unknown exercise.");
+ const output=b.kind==="number"?[String(source).trim()]:sprintRunMini(source);
+ const correct=output.length===b.expected.length&&output.every((v,i)=>v===b.expected[i]);
+ // The task asks for the computation, not a hard-coded answer.
+ const usesRule=b.kind==="number"||stop==="execution-02"?b.kind==="number"||/print\(\s*(?:9\s*\+\s*4|4\s*\+\s*9)\s*\)/.test(source):/int\(\s*['"]7['"]\s*\)\s*\+\s*int\(\s*['"]6['"]\s*\)|int\(\s*['"]6['"]\s*\)\s*\+\s*int\(\s*['"]7['"]\s*\)/.test(source);
+ return {correct:correct&&usesRule,output,expected:b.expected,why:!correct?"Compare your displayed result with the required output.":!usesRule?"The result matches, but the task requires computing it from the inputs rather than hard-coding it.":"Your calculation produces the requested output."};
+}
