@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning · Offline Python proof</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#111923;color:#e4ebf2}body{max-width:900px;margin:auto;padding:24px}h1{font-size:1.7rem}p{max-width:65ch}button{font:inherit;padding:10px 15px;border:1px solid #41566a;border-radius:6px;background:#192431;color:inherit;min-height:44px;cursor:pointer}button:disabled{opacity:.5;cursor:default}#run{background:#8dc7b5;color:#142c29}textarea,pre{box-sizing:border-box;width:100%;background:#192431;color:inherit;border:1px solid #41566a;border-radius:6px;padding:14px;font:15px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}textarea{min-height:220px}pre{min-height:100px}#status{color:#a9cbe8}#result[data-kind="pass"]{color:#8dc7b5}#result[data-kind="error"]{color:#edbf82}iframe{display:none}small{color:#a8bac9}button:focus-visible,textarea:focus-visible{outline:3px solid #99bfe6;outline-offset:2px}</style>
+<h1>Offline Python · runtime proof</h1>
+<p>Test actual Python in the browser. This is an isolated engineering experiment, not the production classroom or a learning assessment.</p>
+<p id="status" role="status">Checking offline files…</p>
+<button id="install">Prepare Python offline</button>
+<p><label for="code">Python code</label></p>
+<textarea id="code" spellcheck="false" maxlength="12000">def count_valid(readings, limit):
+    count = 0
+    for x in readings:
+        if x > limit:
+            count += 1
+    return count
+
+print(count_valid([2, 6, 8], 5))</textarea>
+<div><button id="run" disabled>Run Python</button> <button id="test" disabled>Run example tests</button> <button id="stop" disabled>Stop</button></div>
+<p id="result" role="status">Not run yet.</p><pre id="output" aria-label="Python output"></pre>
+<small>Each run starts a new worker. No packages beyond the cached core; no access to learning records. Test results are experimental, not mastery evidence.</small>
+<script type="module" src="./proof.mjs"></script></html>
