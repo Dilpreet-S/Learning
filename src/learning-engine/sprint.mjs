@@ -178,10 +178,11 @@ export function sprintCheckpointGrade(answers,preview=false){
  return {items,score,total,passed:score>=SPRINT_CHECKPOINT_PASS};
 }
 export function sprintCheckpointProgress(events){
- const completed=sprintProgress(events).completed;
+ const scope=new Set(SPRINT_CHECKPOINT.map(q=>q.topic));
+ const completed=new Set([...sprintProgress(events).completed].filter(id=>scope.has(id)));
  const attempts=sprintRecords(events,"sprint-checkpoint-v1").flatMap(a=>{
   try{if(a.chapter!=="chapter-1-released")return [];const result=sprintCheckpointGrade(Object.fromEntries(a.answers.map(x=>[x.id,x])));return [{...result,at:a.at,eventId:a.eventId}];}catch{return [];}
  });
- const ready=SPRINT_STOPS.every(s=>completed.has(s.id)),passed=ready&&attempts.some(a=>a.passed),steps=SPRINT_STOPS.length+1;
- return {ready,passed,attempts,latest:attempts.at(-1)??null,best:attempts.length?Math.max(...attempts.map(a=>a.score)):null,completed:completed.size,steps,percent:Math.round(100*(completed.size+Number(passed))/steps)};
+ const ready=completed.size===scope.size,passed=ready&&attempts.some(a=>a.passed),steps=scope.size+1;
+ return {ready,passed,attempts,latest:attempts.at(-1)??null,best:attempts.length?Math.max(...attempts.map(a=>a.score)):null,completed:completed.size,lessonCount:scope.size,steps,percent:Math.round(100*(completed.size+Number(passed))/steps)};
 }
