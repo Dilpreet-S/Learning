@@ -125,7 +125,14 @@ function renderSprint(){
  sprintNav(root,d.index>0?"Previous drill":"Previous step");return;
  }
  const p=sprintPanel(root,d.mode==="lesson"?"Explain and apply":"Quick explain");
- if(d.mode==="lesson"){sprintText(p,s.apply);sprintCode(p,s.example);sprintText(p,"Worked example · read it, then explain the mechanism.","muted");}
+ if(d.mode==="lesson"){sprintText(p,s.apply);sprintCode(p,s.example);sprintText(p,"Worked example · use it to solve a new problem.","muted");
+ const task=SPRINT_BUILD[s.id];sprintText(p,task.prompt);
+ const editor=document.createElement("textarea");editor.id="sprint-build-code";editor.rows=3;editor.maxLength=500;editor.spellcheck=false;editor.className="sprint-code";editor.setAttribute("aria-label","Your applied solution");editor.value=d.buildCode??task.starter;editor.oninput=()=>{d.buildCode=editor.value;d.buildChecked=false;d.buildResult=null;sprintPersist();result.replaceChildren();finish.disabled=true;};p.append(editor);
+ sprintText(p,task.kind==="code"?"Small syntax checker: print, integer literals, strings, + and int only. Not a full Python runtime.":"Enter the numeric result.","muted");
+ const result=sprintEl("div");p.append(result);const showResult=()=>{result.replaceChildren();if(!d.buildResult)return;const g=d.buildResult;const box=sprintEl("div",undefined,"sprint-feedback "+(g.correct?"good":"bad"));box.append(sprintEl("strong",g.correct?"Correct":"Incorrect"),sprintEl("p",g.why));if(g.output)box.append(sprintEl("pre","Your output: "+g.output.join(" · ")+"\\nExpected: "+g.expected.join(" · ")));result.append(box);};
+ p.append(sprintButton("Check my solution",()=>{try{d.buildResult=sprintCheckBuild(s.id,editor.value);}catch(e){d.buildResult={correct:false,why:e.message};}d.buildChecked=true;sprintPersist();showResult();finish.disabled=false;},"primary"));
+ const hint=sprintEl("details");hint.append(sprintEl("summary","Small hint"),sprintEl("p",task.hint));hint.ontoggle=()=>{if(hint.open){d.buildAssisted=true;sprintPersist();}};p.append(hint);showResult();
+ }
  sprintText(p,s.explain);
  const vocabulary=sprintEl("details");vocabulary.append(sprintEl("summary","Technical vocabulary"));
  for(const [term,meaning,usage] of s.vocab){const r=sprintEl("div",undefined,"sprint-word");r.append(sprintEl("strong",term),sprintEl("p",meaning),sprintEl("small",usage));vocabulary.append(r);}p.append(vocabulary);
@@ -134,9 +141,9 @@ function renderSprint(){
  sprintText(p,"Your explanation is saved for later human feedback, not graded automatically. The checked questions are the objective practice evidence.","muted");
  const finish=sprintButton(d.mode==="lesson"?"Finish this stop":"Finish for today",async()=>{if(sprintBusy)return;sprintBusy=true;finish.disabled=true;try{
  if(d.journal.trim()&&!d.journalSaved){await add("note","python-foundations",JSON.stringify({format:"sprint-journal-v1",stop:s.id,mode:d.mode,body:d.journal.trim()}));d.journalSaved=true;sprintPersist();}
- if(d.mode==="lesson"&&!sprintProgress(state.events).completed.has(s.id)){if(!d.ids.every(id=>d.answers[id]?.checked))throw Error("Complete the practice questions first.");await add("practice","python-foundations",JSON.stringify({format:"sprint-stop-v1",stop:s.id}));}
+ if(d.mode==="lesson"&&!sprintProgress(state.events).completed.has(s.id)){if(!d.buildChecked)throw Error("Check your applied solution first.");if(!d.ids.every(id=>d.answers[id]?.checked))throw Error("Complete the practice questions first.");await add("practice","python-foundations",JSON.stringify({format:"sprint-stop-v1",stop:s.id,build:{source:d.buildCode??"",correct:!!d.buildResult?.correct,assisted:!!d.buildAssisted}}));}
  sprintSession=null;sprintPersist();sprintRefresh();show("today");
- }catch(e){sprintText(p,e.message,"bad");finish.disabled=false;}finally{sprintBusy=false;}},"primary");p.append(finish);sprintNav(root);
+ }catch(e){sprintText(p,e.message,"bad");finish.disabled=false;}finally{sprintBusy=false;}},"primary");finish.disabled=d.mode==="lesson"&&!d.buildChecked;p.append(finish);sprintNav(root);
 }
 function renderSprintJournal(){
  const root=$("sprint-journal-list");if(!root)return;root.replaceChildren();const p=sprintProgress(state.events);
