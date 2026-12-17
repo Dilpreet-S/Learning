@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import {SPRINT_STOPS,SPRINT_QUESTIONS,SPRINT_INTERVALS,SPRINT_REVIEW_CAP,sprintProgress,sprintGrade,sprintSchedule,sprintWarmup,sprintBooster,sprintRunMini,sprintCheckBuild} from "../src/learning-engine/sprint.mjs";
+const day=86400000,base=Date.UTC(2026,0,10,12);
+let seq=0;
+const event=(data,at=base)=>({id:"fixture-"+(++seq),kind:"practice",module:"python-foundations",at,text:JSON.stringify(data),provenance:"self-reported"});
+const done=id=>event({format:"sprint-stop-v1",stop:id,build:{correct:true}});
+const attempt=(q,at=base,opts={})=>event({format:"sprint-attempt-v1",q,score:2,answer:0,reason:0,confidence:4,assisted:false,mode:"lesson",...opts},at);
+test("connected stops and question contract",()=>{
+ assert.deepEqual(SPRINT_STOPS.map(s=>s.requires),[[],["computation-01"],["execution-02"]]);
+ assert.equal(new Set(SPRINT_QUESTIONS.map(q=>q.id)).size,18);
+ for(const s of SPRINT_STOPS){assert.equal(s.trace.length,3);assert.equal(SPRINT_QUESTIONS.filter(q=>q.topic===s.id&&q.level===1).length,3);for(const f of s.trace)for(const i of f.changed)assert.ok(i>=0&&i<f.cells.length);}
+ for(const q of SPRINT_QUESTIONS){assert.ok(q.correct>=0&&q.correct<q.choices.length);assert.ok(q.reason>=0&&q.reason<q.mechanisms.length);}
+ assert.equal(sprintProgress([]).next.id,"computation-01");assert.equal(sprintProgress([done("computation-01")]).next.id,"execution-02");
+});
+test("four answer and reasoning combinations; no confidence inflation",()=>{
+ const q=SPRINT_QUESTIONS[0],badAnswer=(q.correct+1)%q.choices.length,badReason=(q.reason+1)%q.mechanisms.length;
+ assert.equal(sprintGrade(q,q.correct,q.reason,5,false).score,2);
+ assert.equal(sprintGrade(q,badAnswer,q.reason,5,false).score,1);
+ assert.equal(sprintGrade(q,q.correct,badReason,1,false).score,1);
+ assert.equal(sprintGrade(q,badAnswer,badReason,1,true).score,0);
+ assert.throws(()=>sprintGrade(q,q.correct,q.reason,0,false));
+});
+test("expanding recall intervals and reset on weak or assisted response",()=>{
+ const events=[attempt("c-p1")];let due=base+day;
+ for(const interval of [3,7,16,35]){assert.equal(sprintSchedule(sprintProgress(events).attempts).get("c-p1").dueAt,due);events.push(attempt("c-p1",due,{mode:"review"}));due+=interval*day;}
+ assert.equal(sprintSchedule(sprintProgress(events).attempts).get("c-p1").dueAt,due);
+ events.push(attempt("c-p1",due,{mode:"review",confidence:2}));assert.equal(sprintSchedule(sprintProgress(events).attempts).get("c-p1").dueAt,due+day);
+ events.push(attempt("c-p1",due+day,{mode:"review",assisted:true}));assert.equal(sprintSchedule(sprintProgress(events).attempts).get("c-p1").stage,0);
+ assert.deepEqual(SPRINT_INTERVALS,[1,3,7,16,35]);
+});
+test("review cap and weak priorities, early practice does not postpone",()=>{
+ const events=SPRINT_QUESTIONS.slice(0,8).map((q,i)=>attempt(q.id,base,{score:i===7?0:2}));
+ const queue=sprintWarmup(events,base+day+1);assert.equal(queue.length,SPRINT_REVIEW_CAP);assert.equal(queue[0].id,SPRINT_QUESTIONS[7].id);
+ events.push(attempt(queue[0].id,base+day+1,{mode:"review"}));assert.equal(sprintWarmup(events,base+day+2).length,SPRINT_REVIEW_CAP-1);
+ const early=[attempt("c-p1"),attempt("c-p1",base+3600000,{mode:"booster"})];assert.equal(sprintSchedule(sprintProgress(early).attempts).get("c-p1").dueAt,base+day);
+});
+test("booster stays inside learned topics and adapts from real attempts",()=>{
+ assert.equal(sprintBooster([],base),null);
+ const events=[done("computation-01")];const q=sprintBooster(events,base);assert.equal(q.topic,"computation-01");assert.equal(q.level,1);
+ events.push(attempt(q.id,base,{mode:"booster"}));assert.equal(sprintBooster(events,base),null);
+ assert.equal(sprintBooster(events,base+day).level,2);
+ events.push(done("execution-02"));for(let i=0;i<5;i++){const at=base+(i+1)*day;const next=sprintBooster(events,at);assert.ok(["computation-01","execution-02"].includes(next.topic));events.push(attempt(next.id,at,{mode:"booster"}));}
+ assert.ok(sprintProgress(events).attempts.some(a=>a.q.startsWith("x-")));
+});
+test("authored Python snippets execute in actual Python 3",()=>{
+ for(const q of SPRINT_QUESTIONS.filter(q=>q.py!==null)){const p=spawnSync("python3",["-c",q.py],{encoding:"utf8",timeout:3000});assert.equal(p.status,0,q.id+": "+p.stderr);assert.equal(p.stdout,q.stdout,q.id);}
+ for(const [src,out] of [["print(8 + 5)\nprint(2 + 3)","13\n5\n"],["print('8' + '5')","85\n"],["print(int('8') + int('5'))","13\n"],["print(9 + 4)\nprint(4)","13\n4\n"],["print(int('7') + int('6'))","13\n"]]){const p=spawnSync("python3",["-c",src],{encoding:"utf8",timeout:3000});assert.equal(p.status,0);assert.equal(p.stdout,out);assert.equal(sprintRunMini(src).join("\n")+"\n",out);}
+ const p=spawnSync("python3",["-c","print(int('eight'))"],{encoding:"utf8",timeout:3000});assert.notEqual(p.status,0);assert.match(p.stderr,/ValueError/);
+});
+test("restricted practice checker rejects hardcoded output, mixed types and unsupported syntax",()=>{
+ assert.equal(sprintCheckBuild("computation-01","13").correct,true);
+ assert.equal(sprintCheckBuild("execution-02","print(9 + 4)\nprint(4)").correct,true);
+ assert.equal(sprintCheckBuild("execution-02","print(13)\nprint(4)").correct,false);
+ assert.equal(sprintCheckBuild("representation-03","print(int('7') + int('6'))").correct,true);
+ assert.equal(sprintCheckBuild("representation-03","print('7' + '6')").correct,false);
+ assert.throws(()=>sprintRunMini("print('7' + 6)"),/TypeError/);assert.throws(()=>sprintRunMini("print(int('seven'))"),/ValueError/);
+ assert.throws(()=>sprintRunMini("import os"),/print/);
+});
