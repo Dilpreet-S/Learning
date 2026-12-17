@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {SPRINT_STOPS,SPRINT_QUESTIONS,SPRINT_INTERVALS,SPRINT_REVIEW_CAP,sprintProgress,sprintGrade,sprintSchedule,sprintWarmup,sprintBooster,sprintRunMini,sprintCheckBuild} from "../src/learning-engine/sprint.mjs";
+import {SPRINT_STOPS,SPRINT_QUESTIONS,SPRINT_INTERVALS,SPRINT_REVIEW_CAP,sprintProgress,sprintGrade,sprintSchedule,sprintWarmup,sprintBooster,sprintRunMini,sprintCheckBuild,SPRINT_CHECKPOINT,sprintCheckpointGrade,sprintCheckpointProgress} from "../src/learning-engine/sprint.mjs";
 const day=86400000,base=Date.UTC(2026,0,10,12);
 let seq=0;
 const event=(data,at=base)=>({id:"fixture-"+(++seq),kind:"practice",module:"python-foundations",at,text:JSON.stringify(data),provenance:"self-reported"});
@@ -57,4 +57,22 @@ test("restricted practice checker rejects hardcoded output, mixed types and unsu
  assert.equal(sprintCheckBuild("representation-03","print('7' + '6')").correct,false);
  assert.throws(()=>sprintRunMini("print('7' + 6)"),/TypeError/);assert.throws(()=>sprintRunMini("print(int('seven'))"),/ValueError/);
  assert.throws(()=>sprintRunMini("import os"),/print/);
+});
+
+test("chapter checkpoint progress is earned separately from practice and previews",()=>{
+ const answers=Object.fromEntries(SPRINT_CHECKPOINT.map(q=>[q.id,{answer:q.correct,reason:q.reason,confidence:3}]));
+ assert.equal(SPRINT_CHECKPOINT.length,6);
+ assert.ok(SPRINT_CHECKPOINT.every(q=>!SPRINT_QUESTIONS.some(p=>p.id===q.id)));
+ assert.equal(sprintCheckpointGrade(answers).score,12);
+ assert.throws(()=>sprintCheckpointGrade({}));
+ const recorded=()=>event({format:"sprint-checkpoint-v1",chapter:"chapter-1-released",answers:Object.entries(answers).map(([id,a])=>({id,...a}))});
+ assert.equal(sprintCheckpointProgress([]).percent,0);
+ assert.equal(sprintCheckpointProgress([done("computation-01")]).percent,25);
+ assert.equal(sprintCheckpointProgress([recorded()]).passed,false);
+ const events=SPRINT_STOPS.map(s=>done(s.id));assert.equal(sprintCheckpointProgress(events).percent,75);
+ const q=SPRINT_CHECKPOINT[0];answers[q.id].answer=(q.correct+1)%q.choices.length;assert.equal(sprintCheckpointGrade(answers).passed,true);
+ answers[q.id].reason=(q.reason+1)%q.mechanisms.length;assert.equal(sprintCheckpointGrade(answers).passed,false);
+ events.push(recorded());assert.equal(sprintCheckpointProgress(events).percent,75);
+ answers[q.id].reason=q.reason;events.push(recorded());assert.equal(sprintCheckpointProgress(events).percent,100);assert.equal(sprintCheckpointProgress(events).best,11);
+ assert.equal(sprintProgress(events).attempts.length,0);
 });
