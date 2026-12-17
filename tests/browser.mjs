@@ -5,6 +5,7 @@ import {readFile} from "node:fs/promises";
 import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 import {SPRINT_CHECKPOINT,SPRINT_CHECKPOINT_PREVIEW,SPRINT_QUESTIONS,FOUNDATION_CHECKPOINT} from "../src/learning-engine/sprint.mjs";
+import {FOUNDATION_UNITS} from "../src/learning-engine/foundation.mjs";
 execFileSync(process.execPath,["scripts/build.mjs"]);
 const allowed={"index.html":"text/html","course_sandbox.html":"text/html","recovery.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml","icon-192.png":"image/png","icon-512.png":"image/png"};
 let syncRevision=0,syncPayload=null;
@@ -274,10 +275,22 @@ try{
    await page.locator("#sprint-build-code").fill("count = count + 3");await page.getByRole("button",{name:"Check my solution"}).click();assert.ok(await page.getByRole("button",{name:"Finish this stop"}).isEnabled());
    await page.getByRole("button",{name:"Finish this stop"}).click();await page.waitForFunction(()=>!document.getElementById("today").hidden);assert.ok((await page.locator("#sprint-today-content").textContent()).includes("Operators and data types"));
    assert.equal(await page.locator('progress[aria-label="Month 1 foundation progress"]').getAttribute("value"),"29");
+   for(const u of FOUNDATION_UNITS.slice(1)){
+    await page.getByRole("button",{name:"Continue course",exact:true}).click();assert.ok(await page.getByRole("heading",{name:u.title,exact:true}).isVisible());
+    await page.getByRole("button",{name:"See how it works"}).click();await page.locator("#foundation-input").fill("6");await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();
+    assert.ok(await page.locator(".vw-canvas svg").isVisible());await noOverflow(page,width,u.id);
+    await page.getByRole("button",{name:"Practice →"}).click();
+    for(const [i,q] of SPRINT_QUESTIONS.filter(q=>q.topic===u.id&&q.level===1).entries()){await page.locator('input[name="sprint-answer"][value="'+q.correct+'"]').check();await page.locator('input[name="sprint-reason"][value="'+q.reason+'"]').check();await page.getByRole("button",{name:"C4",exact:true}).click();await page.getByRole("button",{name:"Check answer",exact:true}).click();await page.locator(".sprint-feedback").waitFor();await page.getByRole("button",{name:i===2?"Explain and apply":"Next drill"}).click();}
+    await page.locator("#sprint-build-code").fill(u.task.reference);await page.getByRole("button",{name:"Check my solution"}).click();assert.ok(await page.getByRole("button",{name:"Finish this stop"}).isEnabled());await page.getByRole("button",{name:"Finish this stop"}).click();await page.waitForFunction(()=>!document.getElementById("today").hidden);
+   }
+   assert.equal(await page.locator('progress[aria-label="Month 1 foundation progress"]').getAttribute("value"),"93");
+   await page.getByRole("button",{name:"Start Month 1 quiz"}).click();
+   for(const [i,q] of FOUNDATION_CHECKPOINT.entries()){await page.locator('input[name="sprint-answer"][value="'+q.correct+'"]').check();await page.locator('input[name="sprint-reason"][value="'+q.reason+'"]').check();await page.getByRole("button",{name:"C4",exact:true}).click();await page.getByRole("button",{name:i===FOUNDATION_CHECKPOINT.length-1?"Submit quiz":"Next question →"}).click();}
+   await page.waitForFunction(()=>document.querySelector(".sprint-feedback")?.textContent.includes("Passed · 26 / 26"));await page.getByRole("button",{name:"Return to Today",exact:true}).click();assert.equal(await page.locator('progress[aria-label="Month 1 foundation progress"]').getAttribute("value"),"100");
    await context.setOffline(false);await page.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));
    assert.ok(syncRevision>before);
    const linked=await browser.newContext({viewport:{width:390,height:800}});
-   try{const p=await linked.newPage();await p.goto(url+"/");await p.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await go(p,"data");await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));await go(p,"today");assert.ok((await p.locator("#sprint-today-content").textContent()).includes("Operators and data types"));assert.equal(await p.locator('progress[aria-label="Released chapter progress"]').getAttribute("value"),"100");await p.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await p.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));}finally{await linked.close();}
+   try{const p=await linked.newPage();await p.goto(url+"/");await p.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));await go(p,"data");await p.locator("#sync-code").fill("a1".repeat(32));await p.locator("#sync-connect").click();await p.waitForFunction(()=>document.getElementById("sync-status").textContent.startsWith("Synced"));await go(p,"today");assert.ok((await p.locator("#sprint-today-content").textContent()).includes("Month 1 lessons complete"));assert.equal(await p.locator('progress[aria-label="Released chapter progress"]').getAttribute("value"),"100");assert.equal(await p.locator('progress[aria-label="Month 1 foundation progress"]').getAttribute("value"),"100");await p.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await p.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));}finally{await linked.close();}
   }
   assert.deepEqual(errors,[]);await context.close();console.log("Chromium smoke passed at "+width+"px");
  }
