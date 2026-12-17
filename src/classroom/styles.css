@@ -98,3 +98,11 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 
 
 .visual-world-svg .vw-small{font-size:12px}
+
+/* Story thread: one question, one mission, an optional chapter map. */
+.chapter-path{margin:0 0 12px;padding:0;border:0}.chapter-path summary{color:var(--blue);font-size:.85rem;min-height:44px;display:list-item;padding:10px 0;cursor:pointer}
+.chapter-steps{padding-left:20px;margin:4px 0 14px;display:grid;gap:8px}.chapter-steps li{padding:5px 8px;color:var(--muted);border-left:2px solid var(--line)}.chapter-steps li small{display:block;font-size:.8rem}.chapter-steps .chapter-current{border-color:var(--accent);color:var(--text);background:var(--soft)}
+.chapter-title{font-size:1.05rem;font-weight:650;margin:8px 0 4px}.chapter-question{font-size:1.02rem;color:var(--blue);font-weight:600}
+.chapter-story{max-width:640px;margin:0 auto 14px}.chapter-story>p{margin:6px 0 12px;max-width:62ch}.chapter-request{border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--surface-2);padding:10px 12px;border-radius:8px}.chapter-request small{display:block;color:var(--blue);font-size:.72rem;letter-spacing:.04em}.chapter-request strong{display:block;margin-top:3px}
+.chapter-result{margin:10px 0;padding:10px 12px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--line)}.chapter-result p{margin:4px 0}.chapter-ok{border-color:var(--good);color:var(--good);background:var(--good-bg)}.chapter-wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.chapter-transition{margin:12px 0;padding:12px;background:var(--surface-2);border-left:3px solid var(--accent);border-radius:6px}.chapter-transition p{margin:5px 0;color:var(--muted)}
