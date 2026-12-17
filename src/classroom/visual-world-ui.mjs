@@ -114,27 +114,27 @@ function visualWorld(root,s,d,discover=false){
  if(mission&&typeof d.missionRan!=="boolean")d.missionRan=false;
  const title=discover?{ "computation-01":"Give the machine a goal", "execution-02":"Turn our rule into a program", "representation-03":"Fix the lab report"}[s.id]:"Trace the mechanism";
  const p=sprintPanel(root,title),stage=sprintEl("div",undefined,"visual-world"),canvas=sprintEl("div",undefined,"vw-canvas"),caption=sprintEl("p",undefined,"vw-caption");
- const row=sprintEl("div",undefined,"sprint-actions");
+ const row=sprintEl("div",undefined,"sprint-actions"),inputPanel=sprintEl("div",undefined,"vw-controls-panel"),scene=sprintEl("div",undefined,"vw-scene-panel");inputPanel.append(sprintEl("h3","Inputs & controls"));stage.append(inputPanel,scene);
  if(discover){const story=sprintEl("div",undefined,"chapter-story");story.append(sprintEl("p",chapter.context));if(mission){const request=sprintEl("div",undefined,"chapter-request");request.append(sprintEl("small","HUMAN REQUEST"),sprintEl("strong","How many sample records did we process today?"));story.append(request);}p.append(story);}
  p.append(stage);
  const copy={"computation-01":["Input · collect the two batches.","Process · apply the chosen rule.","Output · report the result."],"execution-02":["Read the first Python statement.","Evaluate its expression, then print.","Execute the next line; output accumulates."],"representation-03":["Integers add numerically.","Quoted strings join as text.","Convert numeric text before adding."]}[s.id];
  let cpuDraw=()=>{},missionResult=null,continueButton=null,frameLabel=null,prev=null,traceNext=null,player=null;
  function draw(){canvas.replaceChildren();if(s.id==="computation-01")visualComputation(canvas,v,mission&&!d.missionRan?0:frame);else if(s.id==="execution-02")visualExec(canvas,v,frame);else visualTypes(canvas,v,discover?(v.operation==="text"?1:0):frame);if(s.id==="computation-01")caption.textContent=discover?"Try a calculation, then run the rule.":copy[frame];else if(s.id==="execution-02")caption.textContent=discover?"Change the inputs. The code and output update together.":copy[frame];else caption.textContent=discover?"Switch between numbers and quoted text.":copy[frame];cpuDraw();if(missionResult){missionResult.replaceChildren();missionResult.className="chapter-result";if(!d.missionRan){sprintText(missionResult,"The machine is waiting for your instruction.","muted");}else{const ok=v.operation==="sum";missionResult.classList.add(ok?"chapter-ok":"chapter-wrong");missionResult.append(sprintEl("strong",ok?"Goal met · "+(v.a+v.b)+" records":"Goal not met · "+visualCompute(v.a,v.b,"average")+" per shift"));sprintText(missionResult,ok?"You just designed a computation: inputs → rule → output.":"That is an average, not the total. The machine followed your rule, but the rule answered a different question.");}if(continueButton)continueButton.disabled=!d.missionRan||v.operation!=="sum";}}
- visualInputsUI(stage,v,draw);
+ visualInputsUI(inputPanel,v,draw);
  if(s.id==="computation-01"||s.id==="representation-03"&&discover){
- if(mission)sprintText(stage,"1. Choose a calculation","sprint-eyebrow");
+ if(mission)sprintText(inputPanel,"1. Choose a calculation","sprint-eyebrow");
  const modes=s.id==="computation-01"?[["sum","Total"],["average","Average"]]:[["sum","Numbers"],["text","Text"]];
  const toggle=sprintEl("div",undefined,"vw-mode");
  const refresh=()=>[...toggle.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(modes[i][0]===v.operation)));
  if(!modes.some(x=>x[0]===v.operation))v.operation="sum";
- modes.forEach(([key,label])=>toggle.append(sprintButton(label,()=>{v.operation=key;if(mission)d.missionRan=false;sprintPersist();refresh();draw();})));refresh();stage.append(toggle);}
- if(!discover){frameLabel=sprintEl("p",(frame+1)+" / "+s.trace.length+" · "+s.trace[frame].label,"sprint-eyebrow");stage.append(frameLabel);}
- if(mission){stage.append(sprintButton("2. Run the rule",()=>{d.missionRan=true;sprintPersist();draw();},"primary"));}
- stage.append(canvas,caption);if(mission){missionResult=sprintEl("div",undefined,"chapter-result");missionResult.setAttribute("role","status");stage.append(missionResult);}draw();
- if(s.id==="representation-03")sprintText(stage,"Illustrative 8-bit numbers / ASCII digits, not Python object layouts.","muted");
- const reset=sprintButton("Reset inputs",()=>{v.a=8;v.b=5;v.operation="sum";v.cpu=0;if(mission)d.missionRan=false;sprintPersist();renderSprint();},"vw-reset");stage.append(reset);
+ modes.forEach(([key,label])=>toggle.append(sprintButton(label,()=>{v.operation=key;if(mission)d.missionRan=false;sprintPersist();refresh();draw();})));refresh();inputPanel.append(toggle);}
+ if(!discover){frameLabel=sprintEl("p",(frame+1)+" / "+s.trace.length+" · "+s.trace[frame].label,"sprint-eyebrow");scene.append(frameLabel);}
+ if(mission){inputPanel.append(sprintButton("2. Run the rule",()=>{d.missionRan=true;sprintPersist();draw();},"primary"));}
+ scene.append(canvas,caption);if(mission){missionResult=sprintEl("div",undefined,"chapter-result");missionResult.setAttribute("role","status");scene.append(missionResult);}draw();
+ if(s.id==="representation-03")sprintText(scene,"Illustrative 8-bit numbers / ASCII digits, not Python object layouts.","muted");
+ const reset=sprintButton("Reset inputs",()=>{v.a=8;v.b=5;v.operation="sum";v.cpu=0;if(mission)d.missionRan=false;sprintPersist();renderSprint();},"vw-reset");inputPanel.append(reset);
  if(discover){const why={"computation-01":"A computer follows a rule; your goal determines which rule to choose.","execution-02":"Programs turn a rule into precise, executable instructions.","representation-03":"The type determines what an operation means."};sprintText(p,why[s.id],"vw-short");continueButton=sprintButton("See how it works →",()=>sprintMove(1),"primary");if(mission)continueButton.disabled=!d.missionRan||v.operation!=="sum";p.append(continueButton);if(s.id==="computation-01"||s.id==="execution-02")cpuDraw=visualCPUWidget(p,v,d);if(s.id==="representation-03")visualBitWidget(p,v,d);return;}
- player=visualTracePlayer(stage,d,s.trace.length,index=>{frame=index;frameLabel.textContent=(frame+1)+" / "+s.trace.length+" · "+s.trace[frame].label;if(prev)prev.disabled=frame===0;if(traceNext)traceNext.textContent=frame===s.trace.length-1?"Practice →":"Next frame →";draw();});
+ player=visualTracePlayer(scene,d,s.trace.length,index=>{frame=index;frameLabel.textContent=(frame+1)+" / "+s.trace.length+" · "+s.trace[frame].label;if(prev)prev.disabled=frame===0;if(traceNext)traceNext.textContent=frame===s.trace.length-1?"Practice →":"Next frame →";draw();});
  prev=sprintButton("← Previous frame",()=>{player.halt();d.trace--;sprintPersist();renderSprint();});prev.disabled=frame===0;
  traceNext=sprintButton(frame===2?"Practice →":"Next frame →",()=>{player.halt();if(frame===2)sprintMove(2);else{d.trace++;sprintPersist();renderSprint();}},"primary");row.append(prev,traceNext);p.append(row);
  if(s.id==="computation-01"||s.id==="execution-02")cpuDraw=visualCPUWidget(p,v,d);
