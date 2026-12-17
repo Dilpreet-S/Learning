@@ -188,3 +188,11 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 .sprint-journal-row p{overflow-wrap:anywhere}
 
 #main>footer{padding:12px 0;font-size:.8rem}
+
+/* Source and computed state for the foundation trace labs. */
+.foundation-code{margin:10px 0;padding:8px;min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
+.foundation-line{display:grid;grid-template-columns:20px minmax(0,1fr);gap:5px;padding:5px 3px;border-left:2px solid transparent;border-radius:3px}
+.foundation-line small{color:var(--muted);font-size:.7rem}.foundation-line span{white-space:pre-wrap;overflow-wrap:anywhere}
+.foundation-line.active{border-color:var(--accent);background:var(--soft)}
+.foundation-output{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--surface-2);padding:8px;border-radius:6px;overflow-wrap:anywhere}
+#foundation-input{width:100%;min-height:44px;accent-color:var(--accent);padding:0}
