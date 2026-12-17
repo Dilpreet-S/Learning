@@ -22,7 +22,7 @@ jobs:
               echo "GET https://$host$path"
               if curl --fail --show-error --silent --location --connect-timeout 8 --max-time 15 -o /tmp/classroom-response -w 'HTTP %{http_code}\n' "https://$host$path"; then
                 if [[ "$path" == "/" || "$path" == "/index.html" ]]; then
-                  grep -q 'Foundation preview' /tmp/classroom-response || failed=1
+                  grep -q 'id="catalog"' /tmp/classroom-response || failed=1
                 else
                   grep -q 'Learning Classroom Preview' /tmp/classroom-response || failed=1
                 fi
