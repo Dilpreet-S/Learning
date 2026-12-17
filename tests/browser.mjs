@@ -184,6 +184,24 @@ try{
   await page.getByRole("navigation",{name:"Lesson stages"}).getByRole("button",{name:"Trace",exact:true}).click();assert.equal(await page.locator("#vw-trace-position").inputValue(),"1");
   await page.reload();
   await page.waitForFunction(()=>document.getElementById("sprint-content").textContent.includes("2 / 3 · Process"));
+  // Persistent top and contextual outline, including scroll navigation on narrow screens.
+  assert.ok(await page.locator("#sprint-outline").isVisible());
+  if(!await page.locator("#sprint-outline-details").evaluate(e=>e.open))await page.locator("#sprint-outline-details summary").click();
+  await page.locator("#sprint-outline-links").getByRole("button",{name:"Why it breaks",exact:true}).click();
+  assert.ok(await page.locator(".vw-deeper").last().evaluate(e=>e.open));
+  await page.waitForFunction(()=>document.querySelectorAll(".sprint-outline-link[aria-current=location]").length===1);
+  assert.ok(Math.abs((await page.locator("#classroom-top").boundingBox()).y)<2);
+  if(width>=1100){const side=await page.locator("#sprint-sidebar").boundingBox(),top=await page.locator("#classroom-top").boundingBox();assert.ok(side.y>=top.height-2&&side.y<top.height+4);}
+  await page.getByRole("button",{name:"Park a thought",exact:true}).click();
+  assert.match(await page.locator("#sprint-park-context").textContent(),/From problem to computation · Trace · Frame 2/);
+  await page.locator("#sprint-thought").fill("Synthetic trace question");await page.locator("#sprint-park-save").click();
+  await page.locator("#sprint-current-notes").click();
+  const note=page.locator(".sprint-journal-row").filter({hasText:"Synthetic trace question"});
+  assert.ok(await note.isVisible());await note.getByRole("button",{name:"Revisit topic"}).click();
+  assert.ok(await page.getByText("EXPLORE MODE · trial only",{exact:true}).isVisible());
+  assert.equal(await page.locator("#vw-trace-position").inputValue(),"1");
+  await page.getByRole("button",{name:"Exit trial"}).click();await page.getByRole("button",{name:"Resume where I stopped"}).click();
+  assert.equal(await page.locator("#vw-trace-position").inputValue(),"1");
   await page.getByRole("button",{name:"Previous frame"}).click();assert.ok((await page.locator("#sprint-content").textContent()).includes("1 / 3"));
   await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Next frame"}).click();await page.getByRole("button",{name:"Practice →"}).click();
   await page.locator('input[name="sprint-answer"][value="0"]').check();
@@ -202,7 +220,8 @@ try{
   await page.getByRole("button",{name:"Try today's challenge"}).click();assert.ok((await page.locator("#sprint-content").textContent()).includes("From problem to computation"));
   await page.getByRole("button",{name:"Pause & return"}).click();await page.getByRole("button",{name:"Resume where I stopped"}).click();assert.ok((await page.locator("#sprint-content").textContent()).includes("DAILY BRAIN BOOSTER"));
   await page.getByRole("button",{name:"Park a thought",exact:true}).click();await page.locator("#sprint-thought").fill("Synthetic idea");await page.locator("#sprint-park-save").click();
-  await page.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await page.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));await page.locator('[data-close="sprint-journal-dialog"]').click();
+  await page.getByRole("button",{name:"Journal",exact:true}).click();assert.ok((await page.locator("#sprint-journal-list").textContent()).includes("Synthetic idea"));
+  const dlPromise=page.waitForEvent("download");await page.locator("#sprint-review-export").click();const dl=await dlPromise;const report=JSON.parse(await readFile(await dl.path(),"utf8"));assert.equal(report.format,"learning-mentor-review-v1");assert.ok(report.completed.includes("computation-01"));assert.ok(report.attempts.length>=3);assert.ok(report.journal.some(j=>j.body==="Synthetic trace question"&&j.stop==="computation-01"&&j.context.trace===1));assert.ok(report.journal.some(j=>j.body==="Synthetic idea"&&j.context.mode==="booster"));assert.ok(!Object.hasOwn(report,"recoveryCode"));await page.locator('[data-close="sprint-journal-dialog"]').click();
   await noOverflow(page,width,"sprint");
   if(width===390){
    // Actual hosted-style PWA: new lesson events save offline and merge into a fresh device.
