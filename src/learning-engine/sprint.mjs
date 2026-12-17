@@ -168,11 +168,13 @@ export const SPRINT_CHECKPOINT=[
  Q("cp-r1","representation-03","predict",2,"What is displayed?","print('4' + '9')",["13","49","Error"],1,["Two strings concatenate.","The quotes disappear before evaluation.","+ always performs integer addition."],0,"The result is the string 49."),
  Q("cp-r2","representation-03","flaw",3,"Which program prints the numeric sum of the two text inputs?","Counts: '3' and '8'",["print('3' + '8')","print(int('3') + '8')","print(int('3') + int('8'))"],2,["Convert both inputs to integers before adding.","Convert only the first operand.","Adding strings always returns an integer."],0,"Both strings convert to integers, producing 11.")
 ];
+export const SPRINT_CHECKPOINT_PREVIEW=SPRINT_STOPS.flatMap(s=>SPRINT_QUESTIONS.filter(q=>q.topic===s.id&&q.level>1).slice(0,2));
 export const SPRINT_CHECKPOINT_PASS=11;
-export function sprintCheckpointGrade(answers){
+export function sprintCheckpointGrade(answers,preview=false){
+ const bank=preview?SPRINT_CHECKPOINT_PREVIEW:SPRINT_CHECKPOINT;
  if(!answers||typeof answers!=="object")throw Error("Complete all checkpoint questions.");
- const items=SPRINT_CHECKPOINT.map(q=>{const a=answers[q.id];if(!a)throw Error("Complete all checkpoint questions.");return {id:q.id,answer:a.answer,reason:a.reason,confidence:a.confidence,...sprintGrade(q,a.answer,a.reason,a.confidence,false)};});
- const score=items.reduce((n,a)=>n+a.score,0),total=SPRINT_CHECKPOINT.length*2;
+ const items=bank.map(q=>{const a=answers[q.id];if(!a)throw Error("Complete all checkpoint questions.");return {id:q.id,answer:a.answer,reason:a.reason,confidence:a.confidence,...sprintGrade(q,a.answer,a.reason,a.confidence,false)};});
+ const score=items.reduce((n,a)=>n+a.score,0),total=bank.length*2;
  return {items,score,total,passed:score>=SPRINT_CHECKPOINT_PASS};
 }
 export function sprintCheckpointProgress(events){
