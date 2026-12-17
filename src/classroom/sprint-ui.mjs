@@ -144,10 +144,11 @@ function sprintOutlineRefresh(){
  const rail=$("sprint-outline"),root=sprintRoot(),links=$("sprint-outline-links");sprintOutlineItems=[];links.replaceChildren();
  if($("sprint").hidden||!root.childElementCount){rail.hidden=true;return;}
  const selectors=[
- [".sprint-lesson-head","Lesson overview"],[".chapter-story","The story"],[".vw-controls-panel","Change the inputs"],[".vw-canvas","Interactive visual"],[".vw-player","Playback controls"],[".chapter-result","Your result"],
- [".vw-deeper",null],[".sprint-card > h2",null],[".sprint-card > fieldset",null],[".sprint-card > details",null],[".sprint-feedback","Feedback"],["[data-outline]",null],[".chapter-transition","What comes next"]
+ // Include learning sections, not individual controls, feedback widgets or redundant subheadings.
+ [".sprint-lesson-head","Lesson overview"],[".visual-world","Interactive visual"],
+ [".vw-deeper",null],[".sprint-card > h2",null],[".sprint-card > details",null],["[data-outline]",null],[".chapter-transition","What comes next"]
  ];
- const nodes=new Map();for(const [selector,label] of selectors){for(const el of root.querySelectorAll(selector)){if(nodes.has(el))continue;const name=label??el.dataset.outline??el.querySelector(":scope > summary, :scope > legend")?.textContent??el.textContent;if(name&&name.trim())nodes.set(el,name.trim().slice(0,80));}}
+ const nodes=new Map();for(const [selector,label] of selectors){for(const el of root.querySelectorAll(selector)){if(nodes.has(el))continue;if(el.matches(".sprint-card > h2")&&el.parentElement.querySelector(".visual-world")&&!el.parentElement.querySelector(".chapter-story"))continue;const name=label??el.dataset.outline??el.querySelector(":scope > summary, :scope > legend")?.textContent??el.textContent;if(name&&name.trim())nodes.set(el,name.trim().slice(0,80));}}
  const ordered=[...nodes.entries()].sort(([a],[b])=>a===b?0:a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
  ordered.forEach(([target,label],i)=>{
  const button=sprintButton(label,()=>{if(target.tagName==="DETAILS")target.open=true;if(!matchMedia("(min-width: 1100px)").matches)$("sprint-outline-details").open=false;target.scrollIntoView({block:"start",behavior:"instant"});sprintOutlineQueue();},"sprint-outline-link");
