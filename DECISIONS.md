@@ -14,3 +14,9 @@
 | D011 | Diagnostic pause respected until explicit resume | Completed chat baseline; actual data stays private |
 | D012 | Reasoning and communication as first-class curriculum outcomes | Trace, verify, explain, confidence, fatigue-aware review; distinguish observation from diagnosis |
 | D013 | Local diagnostic JSON import plus encrypted backup | No private content in Git or Pages; preview, merge and delete plaintext after backup |
+| D014 | Five-month sprint is primary; long-term catalog secondary | Keep career deadline visible without overwhelming the learner |
+| D015 | Start at computation → program execution → representation → variables | Diagnostic adjusts depth and practice, not prerequisite order |
+| D016 | Short core and minimum sessions; cumulative Brain Booster | Flexible pacing, adaptive practice from completed topics only |
+| D017 | Review 1/3/7/16/35 days, six cards maximum daily | User-approved schedule; weak/assisted answers reset to one day |
+| D018 | Separate answer and mechanism feedback, green/orange and explicit partial | Recognition and guided completion are not independent mastery |
+| D019 | Private engineering journal, selected manual mentor export | No personal answers in public Git; no external AI dependency |
