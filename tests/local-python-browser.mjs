@@ -8,13 +8,27 @@ try{
  const [data]=await once(server.stdout,"data");const url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url,String(data));
  browser=await chromium.launch();
  const context=await browser.newContext({viewport:{width:390,height:844}});
- async function open(page){
+ async function open(page,fromLesson=false){
   await page.goto(url);
   await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+  if(fromLesson){
+   const week=page.locator('#sprint-map details[data-map-key="w4"]');await week.locator("summary").click();
+   await week.getByRole("button",{name:/Functions, scope and return/}).click();
+   await page.getByRole("button",{name:"See how it works →"}).click();
+   await page.getByRole("button",{name:"Next trace frame"}).click();
+   await page.getByRole("button",{name:"Next trace frame"}).click();
+   assert.match(await page.locator("#local-function-output").textContent(),/10/);
+   await page.getByRole("button",{name:"Print only"}).click();
+   assert.match(await page.locator("#local-function-output").textContent(),/10 then None/);
+   await page.getByRole("button",{name:"Previous trace frame"}).click();
+   assert.match(await page.locator("#local-function-output").textContent(),/Not displayed yet/);
+   await page.getByRole("button",{name:"Open coding transfer · Clamp a value"}).click();
+  }else{
   await page.getByRole("button",{name:"Coding Challenges",exact:true}).click();
   const easy=page.locator("#coding-challenge-content details").nth(1);
   if(!(await easy.evaluate(e=>e.open)))await easy.locator("summary").click();
   await page.getByRole("button",{name:/Clamp a value/}).click();
+  }
   assert.match(await page.locator("#coding-challenge-content").textContent(),/TRIAL · no credit/);
  }
  async function run(page,source,expected){
@@ -23,7 +37,7 @@ try{
   await page.waitForFunction(()=>!document.querySelector("#local-python-lab button:nth-of-type(2)").disabled,{},{timeout:45000});
   assert.match(await page.locator("#local-python-output").textContent(),expected);
  }
- const page=await context.newPage();page.on("pageerror",e=>console.log("pageerror:",e.message));await open(page);
+ const page=await context.newPage();page.on("pageerror",e=>console.log("pageerror:",e.message));await open(page,true);
  await page.getByRole("button",{name:"Prepare local Python"}).click();
  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
  await run(page,"return -1",/Passed 0\/3 visible tests/);
@@ -34,6 +48,6 @@ try{
  await offline.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:45000});
  await run(offline,"return max(low, min(x, high))",/Passed 3\/3 visible tests/);
  assert.equal(await offline.locator("#coding-passed").count(),0,"Trial must not allow saving a score");
- console.log("PASS: genuine integrated Python visible tests, incorrect/correct solution feedback, offline cold reload, non-recording trial");
+ console.log("PASS: connected function-call trace, return vs print, rewind, lesson-to-challenge transfer, genuine integrated Python visible tests, incorrect/correct solution feedback, offline cold reload, non-recording trial");
  await context.close();
 }finally{if(browser)await browser.close();server.kill();}

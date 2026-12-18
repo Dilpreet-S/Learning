@@ -313,7 +313,7 @@ function sprintExportMentorReview(){
 let codingDrafts={},codingActive=null;
 try{codingDrafts=JSON.parse(localStorage.getItem("learning-coding-drafts-v1")||"{}")||{};}catch{}
 function codingPersist(){try{localStorage.setItem("learning-coding-drafts-v1",JSON.stringify(codingDrafts));}catch{}}
-function codingOpen(id=null,daily=false){
+function codingOpen(id=null,daily=false,forceTrial=false){
  const p=sprintProgress(state.events),rec=challengeRecommendation(state.events,p.completed),root=$("coding-challenge-content");
  if(typeof localPythonLabCleanup==="function")localPythonLabCleanup();
  root.replaceChildren();codingActive=null;
@@ -327,7 +327,7 @@ function codingOpen(id=null,daily=false){
   }root.append(d);}
  }else{
   const t=CODING_CHALLENGES.find(t=>t.id===id);if(!t)return;
-  const unlocked=rec.eligible.some(x=>x.id===t.id),trial=!unlocked||sprintExplore;
+  const unlocked=rec.eligible.some(x=>x.id===t.id),trial=!unlocked||sprintExplore||forceTrial;
   const d=trial?{source:"",reason:"",assisted:false}:codingDrafts[id]??={source:"",reason:"",assisted:false};
   codingActive={id,trial};
   root.append(sprintButton("← All coding challenges",()=>codingOpen()));

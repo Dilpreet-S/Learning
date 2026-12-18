@@ -146,7 +146,10 @@ function frameMain(workerSource,parentOrigin){
   if(disposed||pending||!assets)return;
   // Reuse the existing visible-test contract, not the reference solution.
   const source=challengeScript(task,editor.value);
-  const code="try:\n    exec("+JSON.stringify(source)+")\nexcept SystemExit as e:\n    if e.code != 0:\n        raise";
+  // Keep CLI exit semantics out of the browser. A failed suite is an ordinary Python error.
+  const ending="raise SystemExit(0 if passed == len(tests) else 1)\n";
+  if(!source.endsWith(ending)){status.textContent="Unexpected test harness.";return;}
+  const code=source.slice(0,-ending.length)+"assert passed == len(tests), \'Visible tests failed\'\n";
   if(code.length>16000){status.textContent="Code exceeds execution limit.";return;}
   output.textContent="";status.textContent="Starting isolated Python…";
   const id=crypto.randomUUID();
@@ -170,4 +173,59 @@ function frameMain(workerSource,parentOrigin){
  function dispose(){disposed=true;closeRun();assets=null;removeEventListener("message",receive);dialog.removeEventListener("close",dispose);}
  localPythonLabCleanup=dispose;addEventListener("message",receive);dialog.addEventListener("close",dispose,{once:true});
  buttons();void prepare(false);
+}
+
+// Topic-specific semantic snapshots. These model Python calls, not CPython memory layouts.
+function localFunctionTraceModel(n,mode,step){
+ if(!Number.isInteger(n)||n<0||n>9||!["return","print"].includes(mode)||!Number.isInteger(step)||step<0||step>2)throw Error("Invalid call trace");
+ const result=mode==="return"?String(n+2):"None",printed=mode==="print"?String(n+2):"";
+ return {code:["def add_extra(count):","    "+(mode==="return"?"return count + 2":"print(count + 2)"),"result = add_extra("+n+")","print(result)"],line:[0,2,1][step],caption:[
+ "Define the recipe. The body has not executed.",
+ "Call the function: bind the argument "+n+" to the local parameter count. The caller waits.",
+ mode==="return"?"Return "+result+" to the caller. The local frame ends; the caller binds result.":"Print "+printed+" inside the call. With no explicit return, the caller receives None. The local frame ends."
+ ][step],argument:n,active:step===1,returned:step===2?result:null,printed:step===2?printed:"",finalOutput:step===2?(printed?printed+" then "+result:result):"Not displayed yet"};
+}
+function localFunctionsWorld(root,s,d,discover){
+ const unit=foundationUnit(s.id);
+ const v=d.localFunctionVisual??={n:8,mode:"return"};
+ if(!Number.isInteger(v.n)||v.n<0||v.n>9)v.n=8;
+ if(!["return","print"].includes(v.mode))v.mode="return";
+ let step=discover?0:Math.max(0,Math.min(2,d.trace||0));if(!discover)d.trace=step;
+ const p=sprintPanel(root,discover?"One recipe, many calls":"Where does the returned value go?");
+ if(discover){sprintText(p,"Our lab report needs the same +2 correction for every shift. Rewriting the formula invites mistakes. Can one named recipe accept any shift count and give its result back?");}
+ const world=sprintEl("div",undefined,"visual-world"),controls=sprintEl("div",undefined,"vw-controls-panel"),scene=sprintEl("div",undefined,"vw-scene-panel");world.append(controls,scene);p.append(world);
+ const input=sprintEl("input");input.type="range";input.min="0";input.max="9";input.step="1";input.value=String(v.n);input.id="local-function-input";input.setAttribute("aria-label","Call argument");
+ const label=sprintEl("label","");label.htmlFor=input.id;controls.append(label,input);
+ const modeRow=sprintEl("div",undefined,"vw-mode");
+ const modes=["return","print"];
+ modes.forEach(mode=>modeRow.append(sprintButton(mode==="return"?"Return value":"Print only",()=>{v.mode=mode;sprintPersist();draw();})));
+ controls.append(modeRow);
+ const code=sprintEl("div",undefined,"foundation-code sprint-code");controls.append(code);
+ const canvas=sprintEl("div",undefined,"vw-canvas"),caption=sprintEl("p",undefined,"vw-caption"),out=sprintEl("p",undefined,"foundation-output");out.id="local-function-output";out.setAttribute("aria-live","polite");scene.append(canvas,caption,out);
+ function draw(){
+  const m=localFunctionTraceModel(v.n,v.mode,step);
+  label.textContent="Call argument: "+v.n;
+  [...modeRow.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(modes[i]===v.mode)));
+  code.replaceChildren();m.code.forEach((line,i)=>{const e=sprintEl("div",undefined,"foundation-line"+(i===m.line?" active":""));e.append(sprintEl("small",String(i+1)),sprintEl("span",line));code.append(e);});
+  canvas.replaceChildren();const svg=visualCanvas(canvas,"Caller and function scope. "+m.caption,306);
+  svg.append(visualSVG("rect",{x:8,y:8,width:344,height:100,rx:12,class:"vw-node"}));visualText(svg,180,29,"CALLER / GLOBAL SCOPE","vw-code");
+  visualBox(svg,20,42,145,54,step===0?"Function name":"Call argument",step===0?"add_extra":v.n,step===1);
+  visualBox(svg,195,42,145,54,"result",m.returned??(step===1?"waiting":"not bound"),step===2);
+  svg.append(visualSVG("rect",{x:8,y:145,width:344,height:150,rx:12,class:"vw-node"+(m.active?" vw-active":"")}));
+  visualText(svg,180,167,step===1?"LOCAL CALL FRAME":step===2?"CALL FRAME ENDED":"NO ACTIVE CALL","vw-code");
+  if(m.active){visualLine(svg,92,96,92,182,true);visualBox(svg,20,182,145,66,"parameter count",v.n,true);visualBox(svg,195,182,145,66,"expression",v.n+" + 2",true);visualLine(svg,165,215,195,215,true);}
+  else if(step===2){visualText(svg,180,204,v.mode==="return"?"returned "+m.returned:"printed "+m.printed+"; returned None","vw-code");visualLine(svg,267,145,267,96,true);visualText(svg,180,249,"Local names no longer active");}
+  else{visualText(svg,180,222,"Function body is not running");}
+  caption.textContent=m.caption;out.textContent="Console output: "+m.finalOutput;
+ }
+ input.oninput=()=>{v.n=Number(input.value);sprintPersist();draw();};
+ if(discover){sprintText(p,"Predict: if we change return to print, will result still contain a number? Trace both versions to find out.","vw-short");p.append(sprintButton("See how it works →",()=>{d.trace=0;sprintMove(1);},"primary"));}
+ else{
+  const player=visualTracePlayer(scene,d,3,i=>{step=i;draw();});
+  p.append(sprintButton("Practice →",()=>{player.halt();sprintMove(2);},"primary"));
+  sprintText(p,"Then apply the same contract to a new problem: enforce a lower and upper bound on a reading.","muted");
+  p.append(sprintButton("Open coding transfer · Clamp a value",()=>{player.halt();codingOpen("ch13",false,!!d.preview);}));
+ }
+ const edge=sprintEl("details");edge.append(sprintEl("summary","Why return is not print"));sprintText(edge,unit.edge.explanation);sprintText(edge,"This is a semantic call-frame model; the coding lab executes real Python.");p.append(edge);
+ sprintNav(root);draw();
 }
