@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
 import { chromium } from "playwright";
 import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
@@ -6,13 +7,17 @@ import {fileURLToPath} from "node:url";
 import {resolve,sep,extname} from "node:path";
 const root=resolve(fileURLToPath(new URL("./",import.meta.url)));
 const types={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".json":"application/json",".wasm":"application/wasm",".zip":"application/zip"};
-let hits=[],networkEnabled=true,failPath=null;
+const OLD="7a8d86bde4b6a90bf3eb0e0c327095811ad29a53";
+const previous=Object.fromEntries(["index.html","proof.mjs","sw.js"].map(f=>[f,execFileSync("git",["show",OLD+":experiments/offline-python/"+f],{cwd:root})]));
+let hits=[],networkEnabled=true,failPath=null,servePrevious=false;
 const server=createServer(async(req,res)=>{
  const p=new URL(req.url,"http://localhost").pathname;hits.push(p);
  if(!networkEnabled||p===failPath){res.writeHead(503).end("unavailable");return;}
  const file=resolve(root,"."+p+(p.endsWith("/")?"index.html":""));
  if(!file.startsWith(root+sep)){res.writeHead(403).end();return;}
- try{const data=await readFile(file);res.writeHead(200,{"Content-Type":types[extname(file)]??"application/octet-stream","Cache-Control":"no-store"});res.end(data);}
+ try{let data=servePrevious&&previous[p==="/"?"index.html":p.slice(1)]||await readFile(file);
+ if(servePrevious&&p==="/runtime/manifest.json"){const m=JSON.parse(data);delete m.heapMiB;delete m.wasmMemory;data=Buffer.from(JSON.stringify(m));}
+ res.writeHead(200,{"Content-Type":types[extname(file)]??"application/octet-stream","Cache-Control":"no-store"});res.end(data);}
  catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
@@ -113,4 +118,47 @@ try{
  await run("print(6 * 7)",/42/,"pass",recovered);
  console.log("PASS: bounded allocation and fresh worker, failed test feedback, corrupt-cache rejection, isolated reset, partial-download retry, repaired offline reload");
  await ctx.close();
+ // Actual earlier shell from Git, with unchanged pinned upstream runtime bytes.
+ // A distinct context models a previously installed offline classroom.
+ networkEnabled=true;servePrevious=true;
+ const upgradeCtx=await browser.newContext({viewport:{width:390,height:844}});
+ const oldPage=await upgradeCtx.newPage();await oldPage.goto(url);
+ await oldPage.getByRole("button",{name:"Prepare Python offline"}).click();
+ await oldPage.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:90000});
+ await oldPage.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await run("print('old proof works')",/old proof works/,"pass",oldPage);
+ await oldPage.evaluate(async()=>{
+  localStorage.setItem("synthetic-private","keep-progress");
+  const c=await caches.open("synthetic-classroom-cache");
+  await c.put(new URL("./lesson-sentinel",location.href),new Response("keep-lesson"));
+ });
+ // Upgrade the real service worker and its shell, not a fabricated cache.
+ servePrevious=false;
+ await oldPage.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});
+ await oldPage.waitForFunction(async()=>{const names=await caches.keys();return names.includes("learning-python-proof-shell-v3")&&!names.includes("learning-python-proof-shell-v2");},{},{timeout:45000});
+ // Old uncapped runtime is deliberately retained but must not satisfy new shell.
+ networkEnabled=false;await upgradeCtx.setOffline(true);
+ await oldPage.close();
+ const newPage=await upgradeCtx.newPage();await newPage.goto(url);
+ await newPage.waitForFunction(()=>document.querySelector("#status").textContent.includes("One-time online preparation required"));
+ assert.equal(await newPage.locator("#run").isDisabled(),true);
+ const oldCache="learning-python-proof-0.29.3-v1";
+ assert.equal(await newPage.evaluate(n=>caches.keys().then(a=>a.includes(n)),oldCache),true);
+ // Interrupted update remains fail closed; reconnect and complete new preparation.
+ networkEnabled=true;await upgradeCtx.setOffline(false);failPath="/runtime/pyodide.asm.wasm";
+ await newPage.getByRole("button",{name:"Prepare Python offline"}).click();
+ await newPage.waitForFunction(()=>document.querySelector("#status").textContent.includes("Preparation failed"));
+ assert.equal(await newPage.locator("#run").isDisabled(),true);
+ failPath=null;await newPage.getByRole("button",{name:"Prepare Python offline"}).click();
+ await newPage.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:90000});
+ await run("bytearray(129 * 1024 * 1024)",/MemoryError/,"error",newPage);
+ await newPage.close();networkEnabled=false;await upgradeCtx.setOffline(true);
+ const upgraded=await upgradeCtx.newPage();await upgraded.goto(url);
+ await upgraded.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
+ await run("print('upgraded offline')",/upgraded offline/,"pass",upgraded);
+ assert.equal(await upgraded.evaluate(()=>localStorage.getItem("synthetic-private")),"keep-progress");
+ assert.equal(await upgraded.evaluate(async()=>await (await (await caches.open("synthetic-classroom-cache")).match(new URL("./lesson-sentinel",location.href))).text()),"keep-lesson");
+ assert.equal(await upgraded.evaluate(n=>caches.keys().then(a=>a.includes(n)),oldCache),true);
+ console.log("PASS: actual prior shell upgrade, offline fail-closed until new preparation, partial-download retry, capped execution, private state and unrelated lesson cache preserved");
+ await upgradeCtx.close();
 }finally{await browser.close();await new Promise(r=>server.close(r));}
