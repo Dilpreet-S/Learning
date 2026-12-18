@@ -79,6 +79,11 @@ function workerMain(){
     const initial=Number(d?.initial??d?.minimum);
     const requestedMax=d?.maximum===undefined?maximumPages:Number(d.maximum);
     const diagnostic="initial="+String(d?.initial)+" minimum="+String(d?.minimum)+" maximum="+String(d?.maximum)+" shared="+String(d?.shared)+" address="+String(d?.address);
+    // Emscripten/browser feature detection may create a fixed one-page
+    // shared memory. Allow only that bounded probe, not a shared Python heap.
+    if(d?.shared===true&&initial===1&&requestedMax===1&&(d.address===undefined||d.address==="i32")){
+     return Reflect.construct(target,[{initial:1,maximum:1,shared:true}],target);
+    }
     if(!d||d.shared||!Number.isSafeInteger(initial)||initial<0||initial>maximumPages||(d.address!==undefined&&d.address!=="i32"))throw Error("Unsupported WASM memory request: "+diagnostic);
     const maximum=Math.min(requestedMax,maximumPages);
     if(!Number.isSafeInteger(maximum)||maximum<initial)throw Error("Invalid WASM memory request: "+diagnostic);
