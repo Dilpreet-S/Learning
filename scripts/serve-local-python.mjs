@@ -1,0 +1,13 @@
+// Local-only server, no sync endpoint, no credentials or public binding.
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
+const allowed=new Set(["index.html","course_sandbox.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","sw.js","recovery.html",...["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"].map(f=>"runtime/"+f)]);
+const types={html:"text/html",webmanifest:"application/manifest+json",svg:"image/svg+xml",png:"image/png",js:"text/javascript",wasm:"application/wasm",zip:"application/zip",json:"application/json"};
+const server=createServer(async(req,res)=>{
+ const p=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";
+ if(req.method!=="GET"||!allowed.has(p)){res.writeHead(404).end();return;}
+ try{const data=await readFile(fileURLToPath(new URL("../dist-local-python/"+p,import.meta.url)));res.writeHead(200,{"Content-Type":types[p.split(".").pop()],"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(data);}
+ catch{res.writeHead(404).end("Build local pilot first.");}
+});
+server.listen(Number(process.env.PORT||8766),"127.0.0.1",()=>console.log("Local classroom: http://127.0.0.1:"+server.address().port+"/"));

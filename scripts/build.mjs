@@ -1,13 +1,14 @@
-import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {deflateSync} from "node:zlib";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {validateCatalog} from "../src/learning-engine/core.mjs";
-const root=fileURLToPath(new URL("../",import.meta.url)),out=resolve(root,"dist");
+const localPython=process.argv.includes("--local-python");
+const root=fileURLToPath(new URL("../",import.meta.url)),out=resolve(root,localPython?"dist-local-python":"dist");
 const read=p=>readFileSync(resolve(root,p),"utf8"),put=(p,s)=>writeFileSync(resolve(out,p),s);
 const catalog=JSON.parse(read("curriculum/catalog.json"));validateCatalog(catalog);
-const js=["src/learning-engine/core.mjs","src/learning-engine/study.mjs","src/learning-engine/challenges.mjs","src/learning-engine/advanced.mjs","src/learning-engine/foundation.mjs","src/learning-engine/sprint.mjs","src/learning-engine/visual-world.mjs","src/storage-engine/state.mjs","src/storage-engine/sync.mjs","src/storage-engine/browser.mjs","src/classroom/app.mjs","src/classroom/visual-world-ui.mjs","src/classroom/sprint-ui.mjs"].map(p=>read(p).replace('import {validateState,emptyState} from "./state.mjs";\n', "").replace('import {FOUNDATION_UNITS,COURSE_UNITS,foundationUnit,foundationStop,foundationCheck} from "./foundation.mjs";\n',"").replace('import {ADVANCED_UNITS} from "./advanced.mjs";\n',"").replace(/^export /gm,"")).join("\n");
+const js=["src/learning-engine/core.mjs","src/learning-engine/study.mjs","src/learning-engine/challenges.mjs","src/learning-engine/advanced.mjs","src/learning-engine/foundation.mjs","src/learning-engine/sprint.mjs","src/learning-engine/visual-world.mjs","src/storage-engine/state.mjs","src/storage-engine/sync.mjs","src/storage-engine/browser.mjs","src/classroom/app.mjs","src/classroom/visual-world-ui.mjs",...(localPython?["src/classroom/local-python-lab.mjs"]:[]),"src/classroom/sprint-ui.mjs"].map(p=>read(p).replace('import {validateState,emptyState} from "./state.mjs";\n', "").replace('import {FOUNDATION_UNITS,COURSE_UNITS,foundationUnit,foundationStop,foundationCheck} from "./foundation.mjs";\n',"").replace('import {ADVANCED_UNITS} from "./advanced.mjs";\n',"").replace(/^export /gm,"")).join("\n");
 if(/<\/script/i.test(js))throw new Error("Unsafe inline script");
 const css=read("src/classroom/styles.css");if(/<\/style/i.test(css))throw new Error("Unsafe inline CSS");
 function render(pwa){return read("src/classroom/shell.html").replace("<!--PWA_LINKS-->",()=>pwa?'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">':"").replace("/*INLINE_CSS*/",()=>css).replace("/*INLINE_CATALOG*/",()=>JSON.stringify(catalog).replace(/</g,"\\u003c")).replace("/*INLINE_JS*/",()=>js);}
@@ -58,4 +59,10 @@ self.addEventListener("fetch",e=>{
 });`;
 put("recovery.html","<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Learning | Repair offline cache</title><style>body{font:17px/1.6 system-ui;max-width:40rem;margin:2rem auto;padding:1rem;color:#172b38}button{font:inherit;padding:.8rem 1rem}a{color:#075c58}</style><h1>Repair classroom loading</h1><p>This removes only the Learning offline page cache and its service worker registration. It does not delete IndexedDB, learning events, notes or backup files.</p><button id=\"repair\">Repair and reopen classroom</button><p id=\"status\" role=\"status\"></p><p><a href=\"./course_sandbox.html\">Open standalone classroom without installing offline cache</a></p><script>document.getElementById(\"repair\").onclick=async()=>{const b=document.getElementById(\"repair\"),s=document.getElementById(\"status\");b.disabled=true;try{const scope=new URL(\"./\",location.href).href;if(\"serviceWorker\" in navigator){for(const reg of await navigator.serviceWorker.getRegistrations())if(reg.scope===scope)await reg.unregister();}if(\"caches\" in window){for(const key of await caches.keys())if(key.startsWith(\"learning-classroom-\"))await caches.delete(key);}s.textContent=\"Offline cache repaired. Opening classroom…\";location.replace(\"./?repaired=1\");}catch(e){s.textContent=\"Repair failed: \"+e.message;b.disabled=false;}};</script></html>");
 put("course_sandbox.html",standalone);put("index.html",index);put("manifest.webmanifest",manifest);put("icon.svg",icon);put("sw.js",sw);put("_routes.json",JSON.stringify({version:1,include:["/api/sync"],exclude:[]}));put("icon-192.png",icon192);put("icon-512.png",icon512);
+if(localPython){
+ const files=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"];
+ mkdirSync(resolve(out,"runtime"),{recursive:true});
+ for(const f of files)copyFileSync(resolve(root,"experiments/offline-python/runtime",f),resolve(out,"runtime",f));
+ console.log("LOCAL ONLY: dist-local-python. Do not publish or upload.");
+}
 console.log("Built generic classroom preview, cache version "+version);

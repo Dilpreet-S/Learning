@@ -315,6 +315,7 @@ try{codingDrafts=JSON.parse(localStorage.getItem("learning-coding-drafts-v1")||"
 function codingPersist(){try{localStorage.setItem("learning-coding-drafts-v1",JSON.stringify(codingDrafts));}catch{}}
 function codingOpen(id=null,daily=false){
  const p=sprintProgress(state.events),rec=challengeRecommendation(state.events,p.completed),root=$("coding-challenge-content");
+ if(typeof localPythonLabCleanup==="function")localPythonLabCleanup();
  root.replaceChildren();codingActive=null;
  if(!id){
   sprintText(root,rec.eligible.length+" / "+CODING_CHALLENGES.length+" tasks unlocked · recommended "+CHALLENGE_LEVELS[rec.level-1],"sprint-title");
@@ -334,6 +335,7 @@ function codingOpen(id=null,daily=false){
   root.append(sprintEl("h3",t.title));sprintText(root,t.prompt);sprintText(root,"Example input: "+JSON.stringify(t.tests[0][0])+" → "+JSON.stringify(t.tests[0][1]));
   sprintText(root,"The harness provides def solve("+t.args+"): for you. Edit the body only; return the result. Input values must remain unchanged.","muted");
   const editor=sprintEl("textarea");editor.id="coding-source";editor.rows=7;editor.maxLength=5000;editor.spellcheck=false;editor.className="sprint-code";editor.setAttribute("aria-label","Your Python solution body");editor.value=d.source;editor.placeholder="return ...";editor.oninput=()=>{d.source=editor.value;if(!trial)codingPersist();};root.append(editor);
+  if(typeof mountLocalPythonLab==="function")mountLocalPythonLab(root,editor,t);
   const btn=sprintButton("Download Python tests",()=>{const url=URL.createObjectURL(new Blob([challengeScript(t,editor.value)],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download=t.id+".py";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"primary");root.append(btn);
   sprintText(root,"Run: python "+t.id+".py (or python3). Change the code and rerun until the tests pass. Press Ctrl+C to interrupt a stuck local run.","muted");
   const hints=sprintEl("details");hints.append(sprintEl("summary","Small hint"),sprintEl("p",t.hint));hints.ontoggle=()=>{if(hints.open){d.assisted=true;if(!trial)codingPersist();}};root.append(hints);
