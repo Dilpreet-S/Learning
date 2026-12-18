@@ -12,7 +12,11 @@ try{
   await page.goto(url);
   await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
   if(fromLesson){
-   const week=page.locator('#sprint-map details[data-map-key="w4"]');await week.locator("summary").click();
+   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+   const month=page.locator('#sprint-map details[data-map-key="m0"]');
+   if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();
+   const week=page.locator('#sprint-map details[data-map-key="w4"]');
+   if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
    await week.getByRole("button",{name:/Functions, scope and return/}).click();
    await page.getByRole("button",{name:"See how it works →"}).click();
    await page.getByRole("button",{name:"Next trace frame"}).click();
