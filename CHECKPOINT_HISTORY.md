@@ -54,3 +54,6 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 
 ## CP-003A cache migration acceptance (automated) — 2026-12-18
 - Actual prior-shell migration test at `da1e5de7c2dd6111b195ce0cb02f5255853cc894` passed proof workflow `50379896329`; logs confirm actual old shell upgrade, offline fail-closed pending new preparation, partial download retry, capped execution, preserved synthetic private state and unrelated lesson cache. Engine workflow `50379896393` passed 41/41 unit tests. Historical failures are superseded, not erased. Capped mobile regression, redistribution notice review, total browser resource risk and production authorization remain open. No production changes.
+
+## CP-003A capped Android offline regression — 2026-12-18
+- Operator built the pinned 0.29.3 candidate on Fedora Toolbx; manifest reported 12,284,602 bytes, original WASM digest, imported memory and proposed 2048-page maximum. Android Brave screenshot showed verified 11.7 MiB assets and 128 MiB candidate status. Operator confirmed example tests work online, then confirmed they work after instructed USB disconnection, airplane mode and browser reopen. Record operator-reported normal and offline regression PASS; physical over-limit allocation and actual on-device migration/data preservation not independently demonstrated. No production changes.
