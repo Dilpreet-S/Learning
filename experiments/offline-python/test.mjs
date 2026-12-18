@@ -43,6 +43,7 @@ try{
   assert.match(result+"\n"+output,expected);return output;
  };
  await run("print(sum([2,3,4]))",/\b9\b/);
+ await run("#"+"x".repeat(16000),/Code exceeds the 16,000 character limit/,"error");
  await run("def f(x):\n    return x*x\nprint(f(7))",/\b49\b/);
  await run("print(1/0)",/ZeroDivisionError/,"error");
  await run("if :",/SyntaxError/,"error");
@@ -117,6 +118,17 @@ try{
  await recovered.waitForFunction(()=>!document.querySelector("#run").disabled,{},{timeout:45000});
  await run("print(6 * 7)",/42/,"pass",recovered);
  console.log("PASS: bounded allocation and fresh worker, failed test feedback, corrupt-cache rejection, isolated reset, partial-download retry, repaired offline reload");
+ // Tamper both cached manifest and JS asset so self-consistency alone would pass.
+ await recovered.evaluate(async name=>{
+  const c=await caches.open(name),mURL=new URL("./runtime/manifest.json",location.href),fURL=new URL("./runtime/pyodide.js",location.href);
+  const m=await (await c.match(mURL)).json(),b=new TextEncoder().encode("corrupt paired asset");
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("");
+  m.files["pyodide.js"]={bytes:b.length,sha256:hash};await c.put(mURL,new Response(JSON.stringify(m)));await c.put(fURL,new Response(b));
+ },cacheName);
+ await recovered.reload();
+ await recovered.waitForFunction(()=>document.querySelector("#status").textContent.includes("Runtime manifest does not match pinned assets"));
+ assert.equal(await recovered.locator("#run").isDisabled(),true);
+ console.log("PASS: coordinated cached manifest and asset tampering rejected by independent pins");
  await ctx.close();
  // Actual earlier shell from Git, with unchanged pinned upstream runtime bytes.
  // A distinct context models a previously installed offline classroom.
@@ -135,7 +147,7 @@ try{
  // Upgrade the real service worker and its shell, not a fabricated cache.
  servePrevious=false;
  await oldPage.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});
- await oldPage.waitForFunction(async()=>{const names=await caches.keys();return names.includes("learning-python-proof-shell-v3")&&!names.includes("learning-python-proof-shell-v2");},{},{timeout:45000});
+ await oldPage.waitForFunction(async()=>{const names=await caches.keys();return names.includes("learning-python-proof-shell-v4")&&!names.includes("learning-python-proof-shell-v2");},{},{timeout:45000});
  // Old uncapped runtime is deliberately retained but must not satisfy new shell.
  networkEnabled=false;await upgradeCtx.setOffline(true);
  await oldPage.close();

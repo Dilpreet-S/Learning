@@ -4,6 +4,29 @@ const VERSION="0.29.3";
 const HEAP_MIB=128;
 const CACHE="learning-python-proof-"+VERSION+"-heap128-v1";
 const FILES=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"];
+// Independently pinned release assets; manifest is not a trust root.
+const EXPECTED={
+ "pyodide.js": [
+  18597,
+  "718d40f1c015dd25ec724cc8fc4e2325d6a45a92ae225121ff6953f224a16f72"
+ ],
+ "pyodide.asm.js": [
+  1074322,
+  "1263f02b5b26099b96112378156f242dd98b39a8201ba7765e5fe3d455c5ce91"
+ ],
+ "pyodide.asm.wasm": [
+  8647684,
+  "e2f4ee75b325e35eb31bfb8c613d4dd5098f5502c156a97847686875b5025480"
+ ],
+ "python_stdlib.zip": [
+  2423989,
+  "4298b6ee445cb724c3973437da47789752b9e6ff4e26619026b283ec801fc46b"
+ ],
+ "pyodide-lock.json": [
+  120010,
+  "3256ffc76388de0e37f4b34d42ab484268d1afc675179ff97b2a5bb14f84ccac"
+ ]
+};
 const MIME={"pyodide.js":"text/javascript","pyodide.asm.js":"text/javascript","pyodide.asm.wasm":"application/wasm","python_stdlib.zip":"application/zip","pyodide-lock.json":"application/json"};
 const $=id=>document.getElementById(id);
 let assets=null,frame=null,pending=null,preparing=false;
@@ -16,7 +39,8 @@ async function readAssets(download){
  if(!manifestResponse&&download){manifestResponse=await fetch(manifestURL,{cache:"no-store",credentials:"omit",redirect:"error"});if(!manifestResponse.ok)throw Error("Runtime manifest unavailable.");await cache.put(manifestURL,manifestResponse.clone());}
  if(!manifestResponse)return null;
  const manifest=await manifestResponse.json();
- if(manifest.version!==VERSION||manifest.heapMiB!==HEAP_MIB||manifest.wasmMemory?.maximumPages!==HEAP_MIB*16||manifest.wasmMemory?.imported!==true)throw Error("Unexpected runtime build or heap limit.");
+ if(manifest.version!==VERSION||manifest.heapMiB!==HEAP_MIB||manifest.wasmMemory?.maximumPages!==HEAP_MIB*16||manifest.wasmMemory?.imported!==true||manifest.wasmMemory?.originalSha256!==EXPECTED["pyodide.asm.wasm"][1])throw Error("Unexpected runtime build or heap limit.");
+ for(const f of FILES){const [size,hash]=EXPECTED[f];if(manifest.files?.[f]?.bytes!==size||manifest.files?.[f]?.sha256!==hash){await cache.delete(manifestURL);throw Error("Runtime manifest does not match pinned assets: "+f);}}
  const out={};
  for(const f of FILES){
   let response=await cache.match(assetURL(f));
@@ -24,7 +48,7 @@ async function readAssets(download){
   if(!response)return null;
   const bytes=await response.clone().arrayBuffer();
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
-  if(manifest.files[f]?.sha256!==digest||manifest.files[f]?.bytes!==bytes.byteLength){await cache.delete(assetURL(f));throw Error("Integrity check failed: "+f);}
+  if(EXPECTED[f][1]!==digest||EXPECTED[f][0]!==bytes.byteLength){await cache.delete(assetURL(f));throw Error("Integrity check failed: "+f);}
   if(download)await cache.put(assetURL(f),response);
   out[f]=bytes;
  }
@@ -134,6 +158,7 @@ function closeRun(){
 }
 function run(code){
  if(!assets||pending)return;
+ if(typeof code!=="string"||code.length>16000){result("error","Code exceeds the 16,000 character limit.");return;}
  result("","Starting isolated Python…");
  buttons(true);
  const id=crypto.randomUUID();
@@ -155,6 +180,8 @@ addEventListener("message",e=>{
  if(!frame||e.source!==frame.contentWindow||e.origin!=="null"||e.data?.id!==pending?.id)return;
  const m=e.data;
  if(m.kind==="ready"){
+  if(pending.ready)return;
+  pending.ready=true;
   clearTimeout(pending.timer);pending.timer=setTimeout(()=>{closeRun();result("error","Execution stopped after 3 seconds.");},3000);result("","Running Python…");
  }else if(["done","error"].includes(m.kind)){
   const output=typeof m.output==="string"?m.output.slice(0,16000):"";
