@@ -59,6 +59,10 @@ try{
  // This is not an OOM test or a hard memory cap.
  await run("buffer = bytearray(16 * 1024 * 1024)\nbuffer[-1] = 7\nprint(len(buffer), buffer[-1])",/16777216 7/);
  await run("print('buffer' in globals())",/False/);
+ // CI only: request more than the engine's declared heap maximum, not a real device OOM.
+ await run("buffer = bytearray(129 * 1024 * 1024)",/MemoryError/,"error");
+ await run("print('after heap limit', len(bytearray(4 * 1024 * 1024)))",/after heap limit 4194304/);
+ console.log("PASS: 128 MiB WASM heap ceiling rejects excessive Python allocation; subsequent run recovers");
  // Explicitly check that failed tests are reported as errors, not success.
  await page.locator("#code").fill("def count_valid(readings, limit):\n    return -1");
  await page.locator("#test").click();
@@ -82,7 +86,7 @@ try{
  assert.equal(await offline.evaluate(()=>localStorage.getItem("synthetic-private")),"NOT_FOR_RUNNER");
  console.log("PASS: real Python, errors, test cases, CSP probe, timeout/manual stop/recovery, output limit, offline cold reload and execution");
  // Corrupt a cached file while offline; fail closed and leave the private sentinel intact.
- const cacheName="learning-python-proof-0.29.3-v1";
+ const cacheName="learning-python-proof-0.29.3-heap128-v1";
  await offline.evaluate(async name=>{
   const c=await caches.open(name);await c.put(new URL("./runtime/pyodide.js",location.href),new Response("corrupt"));
   const unrelated=await caches.open("synthetic-unrelated-cache");await unrelated.put(new URL("./sentinel",location.href),new Response("preserve"));

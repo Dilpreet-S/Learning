@@ -1,7 +1,8 @@
 // Proof only. Parent fetches verified static bytes; learner code never runs in
 // the classroom origin or receives state, auth, DOM or network access.
 const VERSION="0.29.3";
-const CACHE="learning-python-proof-"+VERSION+"-v1";
+const HEAP_MIB=128;
+const CACHE="learning-python-proof-"+VERSION+"-heap128-v1";
 const FILES=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"];
 const MIME={"pyodide.js":"text/javascript","pyodide.asm.js":"text/javascript","pyodide.asm.wasm":"application/wasm","python_stdlib.zip":"application/zip","pyodide-lock.json":"application/json"};
 const $=id=>document.getElementById(id);
@@ -15,7 +16,7 @@ async function readAssets(download){
  if(!manifestResponse&&download){manifestResponse=await fetch(manifestURL,{cache:"no-store",credentials:"omit",redirect:"error"});if(!manifestResponse.ok)throw Error("Runtime manifest unavailable.");await cache.put(manifestURL,manifestResponse.clone());}
  if(!manifestResponse)return null;
  const manifest=await manifestResponse.json();
- if(manifest.version!==VERSION)throw Error("Unexpected runtime version.");
+ if(manifest.version!==VERSION||manifest.heapMiB!==HEAP_MIB||manifest.wasmMemory?.maximumPages!==HEAP_MIB*16)throw Error("Unexpected runtime build or heap limit.");
  const out={};
  for(const f of FILES){
   let response=await cache.match(assetURL(f));
@@ -34,7 +35,7 @@ async function prepare(download=false){
  preparing=true;buttons();
  try{
   assets=await readAssets(download);
-  if(assets){const size=Object.values(assets).reduce((a,b)=>a+b.byteLength,0);$("status").textContent="Python files cached and verified · "+(size/1048576).toFixed(1)+" MiB · ready to test.";}
+  if(assets){const size=Object.values(assets).reduce((a,b)=>a+b.byteLength,0);$("status").textContent="Python files cached and verified · "+(size/1048576).toFixed(1)+" MiB · 128 MiB WASM heap ceiling · ready to test.";}
   else $("status").textContent="One-time online preparation required. No Python installation.";
  }catch(e){assets=null;$("status").textContent="Preparation failed: "+e.message;}
  finally{preparing=false;buttons();}
