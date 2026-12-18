@@ -1,7 +1,7 @@
 import {readFile,writeFile,copyFile,mkdir,stat} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {resolve} from "node:path";
-import {capDefinedMemory,HEAP_MIB,HEAP_PAGES} from "./wasm-limit.mjs";
+const HEAP_MIB=128,HEAP_PAGES=HEAP_MIB*16;
 const src=resolve(process.argv[2]??"node_modules/pyodide");
 const out=new URL("./runtime/",import.meta.url);
 const files=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"];
@@ -18,10 +18,9 @@ for(const f of files){
  if(f==="pyodide.asm.wasm"){
   const originalSha=createHash("sha256").update(b).digest("hex");
   if(originalSha!==pinnedWasmHash)throw Error("Unexpected upstream WASM digest; no unreviewed patch");
-  const capped=capDefinedMemory(b);
-  if(capped.originalMaximumPages<65535||capped.maximumPages!==HEAP_PAGES)throw Error("Unexpected upstream memory declaration");
-  b=capped.bytes;
-  manifest.wasmMemory={originalSha256:originalSha,initialPages:capped.initialPages,originalMaximumPages:capped.originalMaximumPages,maximumPages:capped.maximumPages};
+  const imports=WebAssembly.Module.imports(new WebAssembly.Module(b)).filter(x=>x.kind==="memory");
+  if(imports.length!==1)throw Error("Expected exactly one imported memory; refusing unreviewed build");
+  manifest.wasmMemory={originalSha256:originalSha,imported:true,maximumPages:HEAP_PAGES};
  }
  if(b.length>25*1024*1024)throw Error("Single Pages file too large: "+f);
  await writeFile(new URL(f,out),b);total+=b.length;

@@ -19,8 +19,6 @@ jobs:
       - name: Fetch pinned proof dependencies
         working-directory: experiments/offline-python
         run: npm install --no-save --ignore-scripts pyodide@0.29.3 playwright@1.57.0
-      - name: Test binary memory limiter
-        run: node experiments/offline-python/wasm-limit.test.mjs
       - name: Prepare same-origin static runtime
         run: node experiments/offline-python/prepare.mjs experiments/offline-python/node_modules/pyodide
       - name: Install Chromium

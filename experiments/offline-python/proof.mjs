@@ -16,7 +16,7 @@ async function readAssets(download){
  if(!manifestResponse&&download){manifestResponse=await fetch(manifestURL,{cache:"no-store",credentials:"omit",redirect:"error"});if(!manifestResponse.ok)throw Error("Runtime manifest unavailable.");await cache.put(manifestURL,manifestResponse.clone());}
  if(!manifestResponse)return null;
  const manifest=await manifestResponse.json();
- if(manifest.version!==VERSION||manifest.heapMiB!==HEAP_MIB||manifest.wasmMemory?.maximumPages!==HEAP_MIB*16)throw Error("Unexpected runtime build or heap limit.");
+ if(manifest.version!==VERSION||manifest.heapMiB!==HEAP_MIB||manifest.wasmMemory?.maximumPages!==HEAP_MIB*16||manifest.wasmMemory?.imported!==true)throw Error("Unexpected runtime build or heap limit.");
  const out={};
  for(const f of FILES){
   let response=await cache.match(assetURL(f));
@@ -35,7 +35,7 @@ async function prepare(download=false){
  preparing=true;buttons();
  try{
   assets=await readAssets(download);
-  if(assets){const size=Object.values(assets).reduce((a,b)=>a+b.byteLength,0);$("status").textContent="Python files cached and verified · "+(size/1048576).toFixed(1)+" MiB · 128 MiB WASM heap ceiling · ready to test.";}
+  if(assets){const size=Object.values(assets).reduce((a,b)=>a+b.byteLength,0);$("status").textContent="Python files cached and verified · "+(size/1048576).toFixed(1)+" MiB · 128 MiB WASM heap ceiling candidate · ready to test.";}
   else $("status").textContent="One-time online preparation required. No Python installation.";
  }catch(e){assets=null;$("status").textContent="Preparation failed: "+e.message;}
  finally{preparing=false;buttons();}
@@ -68,11 +68,32 @@ function workerMain(){
     if(!Object.hasOwn(mime,name)||!Object.hasOwn(assets,name))throw Error("Network disabled in Python proof");
     return new Response(assets[name],{headers:{"Content-Type":mime[name]}});
    };
-   for(const name of ["pyodide.asm.js","pyodide.js"]){
-    const url=URL.createObjectURL(new Blob([assets[name]],{type:"text/javascript"}));
-    try{nativeImport(url);}finally{URL.revokeObjectURL(url);}
-   }
-   const py=await loadPyodide({indexURL:root,packageBaseUrl:root,lockFileContents:new TextDecoder().decode(assets["pyodide-lock.json"]),stdout:append,stderr:append,stdin:()=>null,fullStdLib:false,enableRunUntilComplete:false});
+   // The actual pinned module imports its memory. Create that memory with
+   // a smaller engine-enforced maximum before either loader script runs.
+   const NativeMemory=WebAssembly.Memory, created=[];
+   const maximumPages=128*16;
+   const LimitedMemory=new Proxy(NativeMemory,{construct(target,args){
+    const d=args[0];
+    if(!d||d.shared||!Number.isInteger(d.initial)||d.initial<0||d.initial>maximumPages)throw Error("Unsupported WASM memory request");
+    const maximum=Math.min(d.maximum??maximumPages,maximumPages);
+    if(!Number.isInteger(maximum)||maximum<d.initial)throw Error("Invalid WASM memory request");
+    const memory=Reflect.construct(target,[{...d,maximum}],target);
+    created.push(memory);
+    return memory;
+   }});
+   let py;
+   WebAssembly.Memory=LimitedMemory;
+   try{
+    if(WebAssembly.Memory!==LimitedMemory)throw Error("Cannot enforce WASM memory constructor limit");
+    for(const name of ["pyodide.asm.js","pyodide.js"]){
+     const url=URL.createObjectURL(new Blob([assets[name]],{type:"text/javascript"}));
+     try{nativeImport(url);}finally{URL.revokeObjectURL(url);}
+    }
+    py=await loadPyodide({indexURL:root,packageBaseUrl:root,lockFileContents:new TextDecoder().decode(assets["pyodide-lock.json"]),stdout:append,stderr:append,stdin:()=>null,fullStdLib:false,enableRunUntilComplete:false});
+    const module=py._module;
+    // Do not run learner code unless the actual interpreter uses the capped memory.
+    if(created.length!==1||!(module?.wasmMemory===created[0]||module?.HEAPU8?.buffer===created[0].buffer||module?.HEAP8?.buffer===created[0].buffer))throw Error("Cannot verify capped interpreter memory");
+   }finally{WebAssembly.Memory=NativeMemory;}
    send({id,kind:"ready"});
    const value=await py.runPythonAsync(code);
    if(value!==undefined&&value!==null){append(String(value));if(typeof value.destroy==="function")value.destroy();}
