@@ -74,10 +74,15 @@ function workerMain(){
    const maximumPages=128*16;
    const LimitedMemory=new Proxy(NativeMemory,{construct(target,args){
     const d=args[0];
-    if(!d||d.shared||!Number.isInteger(d.initial)||d.initial<0||d.initial>maximumPages)throw Error("Unsupported WASM memory request");
-    const maximum=Math.min(d.maximum??maximumPages,maximumPages);
-    if(!Number.isInteger(maximum)||maximum<d.initial)throw Error("Invalid WASM memory request");
-    const memory=Reflect.construct(target,[{...d,maximum}],target);
+    // Normalize the descriptor the same way WebAssembly accepts numeric values;
+    // some generated loaders use strings or the newer minimum field.
+    const initial=Number(d?.initial??d?.minimum);
+    const requestedMax=d?.maximum===undefined?maximumPages:Number(d.maximum);
+    const diagnostic="initial="+String(d?.initial)+" minimum="+String(d?.minimum)+" maximum="+String(d?.maximum)+" shared="+String(d?.shared)+" address="+String(d?.address);
+    if(!d||d.shared||!Number.isSafeInteger(initial)||initial<0||initial>maximumPages||(d.address!==undefined&&d.address!=="i32"))throw Error("Unsupported WASM memory request: "+diagnostic);
+    const maximum=Math.min(requestedMax,maximumPages);
+    if(!Number.isSafeInteger(maximum)||maximum<initial)throw Error("Invalid WASM memory request: "+diagnostic);
+    const memory=Reflect.construct(target,[{initial,maximum}],target);
     created.push(memory);
     return memory;
    }});
