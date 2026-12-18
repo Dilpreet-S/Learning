@@ -1,0 +1,21 @@
+name: CP-003B local Python integration
+on:
+  push:
+    branches: [cp003b-local-classroom]
+permissions:
+  contents: read
+jobs:
+  local-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --prefix experiments/offline-python pyodide@0.29.3
+      - run: node experiments/offline-python/prepare.mjs experiments/offline-python/node_modules/pyodide
+      - run: node scripts/build.mjs --local-python
+      - run: npm install --no-save --ignore-scripts playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/local-python-browser.mjs

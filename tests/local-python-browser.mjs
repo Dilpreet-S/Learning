@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {once} from "node:events";
+import {chromium} from "playwright";
+const server=spawn(process.execPath,["scripts/serve-local-python.mjs"],{env:{...process.env,PORT:"0"},stdio:["ignore","pipe","inherit"]});
+let browser;
+try{
+ const [data]=await once(server.stdout,"data");const url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url,String(data));
+ browser=await chromium.launch();
+ const context=await browser.newContext({viewport:{width:390,height:844}});
+ async function open(page){
+  await page.goto(url);
+  await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+  await page.getByRole("button",{name:"Coding Challenges",exact:true}).click();
+  const easy=page.locator("#coding-challenge-content details").nth(1);
+  if(!(await easy.evaluate(e=>e.open)))await easy.locator("summary").click();
+  await page.getByRole("button",{name:/Clamp a value/}).click();
+  assert.match(await page.locator("#coding-challenge-content").textContent(),/TRIAL · no credit/);
+ }
+ async function run(page,source,expected){
+  await page.locator("#coding-source").fill(source);
+  await page.getByRole("button",{name:"Run visible tests"}).click();
+  await page.waitForFunction(()=>!document.querySelector("#local-python-lab button:nth-of-type(2)").disabled,{},{timeout:45000});
+  assert.match(await page.locator("#local-python-output").textContent(),expected);
+ }
+ const page=await context.newPage();page.on("pageerror",e=>console.log("pageerror:",e.message));await open(page);
+ await page.getByRole("button",{name:"Prepare local Python"}).click();
+ await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
+ await run(page,"return -1",/Passed 0\/3 visible tests/);
+ await run(page,"return max(low, min(x, high))",/Passed 3\/3 visible tests/);
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await page.close();await context.setOffline(true);
+ const offline=await context.newPage();await open(offline);
+ await offline.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:45000});
+ await run(offline,"return max(low, min(x, high))",/Passed 3\/3 visible tests/);
+ assert.equal(await offline.locator("#coding-passed").count(),0,"Trial must not allow saving a score");
+ console.log("PASS: genuine integrated Python visible tests, incorrect/correct solution feedback, offline cold reload, non-recording trial");
+ await context.close();
+}finally{if(browser)await browser.close();server.kill();}
