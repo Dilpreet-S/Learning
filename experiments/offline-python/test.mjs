@@ -43,7 +43,13 @@ try{
   assert.match(result+"\n"+output,expected);return output;
  };
  await run("print(sum([2,3,4]))",/\b9\b/);
+ // The editor itself enforces 12,000 characters. Bypass only that UI limit
+ // in the test to exercise the independent execution guard.
+ assert.equal(await page.locator("#code").getAttribute("maxlength"),"12000");
+ await page.locator("#code").evaluate(el=>el.removeAttribute("maxlength"));
  await run("#"+"x".repeat(16000),/Code exceeds the 16,000 character limit/,"error");
+ assert.equal((await page.locator("#code").inputValue()).length,16001);
+ await page.locator("#code").evaluate(el=>el.setAttribute("maxlength","12000"));
  await run("def f(x):\n    return x*x\nprint(f(7))",/\b49\b/);
  await run("print(1/0)",/ZeroDivisionError/,"error");
  await run("if :",/SyntaxError/,"error");
