@@ -33,3 +33,6 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 
 ## CP-003A Android error/test feedback — 2026-12-18
 - Operator reported successful ZeroDivisionError and SyntaxError checks. Incorrect `count_valid` implementation returning -1 initially produced a syntax error, then normal completion using the Run action; after distinguishing Run Python from Run example tests, operator explicitly confirmed AssertionError. Record physical negative-test feedback as PASS (operator-reported); do not confuse successful code execution with passing exercise tests. Hard memory limit, update/cache recovery on physical device, comprehensive security and license review remain open. No application or deployment changes.
+
+## CP-003A Android privacy probe — 2026-12-18
+- Operator reported False for the direct JS document, parent and localStorage presence checks from Python on physical Android. Record initial direct-access privacy probe as operator-reported PASS, not proof against all storage/network/worker attacks. Hard memory protection, physical cache/update recovery and comprehensive security/license review remain outstanding. No production changes.
