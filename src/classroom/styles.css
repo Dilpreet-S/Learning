@@ -196,3 +196,5 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 .foundation-line.active{border-color:var(--accent);background:var(--soft)}
 .foundation-output{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:var(--surface-2);padding:8px;border-radius:6px;overflow-wrap:anywhere}
 #foundation-input{width:100%;min-height:44px;accent-color:var(--accent);padding:0}
+
+.checkout-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:12px}.checkout-inputs input{min-width:0;width:100%}.checkout-inputs label{font-size:.85rem}

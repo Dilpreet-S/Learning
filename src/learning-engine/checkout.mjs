@@ -1,0 +1,21 @@
+// Original, deterministic semantic model. Integer cents, no tax/payment assumptions.
+export const CHECKOUT_CHAPTER={
+ title:"From groceries to a receipt",
+ promise:"Follow a shopper through checkout, then discover how Python turns a rule into a result.",
+ steps:{
+ "computation-01":{question:"How does a checkout know what to charge?",context:"You scan bread and milk. Before the checkout can calculate anything, it needs to know which result you want.",takeaway:"Inputs + the correct rule produce the requested output.",next:"Now turn the rule into Python instructions."},
+ "execution-02":{question:"How does Python turn two prices into a bill?",context:"The total rule is ready. We need a program that displays the bill, then shows the milk price separately so we can verify it.",takeaway:"Evaluate an expression first; print displays its value.",next:"Next, the scanner supplies text instead of numbers. How can the same-looking digits behave differently?"},
+ "representation-03":{question:"Why do the same digits sometimes behave differently?"}
+ }
+};
+export function checkoutGoal(a,b,rule){
+ if(![a,b].every(n=>Number.isInteger(n)&&n>=0&&n<=999)||!["sum","average"].includes(rule))throw Error("Invalid checkout inputs");
+ return {a,b,rule,value:rule==="sum"?a+b:(a+b)/2,correct:rule==="sum"};
+}
+export function checkoutTrace(a,b,step){
+ checkoutGoal(a,b,"sum");
+ if(!Number.isInteger(step)||step<0||step>4)throw Error("Invalid execution step");
+ const code=["print("+a+" + "+b+")","print("+b+")"];
+ const captions=["Python reads the first statement. Nothing has been displayed.","Evaluate the expression: "+a+" + "+b+" becomes "+(a+b)+". The console is still empty.","Call print with "+(a+b)+". The first result appears.","Read the second statement. Its argument is already the integer "+b+".","Call print again. The second value appears on its own line."];
+ return {code,line:step<3?0:1,expression:step===0?a+" + "+b:step<=2?String(a+b):String(b),output:step<2?[]:step<4?[a+b]:[a+b,b],caption:captions[step],phase:["Read","Evaluate","Display","Read next","Display"][step]};
+}

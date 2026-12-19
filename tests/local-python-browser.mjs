@@ -41,8 +41,24 @@ try{
   await page.waitForFunction(()=>!document.querySelector("#local-python-lab button:nth-of-type(2)").disabled,{},{timeout:45000});
   assert.match(await page.locator("#local-python-output").textContent(),expected);
  }
- const page=await context.newPage();page.on("pageerror",e=>console.log("pageerror:",e.message));await open(page,true);
- await page.getByRole("button",{name:"Prepare local Python"}).click();
+ const page=await context.newPage();page.on("pageerror",e=>console.log("pageerror:",e.message));
+ await page.goto(url);await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+ await page.getByRole("button",{name:"Start next lesson"}).click();
+ assert.match(await page.locator(".sprint-lesson-head").textContent(),/How does a checkout know what to charge/);
+ await page.getByRole("button",{name:"Average price",exact:true}).click();await page.getByRole("button",{name:"Calculate bill"}).click();assert.match(await page.locator("#checkout-output").textContent(),/Goal not met/);
+ await page.getByRole("button",{name:"Total cost",exact:true}).click();await page.getByRole("button",{name:"Calculate bill"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425 cents/);
+ await page.getByRole("button",{name:"See how it works →"}).click();await page.getByRole("button",{name:"Next trace frame"}).click();await page.getByRole("button",{name:"Next trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425 cents/);
+ await page.getByRole("button",{name:"Pause & return"}).click();
+ if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+ await page.getByRole("button",{name:/How a program follows instructions/}).click();await page.getByRole("button",{name:"See how it works →"}).click();
+ for(let i=0;i<4;i++)await page.getByRole("button",{name:"Next trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425 then 175/);
+ await page.getByRole("button",{name:"Previous trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425$/);
+ await page.getByRole("button",{name:"Try real Python"}).click();await page.getByRole("button",{name:"Prepare local Python"}).click();await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
+ await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});assert.match(await page.locator("#local-python-output").textContent(),/425\\s+175/);
+ await page.locator('[data-close="coding-challenge-dialog"]').click();await page.getByRole("button",{name:"Exit trial"}).click();
+ console.log("PASS: checkout goal, evaluation/console trace, rewind, script execution without function wrapper");
+ await open(page,true);
+ if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
  await run(page,"return -1",/Passed 0\/3 visible tests/);
  await run(page,"return max(low, min(x, high))",/Passed 3\/3 visible tests/);

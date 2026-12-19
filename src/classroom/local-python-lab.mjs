@@ -3,7 +3,8 @@
 let localPythonLabCleanup=()=>{};
 function mountLocalPythonLab(root,editor,task){
  localPythonLabCleanup();
- if(task.id!=="ch13")return;
+ if(!["ch13","checkout-script"].includes(task.id))return;
+ const raw=task.id==="checkout-script";
  const dialog=document.getElementById("coding-challenge-dialog");
  const box=sprintEl("section");box.id="local-python-lab";box.className="sprint-panel";
  box.append(sprintEl("h3","Local Python lab (experimental)"));
@@ -11,7 +12,7 @@ function mountLocalPythonLab(root,editor,task){
  const status=sprintEl("p","Checking runtime…");status.id="local-python-status";status.setAttribute("role","status");
  const output=sprintEl("pre","","sprint-code");output.id="local-python-output";output.setAttribute("aria-live","polite");
  const install=sprintButton("Prepare local Python",()=>void prepare(true));
- const runButton=sprintButton("Run visible tests",()=>run(),"primary");
+ const runButton=sprintButton(raw?"Run Python":"Run visible tests",()=>run(),"primary");
  const stop=sprintButton("Stop Python",()=>{closeRun();status.textContent="Execution stopped.";});
  box.append(status,install,runButton,stop,output);root.append(box);
  const VERSION="0.29.3",HEAP_MIB=128,CACHE="learning-python-local-lab-0.29.3-heap128-v1";
@@ -145,11 +146,11 @@ function frameMain(workerSource,parentOrigin){
  function run(){
   if(disposed||pending||!assets)return;
   // Reuse the existing visible-test contract, not the reference solution.
-  const source=challengeScript(task,editor.value);
+  const source=raw?editor.value:challengeScript(task,editor.value);
   // Keep CLI exit semantics out of the browser. A failed suite is an ordinary Python error.
   const ending="raise SystemExit(0 if passed == len(tests) else 1)\n";
-  if(!source.endsWith(ending)){status.textContent="Unexpected test harness.";return;}
-  const code=source.slice(0,-ending.length)+"assert passed == len(tests), \'Visible tests failed\'\n";
+  if(!raw&&!source.endsWith(ending)){status.textContent="Unexpected test harness.";return;}
+  const code=raw?source:source.slice(0,-ending.length)+"assert passed == len(tests), \'Visible tests failed\'\n";
   if(code.length>16000){status.textContent="Code exceeds execution limit.";return;}
   output.textContent="";status.textContent="Starting isolated Python…";
   const id=crypto.randomUUID();
@@ -167,7 +168,7 @@ function frameMain(workerSource,parentOrigin){
   if(m.kind==="ready"){
    if(pending.ready)return;pending.ready=true;clearTimeout(pending.timer);pending.timer=setTimeout(()=>{closeRun();status.textContent="Execution stopped after 3 seconds.";},3000);status.textContent="Running Python…";
   }else if(m.kind==="done"||m.kind==="error"){
-   const text=typeof m.output==="string"?m.output.slice(0,16000):"";closeRun();output.textContent=text+(m.truncated?"\n[Output truncated]":"");status.textContent=m.kind==="done"?"Python finished. Review the visible test results.":"Python error or failed visible tests.";
+   const text=typeof m.output==="string"?m.output.slice(0,16000):"";closeRun();output.textContent=text+(m.truncated?"\n[Output truncated]":"");status.textContent=m.kind==="done"?(raw?"Python finished. Compare the console with your prediction.":"Python finished. Review the visible test results."):"Python error or failed visible tests.";
   }
  }
  function dispose(){disposed=true;closeRun();assets=null;removeEventListener("message",receive);dialog.removeEventListener("close",dispose);}
