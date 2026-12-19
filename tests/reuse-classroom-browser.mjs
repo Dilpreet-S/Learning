@@ -32,6 +32,17 @@ try{
  assert.match(await frame.locator("#numbers").textContent(),/Secant slope: 2.25/);
  await page.getByRole("button",{name:"Close interactive slope experiment",exact:true}).click();
  assert.equal(await iframe.count(),0);
+ await page.getByRole("button",{name:"Exit trial"}).click();
+ await topic(2,10,/Graph algorithms/);
+ await page.getByRole("button",{name:"Open weighted graph experiment",exact:true}).click();
+ const graph=page.frameLocator('iframe[title="Weighted graph shortest path experiment"]');
+ await graph.locator('body[data-ready="true"]').waitFor();
+ assert.match(await graph.locator("#result").textContent(),/A → C → D \| Total cost: 4/);
+ await graph.locator("#weight").fill("8");
+ assert.match(await graph.locator("#result").textContent(),/A → B → D \| Total cost: 6/);
+ await graph.locator("#weight").fill("0");
+ assert.match(await graph.locator("#result").textContent(),/A → C → D \| Total cost: 3/);
+ await page.getByRole("button",{name:"Close weighted graph experiment",exact:true}).click();
  assert.deepEqual(errors,[]);
  console.log("PASS: original Manim clip loads inside representation lesson; sandboxed real JSXGraph loads on demand inside loss lesson, numeric input updates, no page exceptions.");
 }finally{if(browser)await browser.close();server.kill();}

@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weighted routes</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style>body{font:16px system-ui;background:#101a2a;color:#e3edf6;max-width:780px;padding:16px;margin:auto}h1{font-size:1.4rem}#graph{height:300px;background:#172b42;border-radius:12px}input{width:100%;accent-color:#81e6d9}output{display:block;padding:12px;border:1px solid #53738f;border-radius:8px}p{line-height:1.5}</style>
+<h1>Which route costs least?</h1><p>All edges are directed and nonnegative. Predict the cheapest A to D route, then change the cost of C to D.</p>
+<div id="graph" role="img" aria-label="Directed graph of stations A B C D. Numeric edge list below."></div>
+<label>C to D cost: <span id="cost">1</span><input type="range" min="0" max="8" value="1" step="1" id="weight"></label>
+<output id="result" aria-live="polite">Calculating...</output>
+<p id="edges">A→B: 2 · B→D: 4 · A→C: 3 · C→D: 1 · B→C: 3</p><p>The highlighted path is calculated by Cytoscape's Dijkstra algorithm, not selected from a prewritten list. A priority queue and relaxation trace will be taught separately.</p>
+<script src="./node_modules/cytoscape/dist/cytoscape.min.js"></script>
+<script>
+const nodes=[['A',0,90],['B',110,0],['C',110,180],['D',220,90]].map(([id,x,y])=>({data:{id},position:{x,y}}));
+const edges=[['ab','A','B',2],['bd','B','D',4],['ac','A','C',3],['cd','C','D',1],['bc','B','C',3]].map(([id,source,target,cost])=>({data:{id,source,target,cost}}));
+const cy=cytoscape({container:document.querySelector('#graph'),elements:[...nodes,...edges],layout:{name:'preset',fit:true,padding:35},userZoomingEnabled:false,userPanningEnabled:false,autoungrabify:true,style:[{selector:'node',style:{'label':'data(id)','color':'#e3edf6','background-color':'#456180','text-valign':'center','font-weight':'bold'}},{selector:'edge',style:{'label':'data(cost)','color':'#e3edf6','line-color':'#7188a0','target-arrow-color':'#7188a0','target-arrow-shape':'triangle','curve-style':'bezier','width':2,'text-background-color':'#172b42','text-background-opacity':1}},{selector:'.best',style:{'line-color':'#81e6d9','target-arrow-color':'#81e6d9','width':5,'background-color':'#147d72'}}]});
+const input=document.querySelector('#weight');
+function draw(){
+ const w=Number(input.value);cy.$id('cd').data('cost',w);
+ const d=cy.elements().dijkstra({root:'#A',weight:e=>e.data('cost'),directed:true});
+ const route=d.pathTo('#D'),distance=d.distanceTo('#D');cy.elements().removeClass('best');route.addClass('best');
+ const path=route.nodes().map(n=>n.id()).join(' → ');
+ document.querySelector('#cost').textContent=w;
+ document.querySelector('#result').textContent=path+' | Total cost: '+distance;
+ document.querySelector('#edges').textContent='A→B: 2 · B→D: 4 · A→C: 3 · C→D: '+w+' · B→C: 3';
+}
+input.addEventListener('input',draw);draw();document.body.dataset.ready='true';
+</script></html>

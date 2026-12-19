@@ -107,6 +107,7 @@ function localFoundationWorld(root,s,d,discover){
   if(caption)sprintText(frame,caption,"vw-caption");
   if(kind==="trace"){const out=sprintEl("pre",m.output||"Not displayed yet","foundation-output");out.id="checkout-foundation-output";out.setAttribute("role","status");frame.append(out);}
   if(source)frame.append(sprintButton("Try real Python",()=>openCheckoutScriptLab(source)));
+  if(source&&["f-bind","f-return","e-kind"].includes(kind)&&typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF)frame.append(sprintButton("Observe real Python trace",()=>openCheckoutScriptLab(reuseObservedTrace(source))));
   if(!discover&&s.id==="functions-11")frame.append(sprintButton("Open coding transfer · Clamp a value",()=>codingOpen("ch13",false,!!d.preview)));
   prev.disabled=discover?v.scene===0:d.trace===0;next.textContent=discover?(v.scene===spec.scenes.length-1?"Trace →":"Next →"):(d.trace===spec.traceCount-1?"Practice →":"Next →");
  }

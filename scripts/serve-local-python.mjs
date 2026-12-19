@@ -3,7 +3,7 @@ import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 const allowed=new Set(["index.html","course_sandbox.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","sw.js","recovery.html",...["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"].map(f=>"runtime/"+f)]);
-for(const asset of ["binary-carry.mp4","slope.html","node_modules/jsxgraph/distrib/jsxgraphcore.js","node_modules/jsxgraph/distrib/jsxgraph.css"])allowed.add("reuse/"+asset);
+for(const asset of ["binary-carry.mp4","slope.html","node_modules/jsxgraph/distrib/jsxgraphcore.js","node_modules/jsxgraph/distrib/jsxgraph.css","graph.html","node_modules/cytoscape/dist/cytoscape.min.js"])allowed.add("reuse/"+asset);
 const types={mp4:"video/mp4",css:"text/css",html:"text/html",webmanifest:"application/manifest+json",svg:"image/svg+xml",png:"image/png",js:"text/javascript",wasm:"application/wasm",zip:"application/zip",json:"application/json"};
 const server=createServer(async(req,res)=>{
  const p=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";
