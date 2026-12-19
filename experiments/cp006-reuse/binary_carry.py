@@ -26,5 +26,5 @@ class BinaryCarry(Scene):
         self.wait(0.7)
         self.play(Transform(caption,note("Two groups of two become one group of four.")),change(2,0),carry.animate.next_to(boxes[1],DOWN,buff=0.25))
         self.wait(0.7)
-        self.play(change(1,1),FadeOut(carry),Transform(total,Text("4 = 4",font_size=37,color="#81e6d9").move_to(total)),Transform(caption,note("The value is preserved. Only its grouping changes.")))
+        self.play(change(1,1),FadeOut(carry),Transform(total,Text("3 + 1 = 4",font_size=37,color="#81e6d9").move_to(total)),Transform(caption,note("The carry preserves the new total: four.")))
         self.play(Indicate(boxes[1],color="#81e6d9")); self.wait(1.3)

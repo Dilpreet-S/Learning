@@ -12,6 +12,8 @@ try {
  await page.locator("#x").fill("-1");
  assert.deepEqual(await page.evaluate(()=>proof()),{a:[-1,1],b:[-0.75,0.5625],slope:-1.75});
  assert.match(await page.locator("#numbers").textContent(),/Tangent slope: -2.00/);
+ await page.locator("#x").fill("2");await page.locator("#h").fill("2");
+ assert.deepEqual(await page.evaluate(()=>proof()),{a:[2,4],b:[4,16],slope:6});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.deepEqual(errors,[]);
  await page.screenshot({path:"slope-mobile.png",fullPage:true});

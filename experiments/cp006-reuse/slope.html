@@ -14,8 +14,8 @@ const X=()=>Number(x.value),H=()=>Number(h.value),slope=()=>2*X()+H();
 function numbers(){document.querySelector('#xval').textContent=X();document.querySelector('#hval').textContent=H();num.textContent='Secant slope: '+slope().toFixed(2)+' | Tangent slope: '+(2*X()).toFixed(2)+' | Gap: '+H().toFixed(2);}
 numbers();
 try{
-const board=JXG.JSXGraph.initBoard('board',{boundingbox:[-4,10,5,-2],axis:true,showCopyright:false,showNavigation:false,pan:{enabled:false},zoom:{enabled:false}});
-board.create('functiongraph',[t=>t*t,-3,3],{strokeColor:'#456180',strokeWidth:3});
+const board=JXG.JSXGraph.initBoard('board',{boundingbox:[-4.5,17.5,5,-2],axis:true,showCopyright:false,showNavigation:false,pan:{enabled:false},zoom:{enabled:false}});
+board.create('functiongraph',[t=>t*t,-4,4],{strokeColor:'#456180',strokeWidth:3});
 const a=board.create('point',[X,()=>X()**2],{name:'A',fixed:true,size:4,strokeColor:'#147d72',fillColor:'#147d72'});
 const b=board.create('point',[()=>X()+H(),()=> (X()+H())**2],{name:'B',fixed:true,size:4,strokeColor:'#147d72',fillColor:'#147d72'});
 board.create('line',[a,b],{strokeColor:'#147d72',strokeWidth:3});
