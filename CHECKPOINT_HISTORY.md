@@ -12,3 +12,7 @@ Checkpoints describe evidence, decisions and remaining work. A documented plan i
 | CP-003C | Proposed | Not implemented | CNN connected prerequisite/activation benchmark. |
 
 Future work: read AGENTS.md and latest audit plus program, experience, decisions and build status. Verify actual source/deployment, record implementation/test/personal acceptance separately. Keep earlier checkpoints immutable; append new entries after significant changes.
+
+## Experimental branch evidence (2026-12-19)
+- **CP-009:** commit `31471e5`, engine run `50462202739` and integrated run `50462202802` passed. The browser validated 141 supplied reference exercises. M1/M2 educational closure remains open.
+- **CP-009A:** opted-in actual Python object-reference replay in the M1 copy lesson. See [test scope, remaining gates and mentor review](research/CP-009A_REFERENCE_REPLAY.md). Experimental only; no deployment or learner acceptance.

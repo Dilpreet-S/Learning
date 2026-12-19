@@ -138,7 +138,40 @@ try{
   }
   await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=1;i<frames;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);
-  if(title==="References, mutation and copying"){await page.getByRole("button",{name:"Use shared reference",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"[5, 4, 9] [5, 4, 9]");}
+  if(title==="References, mutation and copying"){
+   await page.getByRole("button",{name:"Use shared reference",exact:true}).click();
+   assert.equal(await page.locator("#checkout-foundation-output").textContent(),"[5, 4, 9] [5, 4, 9]");
+   await page.getByRole("button",{name:"Trace nested basket copies"}).click();
+   await ensureLocalPythonReady(page);
+   await page.getByRole("button",{name:"Run Python",exact:true}).click();
+   await page.locator("#debug-trace-event").waitFor({timeout:45000});
+   await page.getByRole("button",{name:"Last event",exact:true}).click();
+   const graph=page.locator("#debug-trace-references");
+   const bindings=await graph.locator(":scope > ul > li").allTextContents();
+   const target=name=>bindings.find(x=>x.startsWith(name+" → ")).split(" → ")[1];
+   const card=label=>graph.locator('[data-trace-object="'+label.split(" ").at(-1)+'"]');
+   assert.equal(target("original"),target("alias"));
+   assert.notEqual(target("original"),target("shallow"));
+   const child=async label=>(await card(label).locator("li").first().textContent()).split(" → ")[1];
+   const shared=await child(target("original")),deep=await child(target("separate"));
+   assert.equal(await child(target("shallow")),shared);
+   assert.notEqual(shared,deep);
+   assert.match(await card(shared).textContent(),/\[1\] → 9/);
+   assert.doesNotMatch(await card(deep).textContent(),/→ 9/);
+   assert.equal(await page.locator("#local-python-output").textContent(),"[[1, 9], [2]] [[1], [2]]");
+   await page.getByRole("button",{name:"Previous event",exact:true}).click();
+   await page.getByRole("button",{name:"Previous event",exact:true}).click();
+   assert.doesNotMatch(await card(shared).textContent(),/→ 9/);
+   assert.equal(await graph.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+   await page.locator("#debug-trace-source").fill("print(42)");
+   assert.equal(await graph.isVisible(),false);
+   await page.getByRole("button",{name:"Run Python",exact:true}).click();
+   await page.locator("#debug-trace-event").waitFor({timeout:45000});
+   assert.equal(await page.locator("#local-python-output").textContent(),"42");
+   assert.equal(await graph.count(),0);
+   await page.locator('[data-close="coding-challenge-dialog"]').click();
+   console.log("PASS: actual alias and nested copy inspection, mutation rewind, separate console, editable rerun");
+  }
   await page.getByRole("button",{name:"← Back",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"Not displayed yet");await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: loops, indexing, shared and copied list traces");
  for(const [title,expected,scenes,output] of [["Exceptions and testing","A mistake is not always a crash",15,"5\ndone"],["Modular programs","Separate responsibilities",30,"9"]]){

@@ -1,14 +1,108 @@
-// Original bounded execution recording. The learner code runs only inside the existing isolated Python runner.
-// Snapshots are actual Python trace events, not a fabricated CPU model or a live pausable debugger.
-export function pythonTraceScript(source){
+// Records real Python events in the existing isolated runner. Labels are not addresses.
+export function pythonTraceScript(source,{references=false}={}){
  if(typeof source!=="string"||source.length>4000)throw Error("Use a script of at most 4000 characters.");
- return "import sys, json, traceback\nsource = "+JSON.stringify(source)+"\nframes = []\ntruncated = False\ndef show(x):\n    if type(x) in (int,float,bool,str,type(None)):\n        try: return repr(x)[:100]\n        except Exception: return '<unavailable>'\n    if type(x) in (list,tuple,dict,set):\n        return type(x).__name__ + ' (' + str(len(x)) + ' items)'\n    return '<' + type(x).__name__[:30] + '>'\ndef trace(frame, event, arg):\n    global truncated\n    if frame.f_code.co_filename != '<learning-debug>': return None\n    if event not in ('call','line','return','exception'): return trace\n    if len(frames) >= 40:\n        truncated = True\n        return None\n    depth = 0\n    f = frame.f_back\n    while f:\n        if f.f_code.co_filename == '<learning-debug>': depth += 1\n        f = f.f_back\n    local = {k:show(v) for k,v in list(frame.f_locals.items())[:20] if not k.startswith('__')}\n    detail = show(arg) if event == 'return' else arg[0].__name__ if event == 'exception' else ''\n    frames.append({'event':event,'line':frame.f_lineno,'function':frame.f_code.co_name,'depth':depth,'locals':local,'detail':detail})\n    return trace\nerror = None\ntry:\n    program = compile(source, '<learning-debug>', 'exec')\n    sys.settrace(trace)\n    try: exec(program, {'__name__':'__main__'})\n    finally: sys.settrace(None)\nexcept Exception as exc:\n    error = type(exc).__name__ + ': ' + str(exc)[:150]\nfinally:\n    sys.settrace(None)\nprint('LEARNING_TRACE_JSON:' + json.dumps({'frames':frames,'truncated':truncated,'error':error},ensure_ascii=True,separators=(',',':')))\n";
+ return "import sys, json\nsource = "+JSON.stringify(source)+"\ninclude_refs = "+(references?"True":"False")+String.raw`
+frames = []
+truncated = False
+frame_chars = 0
+tracked = {}
+types = (list, tuple, dict)
+def show(x):
+    if type(x) in (int,float,bool,str,type(None)):
+        try: return repr(x)[:100]
+        except Exception: return '<unavailable>'
+    if type(x) in (list,tuple,dict,set):
+        return type(x).__name__ + ' (' + str(len(x)) + ' items)'
+    return '<' + type(x).__name__[:30] + '>'
+def containers(locals_items):
+    names = {}
+    nodes = {}
+    limited = False
+    def walk(x, depth):
+        nonlocal limited
+        if type(x) not in types: return show(x)[:36]
+        ident = id(x)
+        if ident not in tracked:
+            if len(tracked) >= 48:
+                limited = True
+                return '<container limit>'
+            # Keep a bounded set alive so recycled Python ids cannot join unrelated objects.
+            tracked[ident] = (str(len(tracked)+1), x)
+        label = tracked[ident][0]
+        if label in nodes: return int(label)
+        if depth >= 3 or len(nodes) >= 8:
+            limited = True
+            return type(x).__name__ + ' (not expanded)'
+        edges = []
+        nodes[label] = [type(x).__name__, edges]
+        if len(x) > 4: limited = True
+        pairs = x.items() if type(x) is dict else enumerate(x)
+        for i, (key, child) in enumerate(pairs):
+            if i == 4: break
+            edges.append([show(key)[:24], walk(child, depth+1)])
+        return int(label)
+    for name, x in locals_items:
+        if type(x) in types:
+            names[name] = walk(x, 0)
+    return [names,nodes,limited]
+def trace(frame, event, arg):
+    global truncated, frame_chars
+    if frame.f_code.co_filename != '<learning-debug>': return None
+    if event not in ('call','line','return','exception'): return trace
+    if truncated or len(frames) >= 40:
+        truncated = True
+        return None
+    depth = 0
+    f = frame.f_back
+    while f:
+        if f.f_code.co_filename == '<learning-debug>': depth += 1
+        f = f.f_back
+    values = [(k,v) for k,v in list(frame.f_locals.items())[:20] if not k.startswith('__')]
+    local = {k:show(v) for k,v in values}
+    detail = show(arg) if event == 'return' else arg[0].__name__ if event == 'exception' else ''
+    snapshot = {'event':event,'line':frame.f_lineno,'function':frame.f_code.co_name,'depth':depth,'locals':local,'detail':detail}
+    if include_refs and any(type(v) in types for _,v in values): snapshot['refs'] = containers(values)
+    frame_chars += len(json.dumps(snapshot,ensure_ascii=True,separators=(',',':'))) + 1
+    if frame_chars > 11000:
+        truncated = True
+        return None
+    frames.append(snapshot)
+    return trace
+error = None
+try:
+    program = compile(source, '<learning-debug>', 'exec')
+    sys.settrace(trace)
+    try: exec(program, {'__name__':'__main__'})
+    finally: sys.settrace(None)
+except Exception as exc:
+    error = type(exc).__name__ + ': ' + str(exc)[:150]
+finally:
+    sys.settrace(None)
+print('LEARNING_TRACE_JSON:' + json.dumps({'frames':frames,'truncated':truncated,'error':error},ensure_ascii=True,separators=(',',':')))
+`;
+}
+const PYTHON_TRACE_MARKER="LEARNING_TRACE_JSON:";
+export function pythonTraceConsole(text){
+ const lines=String(text).split("\n");
+ const last=lines.findLastIndex(x=>x.startsWith(PYTHON_TRACE_MARKER));
+ if(last>=0)lines.splice(last,1);
+ return lines.join("\n").trimEnd()||"(No console output)";
 }
 export function parsePythonTrace(text){
- const marker="LEARNING_TRACE_JSON:",line=String(text).split("\n").filter(x=>x.startsWith(marker)).at(-1);
- if(!line)throw Error("No complete trace was returned. Try a shorter script.");
- const result=JSON.parse(line.slice(marker.length));
- if(!Array.isArray(result.frames)||result.frames.length>40||typeof result.truncated!=="boolean"||!(result.error===null||typeof result.error==="string"))throw Error("Invalid trace result.");
- for(const f of result.frames){if(!["call","line","return","exception"].includes(f.event)||!Number.isInteger(f.line)||!Number.isInteger(f.depth)||f.depth<0||typeof f.function!=="string"||!f.locals||typeof f.locals!=="object"||typeof f.detail!=="string"||Object.values(f.locals).some(x=>typeof x!=="string"))throw Error("Invalid trace frame.");}
+ const line=String(text).split("\n").findLast(x=>x.startsWith(PYTHON_TRACE_MARKER));
+ if(!line)throw Error("No complete trace was returned. Try a shorter script with less console output.");
+ let result;
+ try{result=JSON.parse(line.slice(PYTHON_TRACE_MARKER.length));}catch{throw Error("The trace output was incomplete. Try fewer print statements.");}
+ if(!result||!Array.isArray(result.frames)||result.frames.length>40||typeof result.truncated!=="boolean"||!(result.error===null||typeof result.error==="string"))throw Error("Invalid trace result.");
+ const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+ for(const f of result.frames){
+  if(!f||!["call","line","return","exception"].includes(f.event)||!Number.isInteger(f.line)||!Number.isInteger(f.depth)||f.depth<0||typeof f.function!=="string"||!object(f.locals)||typeof f.detail!=="string"||Object.values(f.locals).some(x=>typeof x!=="string"))throw Error("Invalid trace frame.");
+  if(f.refs===undefined)continue;
+  if(!Array.isArray(f.refs)||f.refs.length!==3)throw Error("Invalid reference snapshot.");
+  const [names,nodes,limited]=f.refs;
+  if(!object(names)||!object(nodes)||typeof limited!=="boolean"||Object.keys(nodes).length>8)throw Error("Invalid reference snapshot.");
+  const value=x=>typeof x==="string"||(Number.isInteger(x)&&Object.hasOwn(nodes,x));
+  if(!Object.values(names).every(value)||Object.entries(nodes).some(([id,node])=>!/^[1-9]\d?$/.test(id)||!Array.isArray(node)||node.length!==2||!["list","tuple","dict"].includes(node[0])||!Array.isArray(node[1])||node[1].length>4||!node[1].every(edge=>Array.isArray(edge)&&edge.length===2&&typeof edge[0]==="string"&&value(edge[1]))))throw Error("Invalid reference snapshot.");
+ }
  return result;
 }

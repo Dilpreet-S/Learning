@@ -173,7 +173,7 @@ function frameMain(workerSource,parentOrigin){
   if(m.kind==="ready"){
    if(pending.ready)return;pending.ready=true;clearTimeout(pending.timer);pending.timer=setTimeout(()=>{closeRun();status.textContent="Execution stopped after 3 seconds.";},3000);status.textContent="Running Python…";
   }else if(m.kind==="done"||m.kind==="error"){
-   const text=typeof m.output==="string"?m.output.slice(0,16000):"";closeRun();output.textContent=text+(m.truncated?"\n[Output truncated]":"");status.textContent=m.kind==="done"?(raw?"Python finished. Compare the console with your prediction.":"Python finished. Review the visible test results."):"Python error or failed visible tests.";
+   const text=typeof m.output==="string"?m.output.slice(0,16000):"";closeRun();output.textContent=(options.formatOutput?options.formatOutput(text):text)+(m.truncated?"\n[Output truncated]":"");status.textContent=m.kind==="done"?(raw?"Python finished. Compare the console with your prediction.":"Python finished. Review the visible test results."):"Python error or failed visible tests.";
    if(typeof options.onResult==="function")options.onResult(text,m.kind);
   }
  }
