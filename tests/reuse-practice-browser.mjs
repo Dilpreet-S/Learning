@@ -11,7 +11,7 @@ try{
  browser=await chromium.launch();const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto(url);await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
  const tasks=CODING_CHALLENGES;
- assert.equal(tasks.length,50);
+ assert.equal(tasks.length,57);
  await page.getByRole("button",{name:"Coding Challenges",exact:true}).click();
  for(const [i,t] of tasks.entries()){
   if(i)await page.getByRole("button",{name:"← All coding challenges",exact:true}).click();
@@ -49,5 +49,5 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#local-python-lab button:nth-of-type(2)").disabled,{},{timeout:45000});
  assert.match(await page.locator("#local-python-output").textContent(),new RegExp("Passed "+sql.tests.length+"/"+sql.tests.length+" visible tests"));
  assert.deepEqual(errors,[]);
- console.log("PASS: 50 real browser reference exercises; mutation detection; trial no credit; SQLite cold offline reload.");
+ console.log("PASS: 57 real browser reference exercises; mutation detection; trial no credit; SQLite cold offline reload.");
 }finally{if(browser)await browser.close();server.kill();}

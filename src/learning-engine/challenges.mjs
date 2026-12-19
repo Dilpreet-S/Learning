@@ -38,7 +38,7 @@ export function challengeScript(task,source=""){
  const body=source.trim()?source:"raise NotImplementedError('Write your solution here')";
  const code="def solve("+task.args+"):\n"+body.split("\n").map(s=>"    "+s).join("\n");
  const fixture=JSON.stringify(JSON.stringify(task.tests));
- return "# Learning local coding challenge: "+task.title+"\n# "+task.prompt+"\n# Edit solve(), then run this file with Python 3. These are visible tests.\n# Run only your own trusted code locally; this is not a security sandbox.\n"+code+"\n\nimport json, copy\ntests = json.loads("+fixture+")\npassed = 0\nfor i, (args, expected) in enumerate(tests, 1):\n    original = copy.deepcopy(args)\n    try:\n        actual = solve(*args)\n        ok = actual == expected and args == original\n        if ok: passed += 1\n        print(('PASS' if ok else 'FAIL') + f' case {i}: expected {expected!r}, got {actual!r}')\n        if args != original: print('  Input mutated; this contract preserves inputs.')\n    except Exception as error:\n        print(f'FAIL case {i}: {type(error).__name__}: {error}')\nprint(f'Passed {passed}/{len(tests)} visible tests')\nraise SystemExit(0 if passed == len(tests) else 1)\n";
+ return (task.provenance?"# Adapted test fixtures: "+task.provenance.url+"\n"+"# The MIT License (MIT)\n# \n# Copyright (c) 2014, 2019, 2021 Exercism\n# \n# Permission is hereby granted, free of charge, to any person obtaining a copy\n# of this software and associated documentation files (the \"Software\"), to deal\n# in the Software without restriction, including without limitation the rights\n# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n# copies of the Software, and to permit persons to whom the Software is\n# furnished to do so, subject to the following conditions:\n# \n# The above copyright notice and this permission notice shall be included in all\n# copies or substantial portions of the Software.\n# \n# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n# SOFTWARE.\n":"")+"# Learning local coding challenge: "+task.title+"\n# "+task.prompt+"\n# Edit solve(), then run this file with Python 3. These are visible tests.\n# Run only your own trusted code locally; this is not a security sandbox.\n"+code+"\n\nimport json, copy\ntests = json.loads("+fixture+")\npassed = 0\nfor i, (args, expected) in enumerate(tests, 1):\n    original = copy.deepcopy(args)\n    try:\n        actual = solve(*args)\n        ok = actual == expected and args == original\n        if ok: passed += 1\n        print(('PASS' if ok else 'FAIL') + f' case {i}: expected {expected!r}, got {actual!r}')\n        if args != original: print('  Input mutated; this contract preserves inputs.')\n    except Exception as error:\n        print(f'FAIL case {i}: {type(error).__name__}: {error}')\nprint(f'Passed {passed}/{len(tests)} visible tests')\nraise SystemExit(0 if passed == len(tests) else 1)\n";
 }
 
 CODING_CHALLENGES.push(
@@ -63,6 +63,1118 @@ ch("ch48","ranking-47",3,"Top-ranked document IDs","Given query and equal-dimens
 ch("ch49","mcp-51",2,"Least-privilege intersection","Return sorted distinct requested string capabilities that appear in allowed.","requested, allowed","return sorted(set(requested)&set(allowed))",[[[["read","write","read"],["read"]],["read"]],[[[],["read"]],[]],[[["b","a"],["a","b"]],["a","b"]]],"Intersect two sets; never infer permission from a request.","Expected O(n+m+k log k) time, O(n+m) space."),
 ch("ch50","cache-54",3,"LRU cache hits","Given integer requests and positive capacity, simulate an initially empty least-recently-used cache. Return number of hits; refresh recency on hits.","requests, capacity","from collections import OrderedDict\ncache = OrderedDict()\nhits = 0\nfor key in requests:\n    if key in cache:\n        hits += 1\n        cache.move_to_end(key)\n    else:\n        cache[key] = None\n        if len(cache)>capacity: cache.popitem(last=False)\nreturn hits",[[[[1,2,1,3,2],2],1],[[[],1],0],[[[1,1,1],1],2]],"Track recency separately from membership.","Expected O(n) time and O(capacity) space.")
 );
+
+
+// Adapted canonical test fixtures from Exercism (MIT). Original prompts and solutions.
+/*
+The MIT License (MIT)
+
+Copyright (c) 2014, 2019, 2021 Exercism
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+CODING_CHALLENGES.push(...[
+  {
+    "id": "ch51",
+    "requires": [
+      "loops-08",
+      "operators-05"
+    ],
+    "level": 1,
+    "title": "Compare two square calculations",
+    "prompt": "For a positive integer n, subtract the sum of the squares of 1 through n from the square of their sum.",
+    "args": "n",
+    "solution": "total = 0\nsquares = 0\nfor i in range(1, n + 1):\n    total += i\n    squares += i * i\nreturn total * total - squares",
+    "tests": [
+      [
+        [
+          1
+        ],
+        0
+      ],
+      [
+        [
+          5
+        ],
+        170
+      ],
+      [
+        [
+          100
+        ],
+        25164150
+      ]
+    ],
+    "hint": "Maintain two different running totals. Squaring a total is not the same as totaling squares.",
+    "complexity": "O(n) arithmetic operations, O(1) auxiliary space (excluding integer size).",
+    "provenance": {
+      "source": "Exercism problem-specifications",
+      "url": "https://github.com/exercism/problem-specifications/blob/2d081737e4914003f1b4c83781652c4b3fa0e3f5/exercises/difference-of-squares/canonical-data.json",
+      "revision": "2d081737e4914003f1b4c83781652c4b3fa0e3f5",
+      "cases": [
+        "44f72ae6-31a7-437f-858d-2c0837adabb6",
+        "005cb2bf-a0c8-46f3-ae25-924029f8b00b",
+        "b1bf19de-9a16-41c0-a62b-1f02ecc0b036"
+      ],
+      "scope": "3 of 9 canonical cases; original prompt and solution; adapted to Learning's return-value harness",
+      "license": "MIT"
+    }
+  },
+  {
+    "id": "ch52",
+    "requires": [
+      "loops-08",
+      "collections-09",
+      "representation-03"
+    ],
+    "level": 2,
+    "title": "Digit power checksum",
+    "prompt": "Given a nonnegative integer n, let k be its decimal digit count. Return True exactly when the sum of each digit raised to k equals n. Zero has one digit.",
+    "args": "n",
+    "solution": "digits = str(n)\nk = len(digits)\nreturn sum(int(d) ** k for d in digits) == n",
+    "tests": [
+      [
+        [
+          0
+        ],
+        true
+      ],
+      [
+        [
+          5
+        ],
+        true
+      ],
+      [
+        [
+          10
+        ],
+        false
+      ],
+      [
+        [
+          153
+        ],
+        true
+      ],
+      [
+        [
+          100
+        ],
+        false
+      ],
+      [
+        [
+          9474
+        ],
+        true
+      ],
+      [
+        [
+          9475
+        ],
+        false
+      ],
+      [
+        [
+          9926315
+        ],
+        true
+      ],
+      [
+        [
+          9926314
+        ],
+        false
+      ]
+    ],
+    "hint": "Convert the number to decimal text to find its digits; convert each digit back before exponentiation.",
+    "complexity": "O(k) digit visits; large-integer exponentiation and conversions add arithmetic cost.",
+    "provenance": {
+      "source": "Exercism problem-specifications",
+      "url": "https://github.com/exercism/problem-specifications/blob/2d081737e4914003f1b4c83781652c4b3fa0e3f5/exercises/armstrong-numbers/canonical-data.json",
+      "revision": "2d081737e4914003f1b4c83781652c4b3fa0e3f5",
+      "cases": [
+        "c1ed103c-258d-45b2-be73-d8c6d9580c7b",
+        "579e8f03-9659-4b85-a1a2-d64350f6b17a",
+        "2d6db9dc-5bf8-4976-a90b-b2c2b9feba60",
+        "509c087f-e327-4113-a7d2-26a4e9d18283",
+        "7154547d-c2ce-468d-b214-4cb953b870cf",
+        "6bac5b7b-42e9-4ecb-a8b0-4832229aa103",
+        "eed4b331-af80-45b5-a80b-19c9ea444b2e",
+        "f971ced7-8d68-4758-aea1-d4194900b864",
+        "7ee45d52-5d35-4fbd-b6f1-5c8cd8a67f18"
+      ],
+      "scope": "9 of 11 canonical cases; original prompt and solution; adapted to Learning's return-value harness",
+      "license": "MIT"
+    }
+  },
+  {
+    "id": "ch53",
+    "requires": [
+      "collections-09",
+      "loops-08"
+    ],
+    "level": 2,
+    "title": "Overlapping digit windows",
+    "prompt": "Return every consecutive substring of length k from a nonempty string of decimal digits, from left to right, including duplicate substrings and leading zeros. Assume 1 <= k <= len(text).",
+    "args": "text, k",
+    "solution": "return [text[i:i+k] for i in range(len(text)-k+1)]",
+    "tests": [
+      [
+        [
+          "1",
+          1
+        ],
+        [
+          "1"
+        ]
+      ],
+      [
+        [
+          "12",
+          1
+        ],
+        [
+          "1",
+          "2"
+        ]
+      ],
+      [
+        [
+          "35",
+          2
+        ],
+        [
+          "35"
+        ]
+      ],
+      [
+        [
+          "9142",
+          2
+        ],
+        [
+          "91",
+          "14",
+          "42"
+        ]
+      ],
+      [
+        [
+          "777777",
+          3
+        ],
+        [
+          "777",
+          "777",
+          "777",
+          "777"
+        ]
+      ],
+      [
+        [
+          "918493904243",
+          5
+        ],
+        [
+          "91849",
+          "18493",
+          "84939",
+          "49390",
+          "93904",
+          "39042",
+          "90424",
+          "04243"
+        ]
+      ]
+    ],
+    "hint": "Work out how many starting positions leave exactly k characters available.",
+    "complexity": "O((n-k+1)k) time and output space.",
+    "provenance": {
+      "source": "Exercism problem-specifications",
+      "url": "https://github.com/exercism/problem-specifications/blob/2d081737e4914003f1b4c83781652c4b3fa0e3f5/exercises/series/canonical-data.json",
+      "revision": "2d081737e4914003f1b4c83781652c4b3fa0e3f5",
+      "cases": [
+        "7ae7a46a-d992-4c2a-9c15-a112d125ebad",
+        "3143b71d-f6a5-4221-aeae-619f906244d2",
+        "dbb68ff5-76c5-4ccd-895a-93dbec6d5805",
+        "19bbea47-c987-4e11-a7d1-e103442adf86",
+        "8e17148d-ba0a-4007-a07f-d7f87015d84c",
+        "bd5b085e-f612-4f81-97a8-6314258278b0"
+      ],
+      "scope": "6 of 11 canonical cases; original prompt and solution; adapted to Learning's return-value harness",
+      "license": "MIT"
+    }
+  },
+  {
+    "id": "ch54",
+    "requires": [
+      "collections-09",
+      "hashing-16"
+    ],
+    "level": 2,
+    "title": "Repeated letter detector",
+    "prompt": "Return True if a phrase contains no repeated English letters, ignoring case, spaces and hyphens. Assume the input consists only of ASCII letters, spaces and hyphens.",
+    "args": "phrase",
+    "solution": "seen = set()\nfor c in phrase.lower():\n    if c in ' -':\n        continue\n    if c in seen:\n        return False\n    seen.add(c)\nreturn True",
+    "tests": [
+      [
+        [
+          ""
+        ],
+        true
+      ],
+      [
+        [
+          "isogram"
+        ],
+        true
+      ],
+      [
+        [
+          "eleven"
+        ],
+        false
+      ],
+      [
+        [
+          "zzyzx"
+        ],
+        false
+      ],
+      [
+        [
+          "subdermatoglyphic"
+        ],
+        true
+      ],
+      [
+        [
+          "Alphabet"
+        ],
+        false
+      ],
+      [
+        [
+          "alphAbet"
+        ],
+        false
+      ],
+      [
+        [
+          "thumbscrew-japingly"
+        ],
+        true
+      ],
+      [
+        [
+          "thumbscrew-jappingly"
+        ],
+        false
+      ],
+      [
+        [
+          "six-year-old"
+        ],
+        true
+      ],
+      [
+        [
+          "Emily Jung Schwartzkopf"
+        ],
+        true
+      ],
+      [
+        [
+          "accentor"
+        ],
+        false
+      ],
+      [
+        [
+          "angola"
+        ],
+        false
+      ],
+      [
+        [
+          "up-to-date"
+        ],
+        false
+      ]
+    ],
+    "hint": "Normalize the case before checking membership. Skip separators.",
+    "complexity": "O(n) time; at most 26 stored letters, excluding the normalized string.",
+    "provenance": {
+      "source": "Exercism problem-specifications",
+      "url": "https://github.com/exercism/problem-specifications/blob/2d081737e4914003f1b4c83781652c4b3fa0e3f5/exercises/isogram/canonical-data.json",
+      "revision": "2d081737e4914003f1b4c83781652c4b3fa0e3f5",
+      "cases": [
+        "a0e97d2d-669e-47c7-8134-518a1e2c4555",
+        "9a001b50-f194-4143-bc29-2af5ec1ef652",
+        "8ddb0ca3-276e-4f8b-89da-d95d5bae78a4",
+        "6450b333-cbc2-4b24-a723-0b459b34fe18",
+        "a15ff557-dd04-4764-99e7-02cc1a385863",
+        "f1a7f6c7-a42f-4915-91d7-35b2ea11c92e",
+        "14a4f3c1-3b47-4695-b645-53d328298942",
+        "423b850c-7090-4a8a-b057-97f1cadd7c42",
+        "93dbeaa0-3c5a-45c2-8b25-428b8eacd4f2",
+        "36b30e5c-173f-49c6-a515-93a3e825553f",
+        "cdabafa0-c9f4-4c1f-b142-689c6ee17d93",
+        "5fc61048-d74e-48fd-bc34-abfc21552d4d",
+        "310ac53d-8932-47bc-bbb4-b2b94f25a83e",
+        "0d0b8644-0a1e-4a31-a432-2b3ee270d847"
+      ],
+      "scope": "14 of 14 canonical cases; original prompt and solution; adapted to Learning's return-value harness",
+      "license": "MIT"
+    }
+  },
+  {
+    "id": "ch55",
+    "requires": [
+      "representation-03",
+      "operators-05",
+      "collections-09",
+      "loops-08"
+    ],
+    "level": 2,
+    "title": "Wrap around the alphabet",
+    "prompt": "Shift each ASCII letter forward by k positions, wrapping Z to A and z to a. Preserve case and every nonletter character. k is a nonnegative integer. This is a historical cipher exercise, not secure encryption.",
+    "args": "text, k",
+    "solution": "out = []\nfor c in text:\n    if 'a' <= c <= 'z':\n        base = ord('a')\n    elif 'A' <= c <= 'Z':\n        base = ord('A')\n    else:\n        out.append(c)\n        continue\n    out.append(chr(base + (ord(c) - base + k) % 26))\nreturn ''.join(out)",
+    "tests": [
+      [
+        [
+          "a",
+          0
+        ],
+        "a"
+      ],
+      [
+        [
+          "a",
+          1
+        ],
+        "b"
+      ],
+      [
+        [
+          "a",
+          26
+        ],
+        "a"
+      ],
+      [
+        [
+          "m",
+          13
+        ],
+        "z"
+      ],
+      [
+        [
+          "n",
+          13
+        ],
+        "a"
+      ],
+      [
+        [
+          "OMG",
+          5
+        ],
+        "TRL"
+      ],
+      [
+        [
+          "O M G",
+          5
+        ],
+        "T R L"
+      ],
+      [
+        [
+          "Testing 1 2 3 testing",
+          4
+        ],
+        "Xiwxmrk 1 2 3 xiwxmrk"
+      ],
+      [
+        [
+          "Let's eat, Grandma!",
+          21
+        ],
+        "Gzo'n zvo, Bmviyhv!"
+      ],
+      [
+        [
+          "The quick brown fox jumps over the lazy dog.",
+          13
+        ],
+        "Gur dhvpx oebja sbk whzcf bire gur ynml qbt."
+      ]
+    ],
+    "hint": "Find the letter's zero-based offset using ord; wrap the offset with modulo 26 and convert back with chr.",
+    "complexity": "O(n) time and output space.",
+    "provenance": {
+      "source": "Exercism problem-specifications",
+      "url": "https://github.com/exercism/problem-specifications/blob/2d081737e4914003f1b4c83781652c4b3fa0e3f5/exercises/rotational-cipher/canonical-data.json",
+      "revision": "2d081737e4914003f1b4c83781652c4b3fa0e3f5",
+      "cases": [
+        "74e58a38-e484-43f1-9466-877a7515e10f",
+        "7ee352c6-e6b0-4930-b903-d09943ecb8f5",
+        "edf0a733-4231-4594-a5ee-46a4009ad764",
+        "e3e82cb9-2a5b-403f-9931-e43213879300",
+        "19f9eb78-e2ad-4da4-8fe3-9291d47c1709",
+        "a116aef4-225b-4da9-884f-e8023ca6408a",
+        "71b541bb-819c-4dc6-a9c3-132ef9bb737b",
+        "ef32601d-e9ef-4b29-b2b5-8971392282e6",
+        "32dd74f6-db2b-41a6-b02c-82eb4f93e549",
+        "9fb93fe6-42b0-46e6-9ec1-0bf0a062d8c9"
+      ],
+      "scope": "10 of 10 canonical cases; original prompt and solution; adapted to Learning's return-value harness",
+      "license": "MIT"
+    }
+  },
+  {
+    "id": "ch56",
+    "requires": [
+      "recursion-20",
+      "collections-09",
+      "references-10"
+    ],
+    "level": 3,
+    "title": "Flatten nested readings",
+    "prompt": "Input is a finite nested list containing integers, None, or other lists. Return a single list of integers in original traversal order, omitting None, preserving zero and duplicates. Do not modify input.",
+    "args": "items",
+    "solution": "out = []\ndef visit(xs):\n    for x in xs:\n        if isinstance(x, list):\n            visit(x)\n        elif x is not None:\n            out.append(x)\nvisit(items)\nreturn out",
+    "tests": [
+      [
+        [
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            [
+              []
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            1,
+            [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            8
+          ]
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            2,
+            [
+              [
+                2,
+                3
+              ],
+              8,
+              100,
+              4,
+              [
+                [
+                  [
+                    50
+                  ]
+                ]
+              ]
+            ],
+            -2
+          ]
+        ],
+        [
+          0,
+          2,
+          2,
+          3,
+          8,
+          100,
+          4,
+          50,
+          -2
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            [
+              2,
+              [
+                [
+                  3
+                ]
+              ],
+              [
+                4,
+                [
+                  [
+                    5
+                  ]
+                ]
+              ],
+              6,
+              7
+            ],
+            8
+          ]
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            null
+          ]
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            null,
+            null,
+            3
+          ]
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          [
+            null,
+            null,
+            3
+          ]
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            null,
+            null,
+            4
+          ]
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            null,
+            null,
+            4
+          ]
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            2,
+            [
+              [
+                2,
+                3
+              ],
+              8,
+              [
+                [
+                  100
+                ]
+              ],
+              null,
+              [
+                [
+                  null
+                ]
+              ]
+            ],
+            -2
+          ]
+        ],
+        [
+          0,
+          2,
+          2,
+          3,
+          8,
+          100,
+          -2
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            2,
+            [
+              [
+                2,
+                3
+              ],
+              8,
+              [
+                [
+                  100
+                ]
+              ],
+              null,
+              [
+                [
+                  null
+                ]
+              ]
+            ],
+            -2
+          ]
+        ],
+        [
+          0,
+          2,
+          2,
+          3,
+          8,
+          100,
+          -2
+        ]
+      ],
+      [
+        [
+          [
+            null,
+            [
+              [
+                [
+                  null
+                ]
+              ]
+            ],
+            null,
+            null,
+            [
+              [
+                null,
+                null
+              ],
+              null
+            ],
+            null
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            null,
+            [
+              [
+                [
+                  null
+                ]
+              ]
+            ],
+            null,
+            null,
+            [
+              [
+                null,
+                null
+              ],
+              null
+            ],
+            null
+          ]
+        ],
+        []
+      ]
+    ],
+    "hint": "A nested list needs the same operation as the outer list. The base case is an integer or None.",
+    "complexity": "O(number of visited entries) time, O(depth) call stack plus output.",
+    "provenance": {
+      "source": "Exercism problem-specifications",
+      "url": "https://github.com/exercism/problem-specifications/blob/2d081737e4914003f1b4c83781652c4b3fa0e3f5/exercises/flatten-array/canonical-data.json",
+      "revision": "2d081737e4914003f1b4c83781652c4b3fa0e3f5",
+      "cases": [
+        "8c71dabd-da60-422d-a290-4a571471fb14",
+        "d268b919-963c-442d-9f07-82b93f1b518c",
+        "3f15bede-c856-479e-bb71-1684b20c6a30",
+        "c84440cc-bb3a-48a6-862c-94cf23f2815d",
+        "d3d99d39-6be5-44f5-a31d-6037d92ba34f",
+        "d572bdba-c127-43ed-bdcd-6222ac83d9f7",
+        "0705a8e5-dc86-4cec-8909-150c5e54fa9c",
+        "c6cf26de-8ccd-4410-84bd-b9efd88fd2bc",
+        "bc72da10-5f55-4ada-baf3-50e4da02ec8e",
+        "382c5242-587e-4577-b8ce-a5fb51e385a1",
+        "6991836d-0d9b-4703-80a0-3f1f23eb5981",
+        "ef1d4790-1b1e-4939-a179-51ace0829dbd",
+        "dc90a09c-5376-449c-a7b3-c2d20d540069",
+        "85721643-705a-4150-93ab-7ae398e2942d",
+        "51f5d9af-8f7f-4fb5-a156-69e8282cb275"
+      ],
+      "scope": "15 of 15 canonical cases; original prompt and solution; adapted to Learning's return-value harness",
+      "license": "MIT"
+    }
+  },
+  {
+    "id": "ch57",
+    "requires": [
+      "collections-09",
+      "vectors-23",
+      "arrays-15"
+    ],
+    "level": 3,
+    "title": "Find matrix saddle points",
+    "prompt": "For a rectangular matrix of integers, find every position whose value is a maximum in its row and a minimum in its column. Return a list of [row, column] pairs using 1-based indices in row-major order. Empty matrix returns [].",
+    "args": "matrix",
+    "solution": "if not matrix or not matrix[0]:\n    return []\nrow_max = [max(row) for row in matrix]\ncol_min = [min(col) for col in zip(*matrix)]\nreturn [[i+1, j+1] for i, row in enumerate(matrix) for j, v in enumerate(row) if v == row_max[i] == col_min[j]]",
+    "tests": [
+      [
+        [
+          [
+            [
+              9,
+              8,
+              7
+            ],
+            [
+              5,
+              3,
+              2
+            ],
+            [
+              6,
+              6,
+              7
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            []
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              4,
+              5,
+              4
+            ],
+            [
+              3,
+              5,
+              5
+            ],
+            [
+              1,
+              5,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              6,
+              7,
+              8
+            ],
+            [
+              5,
+              5,
+              5
+            ],
+            [
+              7,
+              5,
+              6
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              8,
+              7,
+              9
+            ],
+            [
+              6,
+              7,
+              6
+            ],
+            [
+              3,
+              2,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            3,
+            3
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              3,
+              1,
+              3
+            ],
+            [
+              3,
+              2,
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              2
+            ],
+            [
+              1
+            ],
+            [
+              4
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              2,
+              5,
+              3,
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      ]
+    ],
+    "hint": "Compute row maxima and column minima once; then check both conditions at each position.",
+    "complexity": "O(rows * columns) time, O(rows + columns) auxiliary space plus output.",
+    "provenance": {
+      "source": "Exercism problem-specifications",
+      "url": "https://github.com/exercism/problem-specifications/blob/2d081737e4914003f1b4c83781652c4b3fa0e3f5/exercises/saddle-points/canonical-data.json",
+      "revision": "2d081737e4914003f1b4c83781652c4b3fa0e3f5",
+      "cases": [
+        "3e374e63-a2e0-4530-a39a-d53c560382bd",
+        "6b501e2b-6c1f-491f-b1bb-7f278f760534",
+        "8c27cc64-e573-4fcb-a099-f0ae863fb02f",
+        "6d1399bd-e105-40fd-a2c9-c6609507d7a3",
+        "3e81dce9-53b3-44e6-bf26-e328885fd5d1",
+        "88868621-b6f4-4837-bb8b-3fad8b25d46b",
+        "5b9499ca-fcea-4195-830a-9c4584a0ee79",
+        "ee99ccd2-a1f1-4283-ad39-f8c70f0cf594",
+        "63abf709-a84b-407f-a1b3-456638689713"
+      ],
+      "scope": "9 of 9 canonical cases; original prompt and solution; adapted to Learning's return-value harness",
+      "license": "MIT"
+    }
+  }
+]);
 
 export const CHALLENGE_LEVELS=["Beginner","Easy","Medium","Hard"];
 export function challengeDay(at=Date.now()){const d=new Date(at);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}

@@ -337,7 +337,7 @@ function codingOpen(id=null,daily=false,forceTrial=false){
   codingActive={id,trial};
   root.append(sprintButton("← All coding challenges",()=>codingOpen()));
   sprintText(root,(trial?"TRIAL · no credit · ":"")+CHALLENGE_LEVELS[t.level-1]+" · "+SPRINT_STOPS.find(s=>s.id===t.requires[0]).title,"sprint-eyebrow");
-  root.append(sprintEl("h3",t.title));sprintText(root,t.prompt);sprintText(root,"Example input: "+JSON.stringify(t.tests[0][0])+" → "+JSON.stringify(t.tests[0][1]));
+  root.append(sprintEl("h3",t.title));sprintText(root,t.prompt);if(t.provenance){const source=sprintEl("a","Adapted exercise fixtures · Exercism (MIT)");source.href=t.provenance.url;source.target="_blank";source.rel="noopener noreferrer";root.append(source);}sprintText(root,"Example input: "+JSON.stringify(t.tests[0][0])+" → "+JSON.stringify(t.tests[0][1]));
   sprintText(root,"The harness provides def solve("+t.args+"): for you. Edit the body only; return the result. Input values must remain unchanged.","muted");
   const editor=sprintEl("textarea");editor.id="coding-source";editor.rows=7;editor.maxLength=5000;editor.spellcheck=false;editor.className="sprint-code";editor.setAttribute("aria-label","Your Python solution body");editor.value=d.source;editor.placeholder="return ...";editor.oninput=()=>{d.source=editor.value;if(!trial)codingPersist();};root.append(editor);
   if(typeof mountLocalPythonLab==="function")mountLocalPythonLab(root,editor,t);
