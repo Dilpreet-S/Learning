@@ -156,7 +156,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: .ci-cache/practice-regression-ok
-          key: practice-gate-v1-${{ runner.os }}-${{ runner.arch }}-ubuntu24-node22-${{ hashFiles('src/**', '!src/learning-engine/checkout.mjs', '!src/learning-engine/representation.mjs', '!src/learning-engine/checkout-foundations.mjs', '!src/classroom/checkout-ui.mjs', '!src/classroom/representation-ui.mjs', '!src/classroom/checkout-foundations-ui.mjs', 'scripts/**', 'tests/**', 'curriculum/**', 'experiments/**', '.github/workflows/cp006-reuse.yml') }}
+          key: ${{ steps.practice-baseline.outputs.cache-primary-key }}
       - name: Targeted practice regression for unchanged practice dependencies
         if: github.event_name != 'workflow_dispatch' && !contains(github.event.head_commit.message, '[full-ci]') && steps.practice-baseline.outputs.cache-hit == 'true'
         run: |
