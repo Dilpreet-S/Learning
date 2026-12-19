@@ -5,7 +5,8 @@ function localRepresentationWorld(root,s,d,discover){
  if(!Number.isInteger(v.scene)||v.scene<0||v.scene>last)v.scene=0;
  if(!Number.isInteger(v.width)||v.width<1||v.width>8)v.width=4;
  if(!Number.isInteger(v.value)||v.value<0||v.value>=2**v.width)v.value=3%(2**v.width);
- if(!["3","A","é","₹"].includes(v.char))v.char="3";
+ if(!["3","A","é","₹","🙂"].includes(v.char))v.char="3";
+ let sample=null;
  if(!["number","text","convert"].includes(v.mode))v.mode="number";
  const p=sprintPanel(root,discover?"From counting to computing":"Trace numbers, text and conversion");
  const frame=sprintEl("div",undefined,"representation-scene");p.append(frame);
@@ -39,11 +40,38 @@ function localRepresentationWorld(root,s,d,discover){
   if(item.kind==="signal"){const on=!!v.signal;visualBox(svg,12,36,104,74,"Switch",on?"ON":"OFF",on);visualLine(svg,116,73,180,73,on);visualBox(svg,180,36,168,74,"Interpreted bit",on?1:0,on);visualText(svg,180,145,on?"High signal → 1":"Low signal → 0","vw-code");actions([[on?"Switch off":"Switch on",0]],()=>v.signal=on?0:1);}
   if(item.kind==="width"){const w=[5,7,8,16,32,64].includes(v.demoWidth)?v.demoWidth:8;const blocks=w<=8?1:w/8;for(let i=0;i<blocks;i++){const x=12+i*336/blocks;svg.append(visualSVG("rect",{x,y:35,width:336/blocks-4,height:45,rx:4,class:"vw-node vw-active"}));visualText(svg,x+(336/blocks-4)/2,62,w<=8?w:"8","vw-code");}visualText(svg,180,112,w+" bits → "+(2n**BigInt(w)).toString()+" patterns","vw-code");visualText(svg,180,151,"Unsigned max: "+(2n**BigInt(w)-1n).toString(),"vw-code");actions([5,7,8,16,32,64].map(w=>[w+" bits",w]),w=>v.demoWidth=w);}
   if(item.kind==="encoding"){visualText(svg,180,22,"Integer 3: numeric magnitude");bits(3,8,40);visualText(svg,180,99,"Character '3': assigned code 51");bits(51,8,118);visualText(svg,180,174,"32 + 16 + 2 + 1 = 51","vw-code");sprintText(frame,"The code is a convention agreed between systems. It is not a calculation that changes 3 into 51.","muted");}
-  if(item.kind==="unicode"){const m=representationEncoding(v.char);visualBox(svg,10,12,105,53,"Character",v.char,true);visualLine(svg,115,39,145,39,true);visualBox(svg,145,12,205,53,"Code point",m.hex,true);visualText(svg,180,90,"UTF-8 byte sequence");m.bytes.forEach((byte,i)=>visualBox(svg,12+i*112,105,105,48,"Byte "+(i+1),byte.toString(2).padStart(8,"0"),true));actions([["3","3"],["A","A"],["é","é"],["₹","₹"]],c=>v.char=c);}
+  if(item.kind==="unicode"){
+   const char=sample??v.char,m=representationUtf8(char);
+   const shown=/^\p{C}$/u.test(char)||/^\p{Z}$/u.test(char)?"(not visible)":char;
+   visualBox(svg,10,12,119,53,"Text sample",shown,true);visualLine(svg,129,39,150,39,true);
+   visualBox(svg,150,12,200,53,"Code point",m.hex,true);
+   visualText(svg,180,90,"UTF-8: "+m.bytes.length+(m.bytes.length===1?" byte":" bytes"));
+   m.rows.forEach((row,i)=>visualBox(svg,6+i*88,105,84,48,"Byte "+(i+1)+" · "+row.hex,row.bits,true));
+   const status=sprintEl("p",m.hex+" → "+m.rows.map(x=>x.hex).join(" ")+" ("+m.bytes.length+(m.bytes.length===1?" byte).":" bytes)."),"muted");
+   status.id="representation-utf8-result";status.tabIndex=-1;status.setAttribute("role","status");frame.append(status);
+   actions([["3","3"],["A","A"],["é","é"],["₹","₹"],["🙂","🙂"]],c=>{sample=null;v.char=c;});
+   const more=sprintEl("details",undefined,"vw-deeper");
+   more.open=sample!==null;
+   more.append(sprintEl("summary","Try another code point / see how bytes are built"));
+   const label=sprintEl("label","One code point ");const input=sprintEl("input");input.type="text";input.maxLength=12;input.autocomplete="off";input.value=sample??"";label.append(input);
+   const feedback=sprintEl("p");feedback.setAttribute("role","status");
+   function apply(){try{representationUtf8(input.value);sample=input.value;draw();$("representation-utf8-result")?.focus();}catch{feedback.textContent="Use one Unicode code point. Some visible symbols combine several code points.";} }
+   input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();apply();}};
+   more.append(label,sprintButton("Encode sample",apply),feedback);
+   sprintText(more,"Marker bits identify the start and continuation bytes. The other bits carry the code point's value.");
+   const table=sprintEl("ul");for(const [i,row] of m.rows.entries())table.append(sprintEl("li","Byte "+(i+1)+": marker "+row.prefix+" · value bits "+row.payload));
+   more.append(table);
+   sprintText(more,"Join the value bits: "+m.rows.map(x=>x.payload).join(" ")+" → "+m.point+".","muted");
+   frame.append(more,sprintButton("Check UTF-8 in Python",()=>openCheckoutScriptLab(m.code)));
+  }
   if(item.kind==="python"){const m=representationPython(3,5,v.mode);visualBox(svg,10,12,340,55,"Python instruction",m.code,true);visualLine(svg,180,67,180,96,true);visualBox(svg,80,96,200,63,"Output · "+m.type,m.output,true);actions([["Numbers","number"],["Text","text"],["Convert","convert"]],mode=>v.mode=mode);if(!discover)sprintText(frame,"Predict the result of each mode before switching. Invalid numeric text such as 'bread' cannot be converted with int().","muted");frame.append(sprintButton("Try real Python",()=>openCheckoutScriptLab(m.code)));}
   if(item.kind==="signed"){
-   const n=Number.isInteger(v.signedDemo)&&v.signedDemo>=0&&v.signedDemo<=15?v.signedDemo:15,m=representationSigned(n);
+   const n=Number.isInteger(v.signedDemo)&&v.signedDemo>=0&&v.signedDemo<=15?v.signedDemo:15,m=representationSignedWeights(n);
    bits(n,4,48);visualText(svg,180,113,"Unsigned: "+m.unsigned,"vw-code");visualText(svg,180,150,"Signed (two's complement): "+m.signed,"vw-code");
+   const comparison=sprintEl("div",undefined,"muted");comparison.id="signed-weight-comparison";comparison.setAttribute("role","status");
+   sprintText(comparison,"Unsigned weights: +8, +4, +2, +1 → "+m.unsignedExpression+" = "+m.unsigned);
+   sprintText(comparison,"Signed weights: −8, +4, +2, +1 → "+m.signedExpression+" = "+m.signed);
+   frame.append(comparison);
    const r=sprintEl("div",undefined,"sprint-actions");for(const weight of [8,4,2,1])r.append(sprintButton("Flip "+weight,()=>{v.signedDemo=n^weight;sprintPersist();draw();}));frame.append(r);
    sprintText(frame,"Try 1000 and 0111: the four-bit signed range is −8 to 7. This is a fixed-width illustration, not Python int's memory layout.");
    frame.append(sprintButton("Check in Python",()=>openCheckoutScriptLab("bits = '"+m.bits+"'\nprint(int(bits, 2))\nprint(int(bits, 2) - 16 if bits[0] == '1' else int(bits, 2))")));

@@ -43,3 +43,24 @@ export function representationPrecision(mode){
  if(mode==="cents")return {code:"print(10 + 20)\nprint(10 + 20 == 30)",output:"30\nTrue"};
  return {code:"from decimal import Decimal\nprint(Decimal('0.1') + Decimal('0.2'))\nprint(Decimal('0.1') + Decimal('0.2') == Decimal('0.3'))",output:"0.3\nTrue"};
 }
+
+// The platform encoder is authoritative. Split its output into RFC 3629
+// markers and payload for the diagram; do not implement a second codec.
+export function representationUtf8(char){
+ if(typeof char!=="string")throw Error("Enter one Unicode code point.");
+ const m=representationEncoding(char);
+ const firstPrefix=[0,1,3,4,5][m.bytes.length];
+ const rows=m.bytes.map((byte,i)=>{
+  const bits=byte.toString(2).padStart(8,"0"),width=i===0?firstPrefix:2;
+  return {bits,prefix:bits.slice(0,width),payload:bits.slice(width),hex:byte.toString(16).toUpperCase().padStart(2,"0")};
+ });
+ return {...m,rows,code:"text = chr("+m.point+")\nprint(f'U+{ord(text):04X}')\nprint(len(text))\nencoded = text.encode('utf-8')\nprint(len(encoded))\nprint(encoded.hex(' ').upper())"};
+}
+
+export function representationSignedWeights(value){
+ const m=representationSigned(value);
+ const bits=representationBits(value,4);
+ const signed=bits.map(({bit,weight},i)=>({bit,weight:i===0?-weight:weight}));
+ const expression=places=>places.filter(x=>x.bit).map(x=>x.weight).join(" + ").replaceAll("+ -","− ").replace(/^-/,"−")||"0";
+ return {...m,unsignedExpression:expression(bits),signedExpression:expression(signed)};
+}

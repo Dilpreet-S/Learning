@@ -77,3 +77,7 @@ Next: verify F2 slice and preserve existing PWA storage on update. Teach actual 
 ## CP-009B — experimental, not deployed
 - The first Loops scene now provides a concrete prerequisite for the first loop: change basket length, predict the result of a zero-based index and observe a returned price or IndexError. The next scene explicitly separates index and value. The more advanced collections lesson stays in place.
 - See [CP-009B](research/CP-009B_SEQUENCE_TO_LOOPS.md) for model/Python distinctions and a separate educational review prompt. M1 and M2 remain open; no change to public hosting or learner state.
+
+## CP-009C — experimental, not deployed
+- M1 shows the signed and unsigned calculations for the same four-bit pattern. The UTF-8 visual shows up to four bytes, editable single-code-point examples, marker versus payload bits and an executable Python comparison.
+- See [CP-009C](research/CP-009C_REPRESENTATION.md) for the review path and limitations. No learner state, hosting or scope changes.
