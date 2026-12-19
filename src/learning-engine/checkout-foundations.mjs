@@ -1605,5 +1605,352 @@ export const M1_FINAL_DEPTH={
     }
   }
 };
+Object.assign(M1_FINAL_DEPTH["modules-13"],{
+  "w-protocol-text": {
+    "title": "Developer representation versus user text",
+    "text": "repr aims to help debugging; str aims to present a readable value. Both call a method on the object when provided. The language does not require repr to be a reconstructible expression.",
+    "layout": "args",
+    "cases": [
+      {
+        "label": "Developer view",
+        "code": "class Item:\n    def __repr__(self): return 'Item(price=5)'\n    def __str__(self): return '5 cents'\nprint(repr(Item()))",
+        "output": "Item(price=5)",
+        "boxes": [
+          [
+            "object",
+            "Item"
+          ],
+          [
+            "repr",
+            "__repr__"
+          ],
+          [
+            "result",
+            "Item(price=5)"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "label": "User view",
+        "code": "class Item:\n    def __repr__(self): return 'Item(price=5)'\n    def __str__(self): return '5 cents'\nprint(str(Item()))",
+        "output": "5 cents",
+        "boxes": [
+          [
+            "object",
+            "Item"
+          ],
+          [
+            "str",
+            "__str__"
+          ],
+          [
+            "result",
+            "5 cents"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  },
+  "w-protocol-equality": {
+    "title": "Equality and hashing must agree",
+    "text": "If two hashable objects compare equal, their hashes must be equal. A frozen data class can generate value equality and hashing. A mutable value-based data class is normally unhashable so it cannot accidentally invalidate its bucket.",
+    "layout": "object",
+    "cases": [
+      {
+        "label": "Immutable value key",
+        "code": "from dataclasses import dataclass\n@dataclass(frozen=True)\nclass Key:\n    code: str\na,b = Key('A'),Key('A')\nprint(a == b, hash(a) == hash(b), len({a,b}))",
+        "output": "True True 1",
+        "boxes": [
+          [
+            "Key A",
+            "code='A'"
+          ],
+          [
+            "Key B",
+            "code='A'"
+          ],
+          [
+            "set",
+            "one equal key"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "label": "Mutable key rejected",
+        "code": "from dataclasses import dataclass\n@dataclass\nclass Key:\n    code: str\nprint(hash(Key('A')))",
+        "output": null,
+        "boxes": [
+          [
+            "Key",
+            "mutable code"
+          ],
+          [
+            "hash",
+            "not supplied"
+          ],
+          [
+            "result",
+            "TypeError"
+          ]
+        ],
+        "error": "TypeError"
+      }
+    ]
+  },
+  "w-properties": {
+    "title": "Protect an attribute with a property",
+    "text": "A property lets normal attribute syntax invoke access logic. A setter can enforce a contract before storing the value. It is not a security boundary; Python's underscore names are a convention.",
+    "layout": "map",
+    "cases": [
+      {
+        "label": "Valid update",
+        "code": "class Item:\n    def __init__(self): self._price = 0\n    @property\n    def price(self): return self._price\n    @price.setter\n    def price(self, n):\n        if n < 0: raise ValueError('negative')\n        self._price = n\nx = Item(); x.price = 5\nprint(x.price)",
+        "output": "5",
+        "boxes": [
+          [
+            "assignment",
+            "price=5"
+          ],
+          [
+            "setter",
+            "validate"
+          ],
+          [
+            "stored",
+            "5"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "label": "Invalid update",
+        "code": "class Item:\n    def __init__(self): self._price = 0\n    @property\n    def price(self): return self._price\n    @price.setter\n    def price(self, n):\n        if n < 0: raise ValueError('negative')\n        self._price = n\nx = Item(); x.price = -1",
+        "output": null,
+        "boxes": [
+          [
+            "assignment",
+            "price=-1"
+          ],
+          [
+            "setter",
+            "reject"
+          ],
+          [
+            "stored",
+            "unchanged"
+          ]
+        ],
+        "error": "ValueError"
+      }
+    ]
+  },
+  "w-mro": {
+    "title": "Method lookup in a class hierarchy",
+    "text": "Python's method resolution order (MRO) determines where a method is found. super() continues lookup along that order. Multiple inheritance is not simply an arbitrary parent search; choose composition when a shared interface is enough.",
+    "layout": "scope",
+    "cases": [
+      {
+        "label": "Diamond order",
+        "code": "class A: pass\nclass B(A): pass\nclass C(A): pass\nclass D(B,C): pass\nprint([c.__name__ for c in D.__mro__])",
+        "output": "['D', 'B', 'C', 'A', 'object']",
+        "boxes": [
+          [
+            "D",
+            "starts lookup"
+          ],
+          [
+            "B",
+            "first parent"
+          ],
+          [
+            "C",
+            "second parent"
+          ],
+          [
+            "A → object",
+            "shared base"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "label": "Cooperative super",
+        "code": "class A:\n    def label(self): return 'A'\nclass B(A):\n    def label(self): return 'B' + super().label()\nclass C(A):\n    def label(self): return 'C' + super().label()\nclass D(B,C): pass\nprint(D().label())",
+        "output": "BCA",
+        "boxes": [
+          [
+            "D",
+            "inherits B"
+          ],
+          [
+            "B",
+            "super → C"
+          ],
+          [
+            "C",
+            "super → A"
+          ],
+          [
+            "result",
+            "BCA"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  },
+  "w-contextmanager": {
+    "title": "The context manager protocol",
+    "text": "with invokes __enter__ and later __exit__. If the body raises, exit receives the exception type, value and traceback. A truthy return from exit suppresses the exception; return False to allow propagation.",
+    "layout": "scope",
+    "cases": [
+      {
+        "label": "Propagate error",
+        "code": "class Resource:\n    def __enter__(self): print('enter'); return self\n    def __exit__(self,t,v,tb): print(t.__name__ if t else 'exit'); return False\ntry:\n    with Resource(): raise ValueError('bad')\nexcept ValueError: print('caught')",
+        "output": "enter\nValueError\ncaught",
+        "boxes": [
+          [
+            "enter",
+            "resource"
+          ],
+          [
+            "body",
+            "ValueError"
+          ],
+          [
+            "exit",
+            "False"
+          ],
+          [
+            "outer",
+            "caught"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "label": "Suppress intentionally",
+        "code": "class Resource:\n    def __enter__(self): print('enter'); return self\n    def __exit__(self,t,v,tb): print(t.__name__ if t else 'exit'); return True\nwith Resource(): raise ValueError('bad')\nprint('continued')",
+        "output": "enter\nValueError\ncontinued",
+        "boxes": [
+          [
+            "enter",
+            "resource"
+          ],
+          [
+            "body",
+            "ValueError"
+          ],
+          [
+            "exit",
+            "True"
+          ],
+          [
+            "caller",
+            "continued"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  },
+  "w-gc": {
+    "title": "References and cyclic garbage collection",
+    "text": "CPython uses reference counting plus cyclic collection. A weak reference observes lifetime without owning the target. Two objects may reference each other yet be unreachable; cyclic collection can reclaim them. Exact counts and collection timing are implementation-dependent.",
+    "layout": "object",
+    "cases": [
+      {
+        "label": "Extra strong reference",
+        "code": "import sys\nx = []\nbefore = sys.getrefcount(x)\ny = x\nprint(sys.getrefcount(x) == before + 1)",
+        "output": "True",
+        "boxes": [
+          [
+            "x",
+            "list"
+          ],
+          [
+            "y",
+            "same list"
+          ],
+          [
+            "CPython",
+            "count rises"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "label": "Unreachable cycle",
+        "code": "import gc, weakref\nclass Node: pass\na = Node(); b = Node(); a.other = b; b.other = a\nw = weakref.ref(a)\nprint(w() is not None)\ndel a,b\ngc.collect()\nprint(w() is None)",
+        "output": "True\nTrue",
+        "boxes": [
+          [
+            "node A",
+            "ref to B"
+          ],
+          [
+            "node B",
+            "ref to A"
+          ],
+          [
+            "after collect",
+            "weak ref gone"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  },
+  "w-disprofile": {
+    "title": "Measure operations and inspect bytecode",
+    "text": "dis inspects compiled CPython instructions; instruction names and offsets can change by version. Count calls or iterations before interpreting timings. A timer observes one run, not an asymptotic proof. In our browser, CPython runs in WebAssembly.",
+    "layout": "map",
+    "cases": [
+      {
+        "label": "Inspect compilation",
+        "code": "import dis\ncode = compile('x = 3 + y', '<example>', 'exec')\nprint(len(list(dis.get_instructions(code))) > 0)",
+        "output": "True",
+        "boxes": [
+          [
+            "source",
+            "x = 3 + y"
+          ],
+          [
+            "compile",
+            "code object"
+          ],
+          [
+            "dis",
+            "instructions"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "label": "Count before timing",
+        "code": "from time import perf_counter\nstart = perf_counter()\nvisits = sum(1 for _ in range(4) for _ in range(4))\nelapsed = perf_counter() - start\nprint(visits, elapsed >= 0)",
+        "output": "16 True",
+        "boxes": [
+          [
+            "input",
+            "4 × 4"
+          ],
+          [
+            "counter",
+            "16 visits"
+          ],
+          [
+            "timer",
+            "one measurement"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  }
+});
 for(const [id,group] of Object.entries(M1_FINAL_DEPTH))for(const [kind,scene] of Object.entries(group))CHECKOUT_FOUNDATIONS[id].scenes.push([scene.title,scene.text,kind]);
 export function m1FinalExample(id,kind,variant=0){const scene=M1_FINAL_DEPTH[id]?.[kind];if(!scene||!Number.isInteger(variant)||variant<0)throw Error('Invalid depth example');return {...scene,...scene.cases[variant%scene.cases.length]};}

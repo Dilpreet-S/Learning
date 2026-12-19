@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";import {spawn} from "node:child_process";import {once} from "node:events";import {chromium} from "playwright";import {M2_SCENES,m2Experiment} from "../src/learning-engine/m2-depth.mjs";import {M2_TRANSFER_TASKS} from "../src/learning-engine/m1-transfer.mjs";import {SPRINT_STOPS} from "../src/learning-engine/sprint.mjs";import {ensureLocalPythonReady} from "./local-python-ready.mjs";
 const server=spawn(process.execPath,["scripts/serve-local-python.mjs"],{env:{...process.env,PORT:"0"},stdio:["ignore","pipe","inherit"]});let browser;
 try{
- const [data]=await once(server.stdout,"data"),url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url);browser=await chromium.launch();const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const [data]=await once(server.stdout,"data"),url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url);browser=await chromium.launch();const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on("pageerror",e=>{errors.push(e.message);console.log("PAGE ERROR",e.message);});
  await page.goto(url);await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
  for(const [topic,scenes] of Object.entries(M2_SCENES)){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
@@ -17,6 +17,10 @@ try{
     assert.equal(await page.locator("#m2-expected").textContent(),"Expected console: "+m2Experiment(topic,kind,v).output);
     const rewind=page.getByRole("button",{name:"Rewind",exact:true});if(await rewind.isEnabled())await rewind.click();
    }
+   if(["merge-sort","quick-sort","path","trie","union-find"].includes(kind)){
+    const custom={"merge-sort":[9,1,9,-1],"quick-sort":[3,3,3],"path":[0,5],"trie":"dog","union-find":[[0,1],[1,2]]}[kind];
+    await page.getByText("Change the input",{exact:true}).click();await page.locator("#m2-custom-input").fill(kind==="trie"?custom:JSON.stringify(custom));await page.getByRole("button",{name:"Apply custom input",exact:true}).click();await page.getByRole("button",{name:"Last step",exact:true}).click();assert.equal(await page.locator("#m2-expected").textContent(),"Expected console: "+m2Experiment(topic,kind,0,custom).output);
+   }
    if(i<scenes.length-1)await page.getByRole("button",{name:"Next concept →",exact:true}).click();
   }
   await page.getByRole("button",{name:"Trace →",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/SCENE 1/);
@@ -28,5 +32,5 @@ try{
   }
   await page.getByRole("button",{name:"Exit trial"}).click();
  }
- assert.deepEqual(errors,[]);console.log("PASS: 39 M2 experiments (78 cases) and 39 complete-script references via real browser Python, trial no credit.");
+ assert.deepEqual(errors,[]);console.log("PASS: 44 M2 experiments (88 preset cases plus five custom inputs) and 44 complete-script references via real browser Python, trial no credit.");
 }finally{if(browser)await browser.close();server.kill();}

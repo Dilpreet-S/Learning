@@ -5,31 +5,43 @@ function m2World(root,s,d,discover){
  if(v.variant!==0&&v.variant!==1)v.variant=0;
  const p=sprintPanel(root,discover?"Build intuition":"Trace the mechanism"),body=sprintEl("div",undefined,"representation-scene");p.append(body);
  function draw(){
-  body.replaceChildren();const [kind,title,explain]=list[v.scene],m=m2Experiment(s.id,kind,v.variant);
+  body.replaceChildren();const [kind,title,explain]=list[v.scene],m=m2Experiment(s.id,kind,v.variant,v.custom??null);
   v.frame=Math.max(0,Math.min(m.frames.length-1,Number.isInteger(v.frame)?v.frame:0));const f=m.frames[v.frame];
   body.append(sprintEl("small","SCENE "+(v.scene+1)+" / "+list.length+" · STEP "+(v.frame+1)+" / "+m.frames.length,"sprint-eyebrow"),sprintEl("h3",title));sprintText(body,explain);
   const canvas=sprintEl("div",undefined,"vw-canvas");body.append(canvas);m2Draw(canvas,f.view,title);
   const caption=sprintEl("p",f.caption,"vw-caption");caption.id="m2-step-caption";body.append(caption);
   const controls=sprintEl("div",undefined,"sprint-actions");
   function button(label,fn,disabled=false){const b=sprintButton(label,()=>{fn();sprintPersist();draw();});b.disabled=disabled;controls.append(b);}
-  button("Case A",()=>{v.variant=0;v.frame=0;});button("Case B",()=>{v.variant=1;v.frame=0;});button("Rewind",()=>v.frame=0,v.frame===0);button("Previous step",()=>v.frame--,v.frame===0);button("Next step",()=>v.frame++,v.frame===m.frames.length-1);button("Last step",()=>v.frame=m.frames.length-1,v.frame===m.frames.length-1);
+  button("Case A",()=>{v.variant=0;v.frame=0;v.custom=null;});button("Case B",()=>{v.variant=1;v.frame=0;v.custom=null;});button("Rewind",()=>v.frame=0,v.frame===0);button("Previous step",()=>v.frame--,v.frame===0);button("Next step",()=>v.frame++,v.frame===m.frames.length-1);button("Last step",()=>v.frame=m.frames.length-1,v.frame===m.frames.length-1);
   body.append(controls);
+  if(["merge-sort","quick-sort","path","trie","union-find"].includes(kind)){
+   const details=sprintEl("details");details.append(sprintEl("summary","Change the input"));
+   const input=sprintEl("input");input.type="text";input.maxLength=100;input.id="m2-custom-input";input.setAttribute("aria-label","Custom experiment input");
+   input.value=v.custom==null?({"merge-sort":"[8,3,5,1]","quick-sort":"[8,3,5,1]","path":"[0,1,2,3,4]","trie":"car","union-find":"[[0,1],[2,3],[0,2]]"}[kind]):kind==="trie"?v.custom:JSON.stringify(v.custom);
+   sprintText(details,kind==="path"?"Choose undirected edge IDs: 0 A-B, 1 A-C, 2 B-D, 3 C-D, 4 D-E, 5 B-E. Enter a JSON list.":kind==="union-find"?"Enter a JSON list of pairs with node IDs 0–5.":kind==="trie"?"Enter a lowercase word or prefix.":"Enter a JSON array of at most eight integers (-99 to 99).","muted");
+   const msg=sprintEl("p");msg.setAttribute("role","status");
+   details.append(input,sprintButton("Apply custom input",()=>{try{const value=kind==="trie"?input.value:JSON.parse(input.value);m2Experiment(s.id,kind,v.variant,value);v.custom=value;v.frame=0;sprintPersist();draw();}catch(e){msg.textContent=e.message;}}),msg);body.append(details);
+  }
   const code=sprintEl("div",undefined,"foundation-code sprint-code");m.code.split("\n").forEach((line,i)=>{const el=sprintEl("div",undefined,"foundation-line"+(i===f.line?" active":""));el.append(sprintEl("small",String(i+1)),sprintEl("span",line));code.append(el);});body.append(code);
   sprintText(body,"Semantic snapshots and illustrative source highlight, not live interpreter events. Run the complete program to verify output.","muted");
   const out=sprintEl("pre",v.frame===m.frames.length-1?"Expected console: "+m.output:"Predict the result before the final step.","foundation-output");out.id="m2-expected";body.append(out);
   body.append(sprintButton("Try real Python",()=>openCheckoutScriptLab(m.code)));
   const nav=sprintEl("div",undefined,"sprint-actions");
-  button("Previous concept",()=>{v.scene--;v.frame=0;v.variant=0;},v.scene===0);
-  nav.append(sprintButton(v.scene===list.length-1?(discover?"Trace →":"Practice →"):"Next concept →",()=>{if(v.scene===list.length-1){v.scene=0;v.frame=0;v.variant=0;d.trace=0;sprintMove(discover?1:2);}else{v.scene++;v.frame=0;v.variant=0;sprintPersist();draw();}},"primary"));body.append(nav);
+  button("Previous concept",()=>{v.scene--;v.frame=0;v.variant=0;v.custom=null;},v.scene===0);
+  nav.append(sprintButton(v.scene===list.length-1?(discover?"Trace →":"Practice →"):"Next concept →",()=>{if(v.scene===list.length-1){v.scene=0;v.frame=0;v.variant=0;v.custom=null;d.trace=0;sprintMove(discover?1:2);}else{v.scene++;v.frame=0;v.variant=0;v.custom=null;sprintPersist();draw();}},"primary"));body.append(nav);
  }
  draw();
 }
 function m2Draw(root,view,title){
- const h=view.type==="rows"?Math.max(226,Math.ceil(view.items.length/2)*57+35):226,svg=visualCanvas(root,title,h);
+ const h=view.type==="sort-tree"?Math.max(226,(1+Math.max(...view.nodes.map(n=>n.depth)))*58+35):view.type==="rows"?Math.max(226,Math.ceil(view.items.length/2)*57+35):226,svg=visualCanvas(root,title,h);
  const text=(x,y,t)=>visualText(svg,x,y,t,"vw-code"),box=(x,y,w,h,l,val,on)=>visualBox(svg,x,y,w,h,l,val,on);
  const line=(x,y,x2,y2,on)=>visualLine(svg,x,y,x2,y2,on);
  const items=view.items||[],active=view.active||[];
- if(view.type==="array"){
+ if(view.type==="sort-tree"){
+  const pos={};for(const depth of [...new Set(view.nodes.map(n=>n.depth))]){const group=view.nodes.filter(n=>n.depth===depth);group.forEach((n,i)=>pos[n.id]=[(i+.5)*360/group.length,10+depth*58,Math.min(155,340/group.length)]);}
+  for(const [a,b] of view.edges){const p=pos[a],q=pos[b];line(p[0],p[1]+42,q[0],q[1],active.includes(a)||active.includes(b));}
+  view.nodes.forEach(n=>{const [x,y,w]=pos[n.id];box(x-w/2,y,w,42,n.status,n.values.join(",")||"∅",active.includes(n.id));});
+ }else if(view.type==="array"){
   const cols=Math.min(8,Math.max(1,items.length)),w=336/cols;
   if(!items.length)text(180,70,"Empty");
   items.forEach((x,i)=>{const c=i%cols,r=Math.floor(i/cols);box(12+c*w,20+r*58,w-4,52,String(i),x,active.includes(i));});
@@ -50,7 +62,9 @@ function m2Draw(root,view,title){
   text(180,199,"n="+view.n+" · linear "+view.counts[0]+" · pairs "+view.counts[1]);text(180,217,"halving steps "+view.counts[2]);return;
  }else if(view.type==="graph"){
   const positions=view.positions??Object.fromEntries(view.nodes.map((n,i)=>[n,[50+((i%3)*125),45+Math.floor(i/3)*85]]));
-  for(const [a,b] of view.edges){const p=positions[a],q=positions[b];if(!p||!q)continue;const dx=q[0]-p[0],dy=q[1]-p[1],dist=Math.hypot(dx,dy)||1;if(["Explore breadth by breadth","Follow a path, then backtrack","Find disconnected regions"].includes(title)){svg.append(visualSVG("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"currentColor","stroke-opacity":".6","stroke-width":2}));}else line(p[0]+19*dx/dist,p[1]+19*dy/dist,q[0]-19*dx/dist,q[1]-19*dy/dist,active.includes(a)||active.includes(b));}
+  for(const [a,b] of view.edges){const p=positions[a],q=positions[b];if(!p||!q)continue;const dx=q[0]-p[0],dy=q[1]-p[1],dist=Math.hypot(dx,dy)||1;if(["Explore breadth by breadth","Follow a path, then backtrack","Find disconnected regions","Recover a shortest route"].includes(title)){svg.append(visualSVG("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"currentColor","stroke-opacity":".6","stroke-width":2}));}else line(p[0]+19*dx/dist,p[1]+19*dy/dist,q[0]-19*dx/dist,q[1]-19*dy/dist,active.includes(a)||active.includes(b));}
+  for(const [a,b] of view.predecessors??[]){const p=positions[a],q=positions[b],dx=q[0]-p[0],dy=q[1]-p[1],dist=Math.hypot(dx,dy)||1;line(p[0]+21*dx/dist,p[1]+21*dy/dist,q[0]-21*dx/dist,q[1]-21*dy/dist,true);}
+  for(let i=1;i<(view.path??[]).length;i++){const p=positions[view.path[i-1]],q=positions[view.path[i]];svg.append(visualSVG("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"#81e6d9","stroke-width":6,"stroke-opacity":".8"}));}
   view.nodes.forEach((n,i)=>{const [x,y]=positions[n];svg.append(visualSVG("circle",{cx:x,cy:y,r:20,class:"vw-node"+((active.includes(n)||view.seen?.includes(n))?" vw-active":"")}));text(x,y+4,view.nodeLabels?.[i]??n);});
  }else if(view.type==="vectors"){
   const px=x=>180+x*26,py=y=>106-y*26;

@@ -26,6 +26,17 @@ try{
   await page.getByRole("button",{name:"Explain",exact:true}).click();
   for(const t of M1_TRANSFER_TASKS.filter(x=>x.topic===id)){
    await page.locator("#m1-transfer-select").selectOption(t.id);
+   if(t===M1_TRANSFER_TASKS[0]){
+    await page.getByRole("button",{name:"Check concept recall",exact:true}).click();
+    assert.match(await page.locator("#coding-challenge-content").textContent(),/TRIAL · no credit/);
+    await page.getByRole("textbox",{name:"Predicted console output",exact:true}).fill("5");
+    await page.getByRole("combobox",{name:"Choose the mechanism",exact:true}).selectOption({label:t.why});
+    await page.getByRole("combobox",{name:"Confidence before feedback",exact:true}).selectOption("4");
+    await page.getByRole("button",{name:"Check recall",exact:true}).click();
+    await page.getByText("Output: correct · mechanism: correct · 2/2",{exact:true}).waitFor();
+    await page.getByText("Not recorded.",{exact:true}).waitFor();
+    await page.locator('[data-close="coding-challenge-dialog"]').click();
+   }
    await page.getByRole("button",{name:"Open script transfer",exact:true}).click();
    assert.match(await page.locator("#coding-challenge-content").textContent(),/TRIAL · no credit/);
    await ensureLocalPythonReady(page);

@@ -1,0 +1,14 @@
+// Original bounded execution recording. The learner code runs only inside the existing isolated Python runner.
+// Snapshots are actual Python trace events, not a fabricated CPU model or a live pausable debugger.
+export function pythonTraceScript(source){
+ if(typeof source!=="string"||source.length>4000)throw Error("Use a script of at most 4000 characters.");
+ return "import sys, json, traceback\nsource = "+JSON.stringify(source)+"\nframes = []\ntruncated = False\ndef show(x):\n    if type(x) in (int,float,bool,str,type(None)):\n        try: return repr(x)[:100]\n        except Exception: return '<unavailable>'\n    if type(x) in (list,tuple,dict,set):\n        return type(x).__name__ + ' (' + str(len(x)) + ' items)'\n    return '<' + type(x).__name__[:30] + '>'\ndef trace(frame, event, arg):\n    global truncated\n    if frame.f_code.co_filename != '<learning-debug>': return None\n    if event not in ('call','line','return','exception'): return trace\n    if len(frames) >= 40:\n        truncated = True\n        return None\n    depth = 0\n    f = frame.f_back\n    while f:\n        if f.f_code.co_filename == '<learning-debug>': depth += 1\n        f = f.f_back\n    local = {k:show(v) for k,v in list(frame.f_locals.items())[:20] if not k.startswith('__')}\n    detail = show(arg) if event == 'return' else arg[0].__name__ if event == 'exception' else ''\n    frames.append({'event':event,'line':frame.f_lineno,'function':frame.f_code.co_name,'depth':depth,'locals':local,'detail':detail})\n    return trace\nerror = None\ntry:\n    program = compile(source, '<learning-debug>', 'exec')\n    sys.settrace(trace)\n    try: exec(program, {'__name__':'__main__'})\n    finally: sys.settrace(None)\nexcept Exception as exc:\n    error = type(exc).__name__ + ': ' + str(exc)[:150]\nfinally:\n    sys.settrace(None)\nprint('LEARNING_TRACE_JSON:' + json.dumps({'frames':frames,'truncated':truncated,'error':error},ensure_ascii=True,separators=(',',':')))\n";
+}
+export function parsePythonTrace(text){
+ const marker="LEARNING_TRACE_JSON:",line=String(text).split("\n").filter(x=>x.startsWith(marker)).at(-1);
+ if(!line)throw Error("No complete trace was returned. Try a shorter script.");
+ const result=JSON.parse(line.slice(marker.length));
+ if(!Array.isArray(result.frames)||result.frames.length>40||typeof result.truncated!=="boolean"||!(result.error===null||typeof result.error==="string"))throw Error("Invalid trace result.");
+ for(const f of result.frames){if(!["call","line","return","exception"].includes(f.event)||!Number.isInteger(f.line)||!Number.isInteger(f.depth)||f.depth<0||typeof f.function!=="string"||!f.locals||typeof f.locals!=="object"||typeof f.detail!=="string"||Object.values(f.locals).some(x=>typeof x!=="string"))throw Error("Invalid trace frame.");}
+ return result;
+}

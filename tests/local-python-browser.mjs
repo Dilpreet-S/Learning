@@ -141,7 +141,7 @@ try{
   if(title==="References, mutation and copying"){await page.getByRole("button",{name:"Use shared reference",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"[5, 4, 9] [5, 4, 9]");}
   await page.getByRole("button",{name:"← Back",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"Not displayed yet");await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: loops, indexing, shared and copied list traces");
- for(const [title,expected,scenes,output] of [["Exceptions and testing","A mistake is not always a crash",15,"5\ndone"],["Modular programs","Separate responsibilities",23,"9"]]){
+ for(const [title,expected,scenes,output] of [["Exceptions and testing","A mistake is not always a crash",15,"5\ndone"],["Modular programs","Separate responsibilities",30,"9"]]){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
   const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="w4"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
   await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));

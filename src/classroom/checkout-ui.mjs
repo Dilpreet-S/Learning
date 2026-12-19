@@ -66,6 +66,7 @@ function openCheckoutScriptLab(source=""){
  sprintText(root,"Try a Python script. Predict the console output first, then run it. This is formative practice, not automatic credit.");
  const editor=sprintEl("textarea");editor.id="checkout-script-editor";editor.rows=5;editor.maxLength=12000;editor.spellcheck=false;editor.className="sprint-code";editor.value=source;editor.setAttribute("aria-label","Python script");root.append(editor);
  mountLocalPythonLab(root,editor,{id:"checkout-script"});
+ root.append(sprintButton("Record and replay actual Python events",()=>openPythonTraceLab(editor.value)));
  if(!$("coding-challenge-dialog").open)$("coding-challenge-dialog").showModal();
 }
 

@@ -3187,6 +3187,244 @@ export const M2_TRANSFER_TASKS=[
     "priority": "P0"
   }
 ];
+M2_TRANSFER_TASKS.push(...[
+  {
+    "id": "m2-search-sort-19.merge-sort",
+    "child": "search-sort-19.merge-sort",
+    "topic": "search-sort-19",
+    "title": "Sort records with a stable recursive merge",
+    "prompt": "Given integer items, implement recursive merge sort without calling sorted or sort. Print the sorted list. Explain the splitting and merging costs.",
+    "solution": "def sort(a):\n    if len(a) <= 1: return a[:]\n    m = len(a)//2\n    left, right = sort(a[:m]), sort(a[m:])\n    i = j = 0\n    out = []\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]\nprint(sort(items))",
+    "tests": [
+      [
+        {
+          "items": [
+            7,
+            -1,
+            3,
+            3
+          ]
+        },
+        "[-1, 3, 3, 7]"
+      ],
+      [
+        {
+          "items": []
+        },
+        "[]"
+      ],
+      [
+        {
+          "items": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        },
+        "[1, 2, 3, 4, 5]"
+      ]
+    ],
+    "trap": "Merge two halves without sorting either half.",
+    "why": "Merge requires sorted runs, so recursively solve both halves before combining.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-search-sort-19.quick-sort",
+    "child": "search-sort-19.quick-sort",
+    "topic": "search-sort-19",
+    "title": "Sort using three-way partitioning",
+    "prompt": "Given integer items, implement recursive quicksort using smaller/equal/larger partitions. Print all values in ascending order, preserving duplicates.",
+    "solution": "def sort(a):\n    if len(a) <= 1: return a[:]\n    pivot = a[len(a)//2]\n    lo = [x for x in a if x < pivot]\n    eq = [x for x in a if x == pivot]\n    hi = [x for x in a if x > pivot]\n    return sort(lo) + eq + sort(hi)\nprint(sort(items))",
+    "tests": [
+      [
+        {
+          "items": [
+            2,
+            2,
+            1,
+            4
+          ]
+        },
+        "[1, 2, 2, 4]"
+      ],
+      [
+        {
+          "items": []
+        },
+        "[]"
+      ],
+      [
+        {
+          "items": [
+            3,
+            3,
+            3
+          ]
+        },
+        "[3, 3, 3]"
+      ]
+    ],
+    "trap": "Recurse on partitions containing all values equal to the pivot.",
+    "why": "Remove the equal group from further recursive calls so every recursive subproblem shrinks.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-trees-21.trie",
+    "child": "trees-21.trie",
+    "topic": "trees-21",
+    "title": "Build and query a trie",
+    "prompt": "Given lowercase words and query, insert each into a trie and print whether query is a complete stored word. Empty strings are allowed. Do not use membership in words as the algorithm.",
+    "solution": "root = {}\nfor word in words:\n    node = root\n    for ch in word: node = node.setdefault(ch,{})\n    node['#'] = True\nnode = root\nfor ch in query:\n    if ch not in node:\n        node = {}; break\n    node = node[ch]\nprint('#' in node)",
+    "tests": [
+      [
+        {
+          "words": [
+            "car",
+            "cat",
+            "dog"
+          ],
+          "query": "car"
+        },
+        "True"
+      ],
+      [
+        {
+          "words": [
+            ""
+          ],
+          "query": ""
+        },
+        "True"
+      ],
+      [
+        {
+          "words": [
+            "cart"
+          ],
+          "query": "car"
+        },
+        "False"
+      ]
+    ],
+    "trap": "Accept any reachable prefix as a complete word.",
+    "why": "A terminal flag distinguishes stored words from prefixes.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-trees-21.union-find",
+    "child": "trees-21.union-find",
+    "topic": "trees-21",
+    "title": "Query connectivity after unions",
+    "prompt": "Given n positive, edges as pairs of indices and a,b valid indices, use disjoint-set union by size and path compression. Print whether a and b are connected.",
+    "solution": "parent = list(range(n)); size = [1]*n\ndef find(x):\n    if parent[x] != x: parent[x] = find(parent[x])\n    return parent[x]\nfor a1,b1 in edges:\n    x,y = find(a1),find(b1)\n    if x == y: continue\n    if size[x] < size[y]: x,y = y,x\n    parent[y] = x; size[x] += size[y]\nprint(find(a) == find(b))",
+    "tests": [
+      [
+        {
+          "n": 5,
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "a": 0,
+          "b": 3
+        },
+        "True"
+      ],
+      [
+        {
+          "n": 1,
+          "edges": [],
+          "a": 0,
+          "b": 0
+        },
+        "True"
+      ],
+      [
+        {
+          "n": 4,
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "a": 0,
+          "b": 3
+        },
+        "False"
+      ]
+    ],
+    "trap": "Compare direct parent indices without finding the roots.",
+    "why": "Two nodes belong to the same component exactly when their roots agree.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-graphs-22.path",
+    "child": "graphs-22.path",
+    "topic": "graphs-22",
+    "title": "Return a shortest unweighted path",
+    "prompt": "Given adjacency lists and start,target, use BFS and predecessor reconstruction. Print the vertex list from start to target or [] if unreachable. Use neighbor list order to resolve ties.",
+    "solution": "from collections import deque\nq = deque([start]); prev = {start:None}\nwhile q:\n    x = q.popleft()\n    if x == target: break\n    for y in adj[x]:\n        if y not in prev:\n            prev[y] = x; q.append(y)\npath = []\nif target in prev:\n    x = target\n    while x is not None:\n        path.append(x); x = prev[x]\nprint(path[::-1])",
+    "tests": [
+      [
+        {
+          "adj": {
+            "A": [
+              "B",
+              "C"
+            ],
+            "B": [
+              "D"
+            ],
+            "C": [
+              "D"
+            ],
+            "D": []
+          },
+          "start": "A",
+          "target": "D"
+        },
+        "['A', 'B', 'D']"
+      ],
+      [
+        {
+          "adj": {
+            "A": []
+          },
+          "start": "A",
+          "target": "A"
+        },
+        "['A']"
+      ],
+      [
+        {
+          "adj": {
+            "A": [],
+            "B": []
+          },
+          "start": "A",
+          "target": "B"
+        },
+        "[]"
+      ]
+    ],
+    "trap": "Use the full BFS visit order as the route.",
+    "why": "Visit order is not a path; reconstruct the connected predecessor chain.",
+    "priority": "P0"
+  }
+]);
 export function m1TransferScript(task,source=""){
  if(![...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].some(t=>t.id===task.id))throw Error("Unknown transfer");
  const body=source.trim()?source:"raise NotImplementedError('Write your script here')";

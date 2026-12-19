@@ -221,8 +221,10 @@ export const M2_SCENES={
     ]
   ]
 };
-export function m2Experiment(topic,kind,variant=0){
+for(const [id,scenes] of Object.entries({"search-sort-19":[["merge-sort","Split, sort and merge","Split until runs have at most one element; merge sorted children. Ties choose the left run. Each level merges at most n elements, and there are logarithmically many levels. This implementation uses O(n) peak auxiliary array space."],["quick-sort","Partition around a pivot","Group smaller, equal and larger values, then recursively sort smaller and larger groups. Balanced partitions give O(n log n) work; unbalanced partitions can give O(n²). This version uses extra lists."]],"trees-21":[["trie","Shared prefixes","Follow one edge per character. A terminal marker distinguishes a stored word from a mere prefix; lookup is proportional to word length with efficient child lookup."],["union-find","Connect disjoint sets","Find follows parent links to a root. Union by size joins smaller root to larger; path compression shortens future searches. Connectivity is not shortest-path routing."]],"graphs-22":[["path","Recover a shortest route","Record a predecessor at first BFS discovery. Follow links backward from the destination, then reverse. A destination never discovered is unreachable. Neighbor order resolves ties."]]}))M2_SCENES[id].push(...scenes);
+export function m2Experiment(topic,kind,variant=0,custom=null){
  if(!M2_SCENES[topic]?.some(s=>s[0]===kind)||!Number.isInteger(variant)||variant<0||variant>1)throw Error("Invalid M2 experiment");
+ if(["merge-sort","quick-sort","path","trie","union-find"].includes(kind))return m2ClosureExperiment(kind,variant,custom);
  const v=variant,frames=[];
  const py=x=>JSON.stringify(x).replace(/\bnull\b/g,"None").replace(/\btrue\b/g,"True").replace(/\bfalse\b/g,"False");
  const repr=x=>Array.isArray(x)?"["+x.map(repr).join(", ")+"]":typeof x==="string"?"'"+x+"'":x===null?"None":typeof x==="boolean"?x?"True":"False":String(x);
@@ -259,7 +261,7 @@ export function m2Experiment(topic,kind,variant=0){
  case "vector":case "dot":case "matrix":case "matrix-product":{const a=v?[-1,2]:[2,1],b=[1,2];if(kind==="vector"){const c=a.map((x,i)=>x+b[i]);frame("Vectors originate at zero.",{type:"vectors",arrows:[{a:[0,0],b:a,label:"a"},{a:[0,0],b:b,label:"b"}],extra:"a="+repr(a)+" b="+repr(b)});frame("Move b to the tip of a; the resultant is a+b.",{type:"vectors",arrows:[{a:[0,0],b:a,label:"a"},{a:a,b:c,label:"b"},{a:[0,0],b:c,label:"a+b"}],extra:"result "+repr(c)},1);code="a, b = "+py(a)+", "+py(b)+"\nprint([x+y for x,y in zip(a,b)])";output=repr(c);}else if(kind==="dot"){const q=a[0]*b[0]+a[1]*b[1],scale=q/5,p=b.map(x=>x*scale);frame("Multiply matching coordinates.",rows([["x term",a[0]+" × "+b[0]+" = "+a[0]*b[0]],["y term",a[1]+" × "+b[1]+" = "+a[1]*b[1]]],"sum "+q),1);frame("Project a onto the direction b.",{type:"vectors",arrows:[{a:[0,0],b:a,label:"a"},{a:[0,0],b:b,label:"b"},{a:[0,0],b:p,label:"proj"}],extra:"dot "+q+"; scale "+scale},2);code="a, b = "+py(a)+", "+py(b)+"\ndot = sum(x*y for x,y in zip(a,b))\nprint(dot)";output=q;}else if(kind==="matrix"){const A=v?[[0,-1],[1,0]]:[[2,1],[0,1]],r=A.map(row=>row.reduce((t,x,i)=>t+x*a[i],0));frame("Original basis and input.",{type:"vectors",arrows:[{a:[0,0],b:[1,0],label:"e1"},{a:[0,0],b:[0,1],label:"e2"},{a:[0,0],b:a,label:"x"}],extra:"input "+repr(a)});frame("Columns of A are transformed basis vectors.",{type:"vectors",arrows:[{a:[0,0],b:[A[0][0],A[1][0]],label:"Ae1"},{a:[0,0],b:[A[0][1],A[1][1]],label:"Ae2"},{a:[0,0],b:r,label:"Ax"}],extra:"A="+repr(A)+" → "+repr(r)},2);code="A, x = "+py(A)+", "+py(a)+"\nprint([sum(v*w for v,w in zip(row,x)) for row in A])";output=repr(r);}else{const A=[[1,1],[0,1]],B=[[2,0],[0,1]],left=v?B:A,right=v?A:B,r=left.map(row=>right[0].map((_,j)=>row.reduce((t,x,k)=>t+x*right[k][j],0)));for(let i=0;i<2;i++)for(let j=0;j<2;j++)frame("Row "+i+" of left times column "+j+" of right.",rows([["left row",repr(left[i])],["right column",repr(right.map(a=>a[j]))],["cell "+i+","+j,r[i][j]]],"order "+(v?"B × A":"A × B")),2);code="A, B = "+py(left)+", "+py(right)+"\nprint([[sum(A[i][k]*B[k][j] for k in range(2)) for j in range(2)] for i in range(2)])";output=repr(r);}break;}
  case "sample":{const items=v?[1,0,1,1,0,0,0,0]:[1,0,1,1];let count=0;for(let i=0;i<items.length;i++){count+=items[i];frame("Include every observation in the denominator.",bars([["event",count],["not event",i+1-count]],"observed "+(i+1)+" · proportion "+count+"/"+(i+1)),2);}code="items = "+py(items)+"\nprint(sum(items), len(items))";output=count+" "+items.length;break;}
  case "conditional":{const records=[[1,1],[1,0],[0,1],[1,1],[1,0],[0,0]],selected=records.filter(x=>x[v?0:1]===1),both=selected.filter(x=>x[v?1:0]===1).length;frame("Each pair records A and B.",rows(records.map((x,i)=>["case "+(i+1),"A="+x[0]+" B="+x[1]]),"all observations"));frame("Restrict denominator to "+(v?"A":"B")+".",bars([["both",both],["condition only",selected.length-both]],"conditional fraction "+both+"/"+selected.length),2);code="rows = "+py(records)+"\nselected = [r for r in rows if r["+ (v?0:1)+"] == 1]\nprint(sum(r["+(v?1:0)+"] for r in selected), len(selected))";output=both+" "+selected.length;break;}
- case "variance":{const a=v?[1,5,9]:[3,5,7],mean=5,ss=0;frame("Mean is the balance point: 5.",bars(a.map((x,i)=>["x"+i,x]),"mean 5"));for(let i=0;i<a.length;i++){ss+=(a[i]-mean)**2;frame("Square deviation "+(a[i]-mean)+".",bars(a.map((x,j)=>["d²"+j,(x-mean)**2]),"partial squared sum "+ss),2);}frame("Population variance divides by n; sample variance by n-1.",rows([["sum squared",ss],["population denominator",a.length],["sample denominator",a.length-1]]),3);code="a = "+py(a)+"\nmean = sum(a)/len(a)\nss = sum((x-mean)**2 for x in a)\nprint(round(ss/len(a), 4), round(ss/(len(a)-1), 4))";output=String(Number((ss/a.length).toFixed(4)))+" "+(Number.isInteger(ss/(a.length-1))?(ss/(a.length-1)).toFixed(1):String(Number((ss/(a.length-1)).toFixed(4))));break;}
+ case "variance":{const a=v?[1,5,9]:[3,5,7],mean=5;let ss=0;frame("Mean is the balance point: 5.",bars(a.map((x,i)=>["x"+i,x]),"mean 5"));for(let i=0;i<a.length;i++){ss+=(a[i]-mean)**2;frame("Square deviation "+(a[i]-mean)+".",bars(a.map((x,j)=>["d²"+j,(x-mean)**2]),"partial squared sum "+ss),2);}frame("Population variance divides by n; sample variance by n-1.",rows([["sum squared",ss],["population denominator",a.length],["sample denominator",a.length-1]]),3);code="a = "+py(a)+"\nmean = sum(a)/len(a)\nss = sum((x-mean)**2 for x in a)\nprint(round(ss/len(a), 4), round(ss/(len(a)-1), 4))";output=String(Number((ss/a.length).toFixed(4)))+" "+(Number.isInteger(ss/(a.length-1))?(ss/(a.length-1)).toFixed(1):String(Number((ss/(a.length-1)).toFixed(4))));break;}
  case "expectation":{const a=v?[[0,1],[10,3]]:[[0,2],[10,2]],den=4,contrib=a.map(([x,w])=>x*w),sum=contrib.reduce((a,b)=>a+b,0);frame("Four equally weighted outcomes summarized by counts.",bars(a.map(([x,w])=>["outcome "+x,w]),"total weight 4"));frame("Multiply outcomes by weights, add, divide by 4.",bars(a.map(([x,w])=>["term "+x,x*w]),"weighted numerator "+sum),2);code="items = "+py(a)+"\nprint(sum(x*w for x,w in items)/4)";output=Number.isInteger(sum/4)?(sum/4).toFixed(1):String(sum/4);break;}
  case "sampling":{const ns=[4,16,v?256:64];for(const n of ns)frame("Under an independent fair-coin model, standard error shrinks as 1/sqrt(n).",bars(ns.map(k=>["n="+k,0.5/Math.sqrt(k)]),"n="+n+" · standard error "+0.5/Math.sqrt(n)),1);code="from math import sqrt\nprint([0.5/sqrt(n) for n in "+py(ns)+"])";output=repr(ns.map(n=>0.5/Math.sqrt(n)));break;}
  case "pair":{const a=v?[3,3]:[2,5,1,8],target=v?6:9,seen=new Map();let out=[];for(let i=0;i<a.length;i++){const x=a[i],need=target-x;frame("Before adding "+x+", look for earlier "+need+".",arr(a,[i],"seen "+[...seen.keys()].join(", ")+" · need "+need),4);if(seen.has(need)){out=[seen.get(need),i];break;}seen.set(x,i);}frame("Result uses distinct indices.",arr(a,out,"indices "+repr(out)),7);code="a, target = "+py(a)+", "+target+"\nseen, out = {}, []\nfor i,x in enumerate(a):\n    need = target-x\n    if need in seen:\n        out = [seen[need],i]; break\n    seen[x] = i\nprint(out)";output=repr(out);break;}
@@ -268,4 +270,67 @@ export function m2Experiment(topic,kind,variant=0){
  }
  if(!frames.length)throw Error("No frames");
  return finish(code,output);
+}
+
+export function m2ClosureExperiment(kind,v,custom=null){
+ const frames=[],snap=(caption,view,line=0)=>frames.push({caption,view:JSON.parse(JSON.stringify(view)),line});
+ const repr=x=>Array.isArray(x)?"["+x.map(repr).join(", ")+"]":x===null?"None":typeof x==="string"?"'"+x+"'":typeof x==="boolean"?x?"True":"False":String(x);
+ let code,output;
+ if(kind==="merge-sort"||kind==="quick-sort"){
+  const input=custom===null?(v?[4,4,1,3,0]:[8,3,5,1]):custom;
+  if(!Array.isArray(input)||input.length>8||!input.every(x=>Number.isInteger(x)&&Math.abs(x)<=99))throw Error("Use up to eight integers between -99 and 99.");
+  const nodes=[],edges=[];
+  const draw=(id,caption,extra,line)=>snap(caption,{type:"sort-tree",nodes,edges,active:[id],extra},line);
+  function sort(a,depth=0,parent=null){
+   const id=nodes.length,node={id,depth,values:[...a],status:"input"};nodes.push(node);if(parent!==null)edges.push([parent,id]);
+   draw(id,"Enter sort with "+repr(a),"depth "+depth,1);
+   if(a.length<=1){node.status="sorted";draw(id,"Base case returns directly.","return "+repr(a),1);return [...a];}
+   let result;
+   if(kind==="merge-sort"){
+    const mid=Math.floor(a.length/2);draw(id,"Split at index "+mid+".",repr(a.slice(0,mid))+" | "+repr(a.slice(mid)),2);
+    const left=sort(a.slice(0,mid),depth+1,id),right=sort(a.slice(mid),depth+1,id);
+    result=[];let i=0,j=0;node.status="merging";node.values=[];
+    while(i<left.length||j<right.length){const l=j===right.length||(i<left.length&&left[i]<=right[j]);result.push(l?left[i++]:right[j++]);node.values=[...result];draw(id,"Take "+result.at(-1)+" from "+(l?"left":"right")+" run.","left "+repr(left.slice(i))+" · right "+repr(right.slice(j)),7);}
+   }else{
+    const pivot=a[Math.floor(a.length/2)],lo=[],eq=[],hi=[];
+    for(const x of a){(x<pivot?lo:x===pivot?eq:hi).push(x);draw(id,"Compare "+x+" to pivot "+pivot+".","< "+repr(lo)+" = "+repr(eq)+" > "+repr(hi),3);}
+    result=[...sort(lo,depth+1,id),...eq,...sort(hi,depth+1,id)];
+   }
+   node.status="sorted";node.values=result;draw(id,"Return sorted run "+repr(result)+".","unwind",kind==="merge-sort"?10:6);return result;
+  }
+  output=repr(sort(input));
+  code="def sort(a):\n    if len(a) <= 1: return a[:]\n"+(kind==="merge-sort"?"    mid = len(a)//2\n    left, right = sort(a[:mid]), sort(a[mid:])\n    i = j = 0\n    out = []\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else: out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]":"    pivot = a[len(a)//2]\n    lo = [x for x in a if x < pivot]\n    eq = [x for x in a if x == pivot]\n    hi = [x for x in a if x > pivot]\n    return sort(lo) + eq + sort(hi)")+"\nprint(sort("+repr(input)+"))";
+ }else if(kind==="path"){
+  const nodes=["A","B","C","D","E"],options=[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["B","E"]],ids=custom===null?(v?[0,1,2,3]:[0,1,2,3,4]):custom;
+  if(!Array.isArray(ids)||ids.some(i=>!Number.isInteger(i)||i<0||i>=options.length)||new Set(ids).size!==ids.length)throw Error("Choose distinct edge IDs 0–5.");
+  const edges=options.filter((_,i)=>ids.includes(i)),adj=Object.fromEntries(nodes.map(n=>[n,[]]));for(const [a,b] of edges){adj[a].push(b);adj[b].push(a);}
+  const queue=["A"],prev={A:null},path=[];
+  const draw=(caption,current,line)=>snap(caption,{type:"graph",nodes,edges,active:current?[current]:[],seen:Object.keys(prev),extra:"frontier: "+queue.join(", "),positions:{A:[45,75],B:[145,30],C:[145,125],D:[245,75],E:[315,145]},predecessors:Object.entries(prev).filter(x=>x[1]!==null).map(([a,b])=>[b,a]),path},line);
+  draw("Start from A; destination E.","A",2);
+  while(queue.length){const x=queue.shift();draw("Remove "+x+" from the FIFO frontier.",x,4);if(x==="E")break;for(const y of adj[x])if(!Object.hasOwn(prev,y)){prev[y]=x;queue.push(y);draw("Discover "+y+" and store predecessor "+x+".",y,8);}}
+  if(Object.hasOwn(prev,"E"))for(let x="E";x!==null;x=prev[x]){path.unshift(x);draw("Walk backward to "+x+".",x,13);}
+  draw(path.length?"Recovered shortest path.":"Destination is unreachable.",null,14);output=repr(path);
+  code="from collections import deque\nadj = {"+nodes.map(n=>repr(n)+":"+repr(adj[n])).join(",")+"}\nq = deque(['A']); prev = {'A': None}\nwhile q:\n    x = q.popleft()\n    if x == 'E': break\n    for y in adj[x]:\n        if y not in prev:\n            prev[y] = x; q.append(y)\npath = []\nif 'E' in prev:\n    x = 'E'\n    while x is not None:\n        path.append(x); x = prev[x]\nprint(path[::-1])";
+ }else if(kind==="trie"){
+  const words=["cat","car","dog"],query=custom===null?(v?"ca":"car"):custom;
+  if(typeof query!=="string"||!/^[a-z]{0,8}$/.test(query))throw Error("Enter up to eight lowercase letters.");
+  const nodes=["root"],edges=[],ends=new Set(),positions={root:[180,20],c:[80,65],d:[280,65],ca:[80,110],do:[280,110],cat:[35,160],car:[130,160],dog:[280,160]};
+  const draw=(caption,active,extra)=>snap(caption,{type:"graph",nodes,edges,active,seen:[...ends],extra,positions,nodeLabels:nodes.map(n=>n==="root"?"root":n.at(-1)+(ends.has(n)?" ✓":""))},3);
+  for(const w of words){let p="root";for(let i=1;i<=w.length;i++){const n=w.slice(0,i);if(!nodes.includes(n)){nodes.push(n);edges.push([p,n]);draw("Create edge for "+n.at(-1)+".",[n],"insert "+w);}p=n;}ends.add(w);draw("Mark terminal word.",[w],"stored "+w);}
+  let prefix="",found=true;for(const ch of query){prefix+=ch;if(!nodes.includes(prefix)){found=false;draw("Missing edge "+ch+".",[],"query "+query);break;}draw("Follow "+ch+".",[prefix],"query "+query);}
+  found=found&&ends.has(prefix);draw(found?"Terminal marker found.":"Not a complete stored word.",nodes.includes(prefix)?[prefix]:[],"result "+found);output=repr(found);
+  code="root = {}\nfor word in "+repr(words)+":\n    node = root\n    for ch in word: node = node.setdefault(ch, {})\n    node['#'] = True\nnode = root\nfor ch in "+repr(query)+":\n    if ch not in node:\n        node = {}; break\n    node = node[ch]\nprint('#' in node)";
+ }else if(kind==="union-find"){
+  const operations=custom===null?(v?[[0,1],[2,3],[1,3]]:[[0,1],[2,3],[0,2],[4,5]]):custom;
+  if(!Array.isArray(operations)||operations.length>8||!operations.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isInteger(x)&&x>=0&&x<6)))throw Error("Use up to eight pairs of node IDs 0–5.");
+  const nodes=[0,1,2,3,4,5],parent=[...nodes],size=nodes.map(()=>1);
+  const draw=(caption,active)=>{const levels={};for(const x of nodes){let d=0,r=x;while(parent[r]!==r){r=parent[r];d++;}(levels[d]??=[]).push(x);}
+   const positions={};for(const [d,xs] of Object.entries(levels))xs.forEach((x,i)=>positions[x]=[(i+.5)*360/xs.length,25+Number(d)*57]);
+   snap(caption,{type:"graph",nodes,edges:nodes.filter(x=>parent[x]!==x).map(x=>[x,parent[x]]),active,seen:nodes.filter(x=>parent[x]===x),extra:"parents "+repr(parent),positions},2);};
+  function find(x){if(parent[x]!==x){parent[x]=find(parent[x]);draw("Compress the path from "+x+".",[x,parent[x]]);}return parent[x];}
+  draw("Six separate groups.",[]);for(const [a,b] of operations){let x=find(a),y=find(b);if(x===y){draw("Already connected.",[x]);continue;}if(size[x]<size[y])[x,y]=[y,x];parent[y]=x;size[x]+=size[y];draw("Attach root "+y+" under "+x+".",[x,y]);}
+  const roots=nodes.map(find);draw("Same root means same component.",[]);output=repr(roots);
+  code="parent = list(range(6)); size = [1]*6\ndef find(x):\n    if parent[x] != x: parent[x] = find(parent[x])\n    return parent[x]\nfor a,b in "+repr(operations)+":\n    x,y = find(a),find(b)\n    if x == y: continue\n    if size[x] < size[y]: x,y = y,x\n    parent[y] = x; size[x] += size[y]\nprint([find(x) for x in range(6)])";
+ }else throw Error("Unknown closure scene");
+ return {code,output,frames};
 }

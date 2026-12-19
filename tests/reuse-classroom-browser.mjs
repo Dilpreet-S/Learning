@@ -63,6 +63,21 @@ try{
  await observed(/RETURN \| add_fee .* -> 7/);
  await page.getByRole("button",{name:"Print only",exact:true}).click();
  await observed(/RETURN \| add_fee .* -> None/);
+ await page.getByRole("button",{name:"Inspect actual execution",exact:true}).click();
+ await page.locator("#debug-trace-source").fill("def f(x):\n    y = x + 2\n    return y\nprint(f(3))");
+ await ensureLocalPythonReady(page);await page.getByRole("button",{name:"Run Python",exact:true}).click();
+ await page.locator("#debug-trace-event").waitFor({state:"visible",timeout:45000});
+ assert.match(await page.locator("#debug-trace-event").textContent(),/Event 1 \/ /);
+ await page.getByRole("button",{name:"Last event",exact:true}).click();
+ assert.match(await page.locator("#debug-trace-event").textContent(),/return/);
+ await page.getByRole("button",{name:"First event",exact:true}).click();
+ assert.match(await page.locator("#debug-trace-event").textContent(),/Event 1 \/ /);
+ await page.locator("#debug-trace-source").fill("def f():\n    return 1/0\nf()");
+ await page.getByRole("button",{name:"Run Python",exact:true}).click();
+ await page.getByText("Execution error: ZeroDivisionError: division by zero",{exact:true}).waitFor({timeout:45000});
+ await page.locator('[data-close="coding-challenge-dialog"]').click();
+ console.log("PASS: editable actual execution replay, rewind, captured exception.");
+
  assert.deepEqual(errors,[]);
  console.log("PASS: actual pinned Pyodide call and return events from function lesson, including None for print-only.");
  console.log("PASS: original Manim clip loads inside representation lesson; sandboxed real JSXGraph loads on demand inside loss lesson, numeric input updates, no page exceptions.");

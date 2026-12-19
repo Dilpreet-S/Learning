@@ -29,6 +29,7 @@ function m1TransferPanel(root,s,d){
    box.append(a,conf,reveal,feedback);drill.append(box);
   });holder.append(drill);
   holder.append(sprintButton("Open script transfer",()=>openM1Transfer(task,d,draft),"primary"));
+  holder.append(sprintButton("Check concept recall",()=>openDepthRecall(task,"initial",!!d.preview)));
   sprintText(holder,d.preview?"Trial: drafts and results are not recorded.":"Script draft stays on this device; test results do not grant mastery or new completion automatically.","muted");
  }
  select.onchange=()=>{render();sprintPersist();};render();

@@ -2,7 +2,7 @@
 // validated CP-003A proof at d64e2c4d4306b205403b3ab0dacfe21f9fe46bf3; consolidate after pilot acceptance.
 let localPythonLabCleanup=()=>{};
 function localPythonChallengeSupported(task){return task.id==="ch13"||task.id==="checkout-script"||(typeof M1_TRANSFER_TASKS!=="undefined"&&[...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].some(t=>t.id===task.id))||(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&CODING_CHALLENGES.some(t=>t.id===task.id));}
-function mountLocalPythonLab(root,editor,task){
+function mountLocalPythonLab(root,editor,task,options={}){
  localPythonLabCleanup();
  if(!localPythonChallengeSupported(task))return;
  const raw=task.id==="checkout-script";
@@ -151,7 +151,7 @@ function frameMain(workerSource,parentOrigin){
  function run(){
   if(disposed||pending||!assets)return;
   // Reuse the existing visible-test contract, not the reference solution.
-  const source=raw?editor.value:transfer?m1TransferScript(task,editor.value):challengeScript(task,editor.value);
+  let source;try{source=options.transform?options.transform(editor.value):raw?editor.value:transfer?m1TransferScript(task,editor.value):challengeScript(task,editor.value);}catch(e){status.textContent=e.message;return;}
   // Keep CLI exit semantics out of the browser. A failed suite is an ordinary Python error.
   const ending="raise SystemExit(0 if passed == len(tests) else 1)\n";
   if(!raw&&!source.endsWith(ending)){status.textContent="Unexpected test harness.";return;}
@@ -174,6 +174,7 @@ function frameMain(workerSource,parentOrigin){
    if(pending.ready)return;pending.ready=true;clearTimeout(pending.timer);pending.timer=setTimeout(()=>{closeRun();status.textContent="Execution stopped after 3 seconds.";},3000);status.textContent="Running Python…";
   }else if(m.kind==="done"||m.kind==="error"){
    const text=typeof m.output==="string"?m.output.slice(0,16000):"";closeRun();output.textContent=text+(m.truncated?"\n[Output truncated]":"");status.textContent=m.kind==="done"?(raw?"Python finished. Compare the console with your prediction.":"Python finished. Review the visible test results."):"Python error or failed visible tests.";
+   if(typeof options.onResult==="function")options.onResult(text,m.kind);
   }
  }
  function dispose(){disposed=true;closeRun();assets=null;removeEventListener("message",receive);dialog.removeEventListener("close",dispose);}
