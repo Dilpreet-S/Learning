@@ -160,6 +160,7 @@ function foundationWorld(root,s,d,discover){
 }
 
 function visualWorld(root,s,d,discover=false){
+ if(s.id==="representation-03"&&typeof localRepresentationWorld==="function"){localRepresentationWorld(root,s,d,discover);return;}
  if((s.id==="computation-01"||s.id==="execution-02")&&typeof localCheckoutWorld==="function"){localCheckoutWorld(root,s,d,discover);return;}
  if(s.id==="functions-11"&&typeof localFunctionsWorld==="function"){localFunctionsWorld(root,s,d,discover);return;}
  if(foundationUnit(s.id)){foundationWorld(root,s,d,discover);return;}

@@ -5,7 +5,7 @@ export const CHECKOUT_CHAPTER={
  steps:{
  "computation-01":{question:"How does a checkout know what to charge?",context:"You scan bread and milk. Before the checkout can calculate anything, it needs to know which result you want.",takeaway:"Inputs + the correct rule produce the requested output.",next:"Now turn the rule into Python instructions."},
  "execution-02":{question:"How does Python turn two prices into a bill?",context:"The total rule is ready. We need a program that displays the bill, then shows the milk price separately so we can verify it.",takeaway:"Evaluate an expression first; print displays its value.",next:"Next, the scanner supplies text instead of numbers. How can the same-looking digits behave differently?"},
- "representation-03":{question:"Why do the same digits sometimes behave differently?"}
+ "representation-03":{question:"How does a checkout understand numbers and text?",context:"The checkout received two prices as text. To understand the mistake, go back to how humans and computers represent information.",takeaway:"The encoding represents characters; Python types determine operations.",next:"Give values meaningful names so a checkout can reuse them."}
  }
 };
 export function checkoutGoal(a,b,rule){

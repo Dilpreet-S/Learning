@@ -57,6 +57,16 @@ try{
  await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});assert.equal(await page.locator("#local-python-output").textContent(),"425\n175\n");
  await page.locator('[data-close="coding-challenge-dialog"]').click();await page.getByRole("button",{name:"Exit trial"}).click();
  console.log("PASS: checkout goal, evaluation/console trace, rewind, script execution without function wrapper");
+ if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+ await page.getByRole("button",{name:/Numbers, text and representation/}).click();assert.match(await page.locator(".representation-scene").textContent(),/Before the scanner/);
+ for(let i=0;i<3;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();
+ await page.getByRole("button",{name:"Toggle bit 4",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/Value = 7/);
+ for(let i=0;i<5;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/code 51/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"é",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/11000011/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Text",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/35/);
+ await page.getByRole("button",{name:"Trace →",exact:true}).click();for(let i=0;i<3;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),false);
+ await page.getByRole("textbox",{name:"Binary recall answer"}).fill("5");await page.getByRole("button",{name:"Check recall"}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),true);
+ await page.getByRole("button",{name:"Exit trial"}).click();console.log("PASS: sequential foundations, bit toggles, character codes, UTF-8, Python types and formative recall");
  await open(page,true);
  if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
