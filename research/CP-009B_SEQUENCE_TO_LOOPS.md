@@ -1,0 +1,11 @@
+# CP-009B — M1 sequence-to-loop bridge
+
+**Gap.** The course order put the full collections lesson after loops, yet loop experiments referred to positions and used range and enumerate. Moving the whole collections lesson earlier would put comprehensions before iteration. Instead, use the existing first scene of Loops and accumulation for the prerequisite: an ordered basket, its length, zero-based positions and invalid access. No lesson/scene indices, scores, prerequisites for existing topics, or persisted evidence formats changed. The later collections lesson still develops negative indexing, slicing, mutation and other types.
+
+**Review path.** Open Month 1 → Loops and accumulation. On the first card, predict the result of reading position 2, then position 3 in a three-item basket. Change the basket to empty and predict position 0. Run the three-line example when needed. There is no loop in that example. Go to the next scene and step once to compare the position (0) with the value (first price). The loop takes values directly even though the visual labels their positions.
+
+**Scope.** This teaches the underlying prerequisite before use. It is not a new high-stakes gate, a changed curriculum milestone, or evidence of mastery. Only the 0–3 index range is taught here; the later collections lesson explains negative positions. The visual is a teaching model checked against native Python; Try real Python executes the program. No change to runner, deployment, personal-state access, or costs.
+
+**Independent review.** Use a new context, such as three station codes rather than prices. Ask the student to predict the final valid index, explain why length itself is invalid, and decide when to iterate over values rather than work with positions. Revisit on another day with an empty or single-item sequence. Record first answer before feedback.
+
+**Validation.** Tests cover combinations of first-price values, list lengths and nonnegative index choices against native CPython. The browser path checks feedback reset, valid versus invalid bounds, the empty-list error in real Pyodide, and transition to a stepping loop. Physical phone and educational review remain independent of GitHub CI. M1/M2 closure and public release remain open.

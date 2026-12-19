@@ -62,8 +62,35 @@ function localFoundationWorld(root,s,d,discover){
   else if(["branch","ifelse","boundary"].includes(kind)){const strict=kind==="boundary"&&v.variant===1,pass=strict?v.n>5:v.n>=5;branchGraph(pass,3,strict);source="count = "+v.n+"\nif count "+(strict?">":">=")+" 5:\n    print('DISCOUNT')\nelse:\n    print('REGULAR')\nprint('RECEIPT')";range("Item count");if(kind==="boundary")action(strict?"Use >=":"Use >",()=>v.variant=strict?0:1);}
   else if(kind==="indent"){const outer=v.n>=5,inner=outer&&v.member;box(10,8,160,52,"count >= 5",outer?"True":"False",true);arrow(90,60,90,83,outer);box(10,83,160,52,"member",outer?(v.member?"True":"False"):"Not checked",outer);arrow(170,109,195,109,inner);box(195,83,155,52,"print MEMBER",inner?"Run":"Skip",inner);arrow(90,135,90,170,outer);arrow(272,135,272,170,inner);box(10,170,340,54,"Outside both blocks","print RECEIPT",true);source="if "+v.n+" >= 5:\n    if "+(v.member?"True":"False")+":\n        print('MEMBER')\nprint('RECEIPT')";caption="Output: "+(inner?"MEMBER, then ":"")+"RECEIPT.";range("Item count");action(v.member?"Membership valid":"Membership invalid",()=>v.member=!v.member);}
   else if(kind==="elif"||kind==="independent"){const independent=kind==="independent"&&v.variant===1;const first=v.n>=10,second=v.n>=5&&(independent||!first);box(20,15,150,65,"count >= 10",first?"Run":"Skip",first);box(190,15,150,65,"count >= 5",second?"Run":first&&!independent?"Not checked":"Skip",second);arrow(95,80,145,120,first);arrow(265,80,215,120,second);box(50,120,260,70,"Discount labels",first&&second?"LARGE + SMALL":first?"LARGE":second?"SMALL":independent?"No output":"NONE",true);source="count = "+v.n+"\nif count >= 10:\n    print('LARGE')\n"+(independent?"if":"elif")+" count >= 5:\n    print('SMALL')"+(independent?"":"\nelse:\n    print('NONE')");range("Item count");if(kind==="independent")action(independent?"Use if/elif":"Use separate ifs",()=>v.variant=independent?0:1);}
-  else if(["basket","visit","accumulate","empty","reset","filter"].includes(kind)){const items=kind==="empty"?[]:[v.n,4,2],k=kind==="basket"?0:Math.min(items.length,Math.max(0,v.iteration||0)),reset=kind==="reset"&&v.variant===1,filter=kind==="filter",total=filter?items.slice(0,k).filter(x=>x>=4).length:reset?(k?items[k-1]:0):items.slice(0,k).reduce((a,b)=>a+b,0);if(kind==="basket"){sequence(items);text(180,135,"One list holds three prices");}else accumulation(items,k,total,k?k-1:-1,filter?"Running count":"Running total");
-   source="prices = ["+items.join(", ")+"]\n"+(filter?"count":"total")+" = 0\nfor price in prices:\n"+(reset?"    total = 0\n":"")+(filter?"    if price >= 4:\n        count += 1":"    total += price")+"\nprint("+(filter?"count":"total")+")";range("First price");if(kind!=="basket"&&items.length)action(k===items.length?"Replay iterations":"Visit next item",()=>v.iteration=k===items.length?0:k+1);if(kind==="reset")action(reset?"Initialize before loop":"Reset inside loop",()=>{v.variant=reset?0:1;v.iteration=0;});caption=kind==="empty"?"Zero iterations; total remains zero.":kind==="filter"?"Count of prices at least 4: "+total:reset?"Only the most recent price survives.":"Each processed price contributes once.";}
+  else if(kind==="basket"){
+   const count=Number.isInteger(v.bridgeCount)&&v.bridgeCount>=0&&v.bridgeCount<=3?v.bridgeCount:3;
+   const index=Number.isInteger(v.bridgeIndex)&&v.bridgeIndex>=0&&v.bridgeIndex<=3?v.bridgeIndex:0;
+   const shown=v.bridgeShown===true;
+   const demo=checkoutSequenceBridge(v.n,count,index);
+   sequence(demo.items,shown&&demo.found?index:-1);
+   box(25,115,140,60,"Length · len(prices)",count,true);
+   box(195,115,140,60,"prices["+index+"]",shown?(demo.found?demo.value:"IndexError"):"Predict first",shown);
+   function pick(id,label,values,value,change){
+    const field=sprintEl("label");field.append(sprintEl("span",label+" "));
+    const select=sprintEl("select");select.id=id;
+    for(const n of values){const o=sprintEl("option",String(n));o.value=String(n);select.append(o);}
+    select.value=String(value);
+    select.onchange=()=>{change(Number(select.value));v.bridgeShown=false;sprintPersist();draw();$(id)?.focus({preventScroll:true});};
+    field.append(select);controls.append(field);
+   }
+   pick("bridge-count","Basket size",[0,1,2,3],count,n=>v.bridgeCount=n);
+   pick("bridge-index","Index to read",[0,1,2,3],index,n=>v.bridgeIndex=n);
+   const check=sprintButton("Check index",()=>{v.bridgeShown=true;sprintPersist();draw();$("bridge-result")?.focus({preventScroll:true});});
+   controls.append(check);
+   source=demo.code;
+   const result=sprintEl("p",!shown?"Will this index return a price or raise an error?":
+    demo.found?"Index "+index+" holds price "+demo.value+". Valid indices: 0 through "+(count-1)+".":
+     count===0?"IndexError. An empty list has no valid index.":
+      "IndexError. Length is "+count+"; the last valid index is "+(count-1)+".","vw-caption");
+   result.id="bridge-result";result.tabIndex=-1;result.setAttribute("role","status");frame.append(result);
+  }
+  else if(["visit","accumulate","empty","reset","filter"].includes(kind)){const items=kind==="empty"?[]:[v.n,4,2],k=Math.min(items.length,Math.max(0,v.iteration||0)),reset=kind==="reset"&&v.variant===1,filter=kind==="filter",total=filter?items.slice(0,k).filter(x=>x>=4).length:reset?(k?items[k-1]:0):items.slice(0,k).reduce((a,b)=>a+b,0);accumulation(items,k,total,k?k-1:-1,filter?"Running count":"Running total");
+   source="prices = ["+items.join(", ")+"]\n"+(filter?"count":"total")+" = 0\nfor price in prices:\n"+(reset?"    total = 0\n":"")+(filter?"    if price >= 4:\n        count += 1":"    total += price")+"\nprint("+(filter?"count":"total")+")";range("First price");if(items.length)action(k===items.length?"Replay iterations":"Visit next item",()=>v.iteration=k===items.length?0:k+1);if(kind==="reset")action(reset?"Initialize before loop":"Reset inside loop",()=>{v.variant=reset?0:1;v.iteration=0;});caption=kind==="empty"?"Zero iterations; total remains zero.":kind==="filter"?"Count of prices at least 4: "+total:reset?"Only the most recent price survives.":kind==="visit"?(k?"Visit "+k+": index "+(k-1)+", price "+items[k-1]+". The loop variable holds the price.":"The loop visits prices in order, starting at index 0."):"Each processed price contributes once.";}
   else if(kind==="while"){const n=Math.min(5,v.n),k=Math.min(n,Math.max(0,v.iteration||0));sequence(Array.from({length:n-k},()=> "●"));box(70,115,220,64,"stock > 0",n-k>0?"True":"False",n-k>0);text(180,205,"Remaining stock: "+(n-k));source="stock = "+n+"\nwhile stock > 0:\n    stock -= 1\nprint(stock)";range("Initial stock (capped at 5)");action(k===n?"Restart":"Consume one",()=>v.iteration=k===n?0:k+1);caption="When stock reaches zero, the next condition check ends the loop.";}
   else if(kind==="range"){const n=Math.min(5,v.n);sequence(Array.from({length:n},(_,i)=>i));text(180,130,"range("+n+") stops before "+n);range("Stop (capped at 5)");source="for i in range("+n+"):\n    print(i)";}
   else if(kind==="stop"){const stop=v.variant===1;sequence([1,2,3,4],1);box(40,115,280,65,stop?"break at 2":"continue at 2",stop?"Prints 1":"Prints 1, 3, 4",true);source="for price in [1, 2, 3, 4]:\n    if price == 2:\n        "+(stop?"break":"continue")+"\n    print(price)";action(stop?"Try continue":"Try break",()=>v.variant=stop?0:1);}

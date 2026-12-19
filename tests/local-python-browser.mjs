@@ -121,8 +121,38 @@ try{
   await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
   if(title==="Strings, lists and indexing"){await page.getByRole("button",{name:"Index 3",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/IndexError/);}
   const expectCollection=async s=>assert.equal(await page.locator("#checkout-collection-expected").textContent(),s);
+  if(title==="Loops and accumulation"){
+   const scene=page.locator(".representation-scene"), result=scene.locator("#bridge-result");
+   await page.setViewportSize({width:360,height:780});
+   assert.equal(await scene.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+   assert.doesNotMatch(await scene.locator(".foundation-code").textContent(),/for price/);
+   await scene.getByLabel("Index to read").selectOption("2");
+   await scene.getByRole("button",{name:"Check index"}).click();
+   assert.match(await result.textContent(),/Index 2 holds price 2/);
+   await scene.getByLabel("Index to read").selectOption("3");
+   assert.match(await result.textContent(),/Will this index/);
+   await scene.getByRole("button",{name:"Check index"}).click();
+   assert.match(await result.textContent(),/IndexError.*last valid index is 2/);
+   await scene.getByLabel("Basket size").selectOption("0");
+   await scene.getByLabel("Index to read").selectOption("0");
+   await scene.getByRole("button",{name:"Check index"}).click();
+   assert.match(await result.textContent(),/empty list has no valid index/);
+   await scene.getByRole("button",{name:"Try real Python"}).click();
+   await ensureLocalPythonReady(page);
+   await page.getByRole("button",{name:"Run Python",exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector("#local-python-output").textContent.includes("IndexError"),{},{timeout:45000});
+   await page.locator('[data-close="coding-challenge-dialog"]').click();
+   await page.setViewportSize({width:390,height:844});
+  }
   for(let i=1;i<scenes;i++){
    await page.getByRole("button",{name:"Next →",exact:true}).click();
+   if(title==="Loops and accumulation"&&i===1){
+    const scene=page.locator(".representation-scene");
+    assert.match(await scene.locator(".foundation-code").textContent(),/for price in prices/);
+    await scene.getByRole("button",{name:"Visit next item"}).click();
+    assert.match(await scene.textContent(),/index 0, price 5/);
+    console.log("PASS: interactive list bounds precede the first loop, genuine Python empty-list error, distinct index and value");
+   }
    if(title==="Loops and accumulation"&&i===9){await page.getByRole("button",{name:"5 to 0 by −2",exact:true}).click();await expectCollection("Expected console: [5, 3, 1]");}
    if(title==="Loops and accumulation"&&i===10){await page.getByRole("button",{name:"Visit next cell",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/1 of 6 visits/);}
    if(title==="Loops and accumulation"&&i===11){await page.getByRole("button",{name:"Start at 1",exact:true}).click();await expectCollection("Expected console: [[1, 5], [2, 4], [3, 2]]");}

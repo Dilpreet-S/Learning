@@ -73,3 +73,7 @@ Next: verify F2 slice and preserve existing PWA storage on update. Teach actual 
 - CP-009 validation refreshed directly from the job logs: 67 native tests, 40 M1 + 44 M2 + 57 legacy browser reference exercises. Quarto compilation is not a runtime grading check.
 - The References lesson can run and replay an editable real Python nested basket example, exposing aliases, shallow-copy sharing, independent deep copies, and pre-line state. Tracking is opt-in and bounded, not a full debugger. Separate lesson and mentor-review details in [CP-009A](research/CP-009A_REFERENCE_REPLAY.md).
 - Months 1 and 2 are not educationally closed. M3 is paused. The public preview and storage schema are unchanged.
+
+## CP-009B — experimental, not deployed
+- The first Loops scene now provides a concrete prerequisite for the first loop: change basket length, predict the result of a zero-based index and observe a returned price or IndexError. The next scene explicitly separates index and value. The more advanced collections lesson stays in place.
+- See [CP-009B](research/CP-009B_SEQUENCE_TO_LOOPS.md) for model/Python distinctions and a separate educational review prompt. M1 and M2 remain open; no change to public hosting or learner state.

@@ -37,8 +37,8 @@ export const CHECKOUT_FOUNDATIONS={
 };
 Object.assign(CHECKOUT_FOUNDATIONS,{
  "loops-08":{question:"How can checkout add an entire basket without repeating code?",title:"Repeat a rule for every item",source:"https://docs.python.org/3.13/tutorial/controlflow.html",depth:"A for statement obtains an iterator from an iterable and repeatedly requests its next item until exhaustion. A while statement rechecks its condition before each iteration. A loop invariant describes a property that holds before and after each iteration. range excludes its stop. Avoid mutating the collection you are iterating unless the behavior is deliberate.",scenes:[
- ["A basket can contain many prices","The receipt must work for zero, three or a hundred items. A list stores a sequence of values using square brackets. Commas separate the entries.","basket"],
- ["One repeated instruction","Instead of writing one addition for every price, use for to visit each item in order. Each visit is an iteration.","visit"],
+ ["A basket can contain many prices","A list keeps values in order. An index is a position, not a price. Before writing a loop, predict which positions exist in this basket.","basket"],
+ ["One repeated instruction","Use for to visit each price in order. Each visit is an iteration. Here price is the value at that position, not the index.","visit"],
  ["Remember the running total","Initialize total to zero before the loop. During each iteration add the current price to the previous total. The total is called an accumulator.","accumulate"],
  ["An empty basket","An empty list supplies no items, so the body runs zero times. The initialized total is still zero. The final print is outside the loop.","empty"],
  ["The reset bug","Putting total = 0 inside the body forgets the earlier prices. Compare both programs with the same basket.","reset"],
@@ -114,6 +114,16 @@ Object.assign(CHECKOUT_FOUNDATIONS,{
  ["Integrate the parts","A synthetic receipt summarizer must validate the records, calculate totals and report errors clearly. Test individual functions and their composition before claiming it works.","m-integrate"]
  ],traceCount:4}
 });
+// Beginner bridge: nonnegative indices only; the later collections lesson adds negative indices.
+export function checkoutSequenceBridge(first, count, index) {
+ if (!Number.isInteger(first) || first < 0 || first > 15 || !Number.isInteger(count) || count < 0 || count > 3 ||
+     !Number.isInteger(index) || index < 0 || index > 3) throw Error("Invalid basket demo input.");
+ const items = [first, 4, 2].slice(0, count);
+ const found = index < items.length;
+ const value = found ? items[index] : null;
+ return {items, index, value, found, code: "prices = [" + items.join(", ") + "]\nprint(len(prices))\nprint(prices[" + index + "])"};
+}
+
 export function checkoutFoundationTrace(id,n,member,step){
  if(!Number.isInteger(n)||n<0||n>15||typeof member!=="boolean"||!CHECKOUT_FOUNDATIONS[id]||!Number.isInteger(step)||step<0||step>=CHECKOUT_FOUNDATIONS[id].traceCount)throw Error("Invalid foundation trace");
  const tf=b=>b?"True":"False";

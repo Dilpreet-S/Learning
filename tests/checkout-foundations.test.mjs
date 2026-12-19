@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {spawnSync} from "node:child_process";import {CHECKOUT_FOUNDATIONS,checkoutFoundationTrace,checkoutCoreExample,checkoutCollectionExample,M1_FINAL_DEPTH,m1FinalExample} from "../src/learning-engine/checkout-foundations.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {spawnSync} from "node:child_process";import {CHECKOUT_FOUNDATIONS,checkoutFoundationTrace,checkoutSequenceBridge,checkoutCoreExample,checkoutCollectionExample,M1_FINAL_DEPTH,m1FinalExample} from "../src/learning-engine/checkout-foundations.mjs";
 test("ten foundation topics have connected sequential scenes",()=>{assert.equal(Object.keys(CHECKOUT_FOUNDATIONS).length,10);assert.equal(Object.values(CHECKOUT_FOUNDATIONS).reduce((n,s)=>n+s.scenes.length,0),142);});
 test("semantic trace stdout agrees with Python for boundaries and flags",()=>{for(const [id,s] of Object.entries(CHECKOUT_FOUNDATIONS))for(const n of [0,4,5,10,15])for(const member of (["boolean-06","references-10","functions-11","exceptions-12"].includes(id)?[false,true]:[true])){const frames=Array.from({length:s.traceCount},(_,i)=>checkoutFoundationTrace(id,n,member,i));const m=frames.at(-1),p=spawnSync("python3",["-c",m.lines.join("\n")],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(p.stdout,m.output+"\n");assert.ok(frames.every(f=>f.line>=0&&f.line<f.lines.length));}});
 test("binding and branch traces preserve previous values and skipped output",()=>{const a=checkoutFoundationTrace("variables-04",5,true,2);assert.equal(a.old,5);assert.equal(a.price,5);assert.equal(a.result,7);assert.equal(checkoutFoundationTrace("variables-04",5,true,3).price,7);assert.equal(checkoutFoundationTrace("conditions-07",4,true,2).output,"REGULAR");assert.equal(checkoutFoundationTrace("conditions-07",5,true,2).output,"DISCOUNT");});
@@ -26,3 +26,17 @@ test("Week 3 collection models match actual Python outputs and errors",()=>{
 });
 
 test("consolidated M1 final depth examples match CPython",()=>{for(const [id,g] of Object.entries(M1_FINAL_DEPTH))for(const [kind,scene] of Object.entries(g))for(const [i] of scene.cases.entries()){const m=m1FinalExample(id,kind,i),p=spawnSync("python3",["-c",m.code],{encoding:"utf8",timeout:5000});if(m.error){assert.notEqual(p.status,0,kind);assert.match(p.stderr,new RegExp(m.error));}else{assert.equal(p.status,0,kind+" "+p.stderr);assert.equal(p.stdout.trim(),m.output,kind+" "+i);}}});
+
+test("Lists and bounds come before visiting items; the editable bridge matches CPython",()=>{
+ const scenes=CHECKOUT_FOUNDATIONS["loops-08"].scenes;
+ assert.deepEqual(scenes.slice(0,2).map(s=>s[2]),["basket","visit"]);
+ for(const first of [0,5,15])for(const count of [0,1,2,3])for(const index of [0,1,2,3]){
+  const m=checkoutSequenceBridge(first,count,index);
+  const r=spawnSync("python3",["-c",m.code],{encoding:"utf8",timeout:5000});
+  assert.equal(r.status,m.found?0:1);
+  assert.equal(r.stdout,m.found?count+"\n"+m.value+"\n":count+"\n");
+  if(!m.found)assert.match(r.stderr,/IndexError/);
+  assert.doesNotMatch(m.code,/\bfor\b/);
+ }
+ assert.throws(()=>checkoutSequenceBridge(5,4,0),/Invalid/);
+});

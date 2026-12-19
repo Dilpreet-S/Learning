@@ -16,3 +16,4 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 ## Experimental branch evidence (2026-12-19)
 - **CP-009:** commit `31471e5`, engine run `50462202739` and integrated run `50462202802` passed. The browser validated 141 supplied reference exercises. M1/M2 educational closure remains open.
 - **CP-009A:** opted-in actual Python object-reference replay in the M1 copy lesson. See [test scope, remaining gates and mentor review](research/CP-009A_REFERENCE_REPLAY.md). Experimental only; no deployment or learner acceptance.
+- **CP-009B:** teach sequence positions and empty/out-of-range access before the first loop while retaining the full collections lesson. [Scope and review path](research/CP-009B_SEQUENCE_TO_LOOPS.md). Experimental only.
