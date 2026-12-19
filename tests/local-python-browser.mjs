@@ -3,6 +3,7 @@ import {spawn} from "node:child_process";
 import {once} from "node:events";
 import {chromium} from "playwright";
 import {ensureLocalPythonReady} from "./local-python-ready.mjs";
+import {M1_FINAL_DEPTH,CHECKOUT_FOUNDATIONS} from "../src/learning-engine/checkout-foundations.mjs";
 const server=spawn(process.execPath,["scripts/serve-local-python.mjs"],{env:{...process.env,PORT:"0"},stdio:["ignore","pipe","inherit"]});
 let browser;
 try{
@@ -18,6 +19,14 @@ try{
   finally{page.off("pageerror",fail);}
  }
  context.on("page",page=>page.on("pageerror",e=>pageErrors.push(e.message)));
+ async function checkFinalScene(page,topic,index){
+  const kind=CHECKOUT_FOUNDATIONS[topic]?.scenes[index]?.[2],scene=M1_FINAL_DEPTH[topic]?.[kind];
+  if(!scene)return;
+  for(const c of scene.cases){
+   await page.getByRole("button",{name:c.label,exact:true}).click();
+   assert.equal(await page.locator("#m1-depth-expected").textContent(),c.error?"Expected error: "+c.error:"Expected console: "+c.output,kind);
+  }
+ }
  async function open(page,fromLesson=false){
   await ready(page);
   if(fromLesson){
@@ -28,7 +37,7 @@ try{
    if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
    await week.getByRole("button",{name:/Functions, scope and return/}).click();
    assert.match(await page.locator(".representation-scene").textContent(),/One recipe, many calls/);
-   for(let i=1;i<14;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();
+   for(let i=1;i<22;i++){await page.getByRole("button",{name:"Next →",exact:true}).click();await checkFinalScene(page,"functions-11",i);}
    await page.getByRole("button",{name:"Trace →",exact:true}).click();
    for(let i=1;i<5;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();
    assert.equal(await page.locator("#checkout-foundation-output").textContent(),"7");
@@ -84,7 +93,7 @@ try{
  await page.getByRole("button",{name:"Trace →",exact:true}).click();for(let i=0;i<3;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),false);
  await page.getByRole("textbox",{name:"Binary recall answer"}).fill("5");await page.getByRole("button",{name:"Check recall"}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),true);
  await page.getByRole("button",{name:"Exit trial"}).click();console.log("PASS: sequential foundations, bit toggles, character codes, UTF-8, Python types and formative recall");
- for(const [title,expected,last,output] of [["Names and variables","Why use names?",8,"5 7"],["Operators and data types","A price is not a rule",11,"1 1"],["Boolean logic","A question with two answers",9,"True"],["Conditions and branching","A Boolean is not an action",8,"DISCOUNT\nRECEIPT"]]){
+ for(const [title,expected,last,output] of [["Names and variables","Why use names?",8,"5 7"],["Operators and data types","A price is not a rule",13,"1 1"],["Boolean logic","A question with two answers",9,"True"],["Conditions and branching","A Boolean is not an action",8,"DISCOUNT\nRECEIPT"]]){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
   const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="'+(title==="Names and variables"?"w1":"w2")+'"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
   await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
@@ -101,6 +110,7 @@ try{
    if(title==="Boolean logic"&&i===8){await page.getByRole("button",{name:"MILK not in",exact:true}).click();await expectedCore("Expected console: True");}
    if(title==="Conditions and branching"&&i===6)await expectedCore("Expected console: 4.0");
    if(title==="Conditions and branching"&&i===7)await expectedCore("Expected console: DISCOUNT");
+   if(title==="Operators and data types")await checkFinalScene(page,"operators-05",i);
   }
   await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=0;i<(title==="Names and variables"?4:title==="Boolean logic"?2:3);i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);await page.getByRole("button",{name:"Exit trial"}).click();
@@ -131,11 +141,12 @@ try{
   if(title==="References, mutation and copying"){await page.getByRole("button",{name:"Use shared reference",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"[5, 4, 9] [5, 4, 9]");}
   await page.getByRole("button",{name:"← Back",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"Not displayed yet");await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: loops, indexing, shared and copied list traces");
- for(const [title,expected,scenes,output] of [["Exceptions and testing","A mistake is not always a crash",10,"5\ndone"],["Modular programs","Separate responsibilities",14,"9"]]){
+ for(const [title,expected,scenes,output] of [["Exceptions and testing","A mistake is not always a crash",15,"5\ndone"],["Modular programs","Separate responsibilities",23,"9"]]){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
   const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="w4"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
   await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
-  for(let i=1;i<scenes;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Trace →",exact:true}).click();
+  for(let i=1;i<scenes;i++){await page.getByRole("button",{name:"Next →",exact:true}).click();await checkFinalScene(page,title==="Exceptions and testing"?"exceptions-12":"modules-13",i);}
+  await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=1;i<4;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);
   if(title==="Exceptions and testing"){await page.getByRole("button",{name:"Use invalid text",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"invalid\ndone");}
   await page.getByRole("button",{name:"Exit trial"}).click();

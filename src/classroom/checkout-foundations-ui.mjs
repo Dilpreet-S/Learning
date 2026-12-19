@@ -102,6 +102,23 @@ function localFoundationWorld(root,s,d,discover){
   else if(kind==="m-compose"){const inheritance=v.variant===1;flow([["Base behavior","Receipt.total()"],[inheritance?"Subclass":"Containing object",inheritance?"DiscountReceipt":"Report.receipt"],["Use or override",inheritance?"total() - 1":"receipt.total()"]]);source=inheritance?"class Receipt:\n    def total(self):\n        return 5\nclass DiscountReceipt(Receipt):\n    def total(self):\n        return super().total() - 1\nprint(DiscountReceipt().total())":"class Receipt:\n    def total(self):\n        return 5\nclass Report:\n    def __init__(self, receipt):\n        self.receipt = receipt\n    def show(self):\n        return self.receipt.total()\nprint(Report(Receipt()).show())";action(inheritance?"Use composition":"Use inheritance",()=>v.variant=inheritance?0:1);}
   else if(kind==="m-once"){const k=Math.min(2,v.iteration||0);flow([["Generator","(price for price in [5, 4])"],["First list(it)",k>=1?"[5, 4]":"Not requested"],["Second list(it)",k>=2?"[]":"Not requested"]],k);source="it = (price for price in [5, 4])"+(k>=1?"\nprint(list(it))":"")+(k>=2?"\nprint(list(it))":"");action(k===2?"New generator":"Call list(it)",()=>v.iteration=k===2?0:k+1);caption=k===0?"The generator has not been consumed.":k===1?"The first list call exhausts the generator.":"The same exhausted generator yields no more values.";}
   else if(["m-iter","m-yield"].includes(kind)){const k=Math.min(3,v.iteration||0),items=[5,4];sequence(items,k>=1&&k<=2?k-1:-1);box(50,120,260,66,"next()",k===0?"Not requested":k===3?"StopIteration":items[k-1],k>0);source=(kind==="m-iter"?"it = iter([5, 4])":"def prices():\n    yield 5\n    yield 4\nit = prices()")+"\nprint(next(it))".repeat(k);action(k===3?"New iterator":"Request next",()=>v.iteration=k===3?0:k+1);caption="The iterator advances with each request, not all at once.";}
+  else if(kind.startsWith("w-")){
+   const m=m1FinalExample(s.id,kind,v.variant||0);source=m.code;
+   if(m.layout==="scope"){
+    const h=42,gap=11;
+    m.boxes.forEach(([label,value],i)=>{const y=5+i*(h+gap);box(20+i*8,y,320-i*16,h,label,value,i===(v.iteration||0));if(i<m.boxes.length-1)arrow(180,y+h,180,y+h+gap,i<(v.iteration||0));});
+    const step=Math.min(m.boxes.length-1,v.iteration||0);caption="Inspect "+(step+1)+"/"+m.boxes.length+": "+m.boxes[step][0]+" · "+m.boxes[step][1]+". Model of the relationship, not a physical stack.";
+    action(step===m.boxes.length-1?"Replay inspection":"Inspect next",()=>v.iteration=step===m.boxes.length-1?0:step+1);
+   }else if(m.layout==="args"){
+    box(12,18,160,65,m.boxes[0][0],m.boxes[0][1],true);box(188,18,160,65,m.boxes[1][0],m.boxes[1][1],true);arrow(92,83,155,124,!m.error);arrow(268,83,205,124,!m.error);box(55,124,250,67,m.boxes[2][0],m.boxes[2][1],!m.error);
+   }else if(m.layout==="object"){
+    box(12,18,160,63,m.boxes[0][0],m.boxes[0][1],true);box(188,18,160,63,m.boxes[1][0],m.boxes[1][1],true);arrow(92,81,155,125);arrow(268,81,205,125);box(45,125,270,65,m.boxes[2][0],m.boxes[2][1],true);
+   }else{
+    box(30,9,300,53,m.boxes[0][0],m.boxes[0][1],true);arrow(180,62,180,84);box(30,84,300,53,m.boxes[1][0],m.boxes[1][1],true);arrow(180,137,180,159,!m.error);box(30,159,300,53,m.boxes[2][0],m.boxes[2][1],!m.error);
+   }
+   m.cases.forEach((c,i)=>action(c.label,()=>{v.variant=i;v.iteration=0;}));
+   const expected=sprintEl("pre",m.error?"Expected error: "+m.error:"Expected console: "+m.output,"foundation-output");expected.id="m1-depth-expected";frame.append(expected);
+  }
   else if(kind.startsWith("c-")){
    const m=checkoutCollectionExample(kind,v.n,v.variant||0);source=m.code;
    const choices=labels=>labels.forEach((label,i)=>action(label,()=>{v.variant=i;v.iteration=0;}));
@@ -204,7 +221,7 @@ function localFoundationWorld(root,s,d,discover){
   if(caption)sprintText(frame,caption,"vw-caption");
   if(kind==="trace"){const out=sprintEl("pre",m.output||"Not displayed yet","foundation-output");out.id="checkout-foundation-output";out.setAttribute("role","status");frame.append(out);}
   if(source)frame.append(sprintButton("Try real Python",()=>openCheckoutScriptLab(source)));
-  if(source&&["f-bind","f-return","e-kind"].includes(kind)&&typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF)frame.append(sprintButton("Observe real Python trace",()=>openCheckoutScriptLab(reuseObservedTrace(source))));
+  if(source&&["f-bind","f-return","e-kind","w-frames","w-traceback"].includes(kind)&&typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF)frame.append(sprintButton("Observe real Python trace",()=>openCheckoutScriptLab(reuseObservedTrace(source))));
   if(!discover&&s.id==="functions-11")frame.append(sprintButton("Open coding transfer · Clamp a value",()=>codingOpen("ch13",false,!!d.preview)));
   prev.disabled=discover?v.scene===0:d.trace===0;next.textContent=discover?(v.scene===spec.scenes.length-1?"Trace →":"Next →"):(d.trace===spec.traceCount-1?"Practice →":"Next →");
  }

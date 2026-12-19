@@ -297,3 +297,1313 @@ export function checkoutCollectionExample(kind,n,variant=0){
  default:throw Error("Unknown collection example");
  }
 }
+
+// CP-007 consolidated M1 core and introductory extensions.
+export const M1_FINAL_DEPTH={
+  "operators-05": {
+    "w-map": {
+      "title": "A mathematical rule maps input to output",
+      "text": "A function in mathematics maps each allowed input to one output. For a unit price of 3, cost = 3 × quantity. A zero quantity maps to zero. Changing the input changes the output according to the same rule.",
+      "layout": "map",
+      "cases": [
+        {
+          "label": "One item",
+          "code": "q = 1\nprint(3 * q)",
+          "output": "3",
+          "boxes": [
+            [
+              "quantity",
+              "1"
+            ],
+            [
+              "rule",
+              "× 3"
+            ],
+            [
+              "cost",
+              "3"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Four items",
+          "code": "q = 4\nprint(3 * q)",
+          "output": "12",
+          "boxes": [
+            [
+              "quantity",
+              "4"
+            ],
+            [
+              "rule",
+              "× 3"
+            ],
+            [
+              "cost",
+              "12"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Zero items",
+          "code": "q = 0\nprint(3 * q)",
+          "output": "0",
+          "boxes": [
+            [
+              "quantity",
+              "0"
+            ],
+            [
+              "rule",
+              "× 3"
+            ],
+            [
+              "cost",
+              "0"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-round": {
+      "title": "Choose an explicit rounding policy",
+      "text": "Decimal represents finite decimal inputs exactly when constructed from text. A rounding rule is still needed when choosing a fixed number of decimal places. Half-even and half-up can differ at ties; neither is a universal business rule.",
+      "layout": "map",
+      "cases": [
+        {
+          "label": "Half-even",
+          "code": "from decimal import Decimal, ROUND_HALF_EVEN\nprint(Decimal('2.345').quantize(Decimal('0.01'), rounding=ROUND_HALF_EVEN))",
+          "output": "2.34",
+          "boxes": [
+            [
+              "exact decimal",
+              "2.345"
+            ],
+            [
+              "tie rule",
+              "half-even"
+            ],
+            [
+              "rounded",
+              "2.34"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Half-up",
+          "code": "from decimal import Decimal, ROUND_HALF_UP\nprint(Decimal('2.345').quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))",
+          "output": "2.35",
+          "boxes": [
+            [
+              "exact decimal",
+              "2.345"
+            ],
+            [
+              "tie rule",
+              "half-up"
+            ],
+            [
+              "rounded",
+              "2.35"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    }
+  },
+  "functions-11": {
+    "w-arg-errors": {
+      "title": "When a call cannot bind its arguments",
+      "text": "A required parameter needs exactly one argument. Missing, duplicate or unexpected arguments raise TypeError before the function body runs. Compare the parameter slots.",
+      "layout": "args",
+      "cases": [
+        {
+          "label": "Valid call",
+          "code": "def total(price, qty):\n    return price * qty\nprint(total(3, 2))",
+          "output": "6",
+          "boxes": [
+            [
+              "price",
+              "3"
+            ],
+            [
+              "qty",
+              "2"
+            ],
+            [
+              "body",
+              "runs"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Missing qty",
+          "code": "def total(price, qty):\n    return price * qty\nprint(total(3))",
+          "output": null,
+          "boxes": [
+            [
+              "price",
+              "3"
+            ],
+            [
+              "qty",
+              "missing"
+            ],
+            [
+              "body",
+              "not run"
+            ]
+          ],
+          "error": "TypeError"
+        },
+        {
+          "label": "Duplicate price",
+          "code": "def total(price, qty):\n    return price * qty\nprint(total(3, 2, price=4))",
+          "output": null,
+          "boxes": [
+            [
+              "price",
+              "3 and 4"
+            ],
+            [
+              "qty",
+              "2"
+            ],
+            [
+              "body",
+              "not run"
+            ]
+          ],
+          "error": "TypeError"
+        },
+        {
+          "label": "Unexpected keyword",
+          "code": "def total(price, qty):\n    return price * qty\nprint(total(3, amount=2))",
+          "output": null,
+          "boxes": [
+            [
+              "price",
+              "3"
+            ],
+            [
+              "qty",
+              "missing"
+            ],
+            [
+              "body",
+              "not run"
+            ]
+          ],
+          "error": "TypeError"
+        }
+      ]
+    },
+    "w-param-kinds": {
+      "title": "Separate positional-only and keyword-only slots",
+      "text": "The slash marks earlier parameters as positional-only; a bare star makes later parameters keyword-only. Other parameters can use either style. This is a function interface rule, not a mathematical operation.",
+      "layout": "args",
+      "cases": [
+        {
+          "label": "Correct interface",
+          "code": "def total(price, /, *, qty):\n    return price * qty\nprint(total(3, qty=2))",
+          "output": "6",
+          "boxes": [
+            [
+              "price (/)",
+              "3"
+            ],
+            [
+              "qty (*)",
+              "2"
+            ],
+            [
+              "body",
+              "runs"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Name positional-only",
+          "code": "def total(price, /, *, qty):\n    return price * qty\nprint(total(price=3, qty=2))",
+          "output": null,
+          "boxes": [
+            [
+              "price (/)",
+              "wrong form"
+            ],
+            [
+              "qty (*)",
+              "2"
+            ],
+            [
+              "body",
+              "not run"
+            ]
+          ],
+          "error": "TypeError"
+        },
+        {
+          "label": "Pass keyword-only positionally",
+          "code": "def total(price, /, *, qty):\n    return price * qty\nprint(total(3, 2))",
+          "output": null,
+          "boxes": [
+            [
+              "price (/)",
+              "3"
+            ],
+            [
+              "qty (*)",
+              "wrong form"
+            ],
+            [
+              "body",
+              "not run"
+            ]
+          ],
+          "error": "TypeError"
+        }
+      ]
+    },
+    "w-unpack-call": {
+      "title": "Expand a collection into a call",
+      "text": "A star at the call site expands an iterable into positional arguments. Two stars expand a mapping with string keys into keyword arguments. At the definition site, stars gather arguments instead.",
+      "layout": "args",
+      "cases": [
+        {
+          "label": "Expand tuple",
+          "code": "def total(price, qty):\n    return price * qty\nargs = (3, 2)\nprint(total(*args))",
+          "output": "6",
+          "boxes": [
+            [
+              "*args",
+              "3 → price"
+            ],
+            [
+              "second",
+              "2 → qty"
+            ],
+            [
+              "return",
+              "6"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Expand mapping",
+          "code": "def total(price, qty):\n    return price * qty\nkw = {'qty': 2, 'price': 3}\nprint(total(**kw))",
+          "output": "6",
+          "boxes": [
+            [
+              "**kw",
+              "price: 3"
+            ],
+            [
+              "**kw",
+              "qty: 2"
+            ],
+            [
+              "return",
+              "6"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-legb": {
+      "title": "Find a name through the scope chain",
+      "text": "For ordinary function code, name lookup searches local, enclosing function scopes, global module scope and then built-ins. A found binding stops the search. The chain is lexical, not the order in which callers happened to run.",
+      "layout": "scope",
+      "cases": [
+        {
+          "label": "Local name",
+          "code": "price = 10\ndef outer():\n    price = 7\n    def inner():\n        price = 3\n        return price\n    return inner()\nprint(outer())",
+          "output": "3",
+          "boxes": [
+            [
+              "Local",
+              "price=3"
+            ],
+            [
+              "Enclosing",
+              "price=7"
+            ],
+            [
+              "Global",
+              "price=10"
+            ],
+            [
+              "Built-in",
+              "not searched"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Enclosing name",
+          "code": "price = 10\ndef outer():\n    price = 7\n    def inner():\n        return price\n    return inner()\nprint(outer())",
+          "output": "7",
+          "boxes": [
+            [
+              "Local",
+              "absent"
+            ],
+            [
+              "Enclosing",
+              "price=7"
+            ],
+            [
+              "Global",
+              "price=10"
+            ],
+            [
+              "Built-in",
+              "not searched"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Global name",
+          "code": "price = 10\ndef outer():\n    def inner():\n        return price\n    return inner()\nprint(outer())",
+          "output": "10",
+          "boxes": [
+            [
+              "Local",
+              "absent"
+            ],
+            [
+              "Enclosing",
+              "absent"
+            ],
+            [
+              "Global",
+              "price=10"
+            ],
+            [
+              "Built-in",
+              "not searched"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Built-in name",
+          "code": "def outer():\n    def inner():\n        return len([3, 4])\n    return inner()\nprint(outer())",
+          "output": "2",
+          "boxes": [
+            [
+              "Local",
+              "len absent"
+            ],
+            [
+              "Enclosing",
+              "absent"
+            ],
+            [
+              "Global",
+              "absent"
+            ],
+            [
+              "Built-in",
+              "len → 2"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-scope-write": {
+      "title": "Reading and assigning are different",
+      "text": "Assignment inside a function normally makes that name local throughout the function. Reading it before it has a local value raises UnboundLocalError. global and nonlocal explicitly target a module or enclosing binding.",
+      "layout": "scope",
+      "cases": [
+        {
+          "label": "Unbound local",
+          "code": "count = 5\ndef add():\n    count += 1\nadd()",
+          "output": null,
+          "boxes": [
+            [
+              "Local",
+              "count unbound"
+            ],
+            [
+              "Global",
+              "count=5"
+            ],
+            [
+              "Assignment",
+              "local by default"
+            ]
+          ],
+          "error": "UnboundLocalError"
+        },
+        {
+          "label": "Global write",
+          "code": "count = 5\ndef add():\n    global count\n    count += 1\nadd()\nprint(count)",
+          "output": "6",
+          "boxes": [
+            [
+              "Local",
+              "global directive"
+            ],
+            [
+              "Global",
+              "count: 5 → 6"
+            ],
+            [
+              "Result",
+              "6"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Nonlocal write",
+          "code": "def outer():\n    count = 5\n    def add():\n        nonlocal count\n        count += 1\n    add()\n    return count\nprint(outer())",
+          "output": "6",
+          "boxes": [
+            [
+              "Local",
+              "nonlocal"
+            ],
+            [
+              "Enclosing",
+              "count: 5 → 6"
+            ],
+            [
+              "Result",
+              "6"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-frames": {
+      "title": "Every call has its own local state",
+      "text": "Two calls to the same function bind separate local names. The second call does not inherit the first call's local variable. Observe actual call and return events rather than assuming a physical stack layout.",
+      "layout": "args",
+      "cases": [
+        {
+          "label": "Two separate calls",
+          "code": "def add_fee(price):\n    total = price + 2\n    return total\nprint(add_fee(3), add_fee(8))",
+          "output": "5 10",
+          "boxes": [
+            [
+              "call 1",
+              "price=3"
+            ],
+            [
+              "call 2",
+              "price=8"
+            ],
+            [
+              "results",
+              "5, 10"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Repeated call",
+          "code": "def add_fee(price):\n    total = price + 2\n    return total\nprint(add_fee(3), add_fee(3))",
+          "output": "5 5",
+          "boxes": [
+            [
+              "call 1",
+              "price=3"
+            ],
+            [
+              "call 2",
+              "price=3"
+            ],
+            [
+              "results",
+              "5, 5"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-late": {
+      "title": "Closures look up bindings when called",
+      "text": "A closure retains a binding, not necessarily a snapshot of its earlier value. Functions created in a loop may share the same binding. A default argument can capture the current value at definition time.",
+      "layout": "object",
+      "cases": [
+        {
+          "label": "Shared binding",
+          "code": "def make():\n    return [lambda: i for i in range(3)]\nprint([f() for f in make()])",
+          "output": "[2, 2, 2]",
+          "boxes": [
+            [
+              "three functions",
+              "f0, f1, f2"
+            ],
+            [
+              "binding",
+              "shared i=2"
+            ],
+            [
+              "result",
+              "2, 2, 2"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Capture each value",
+          "code": "def make():\n    return [lambda i=i: i for i in range(3)]\nprint([f() for f in make()])",
+          "output": "[0, 1, 2]",
+          "boxes": [
+            [
+              "three functions",
+              "f0, f1, f2"
+            ],
+            [
+              "defaults",
+              "0, 1, 2"
+            ],
+            [
+              "result",
+              "0, 1, 2"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-wraps": {
+      "title": "A decorator should preserve useful metadata",
+      "text": "A decorator replaces a callable. functools.wraps copies useful metadata and exposes the wrapped callable through __wrapped__. It does not itself make a wrapper preserve the result; the wrapper must return it.",
+      "layout": "map",
+      "cases": [
+        {
+          "label": "Plain wrapper",
+          "code": "def log(fn):\n    def wrapped(x):\n        return fn(x)\n    return wrapped\n@log\ndef price(x):\n    return x + 2\nprint(price.__name__, price(3))",
+          "output": "wrapped 5",
+          "boxes": [
+            [
+              "original",
+              "price"
+            ],
+            [
+              "replacement",
+              "wrapped"
+            ],
+            [
+              "call",
+              "5"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Use wraps",
+          "code": "from functools import wraps\ndef log(fn):\n    @wraps(fn)\n    def wrapped(x):\n        return fn(x)\n    return wrapped\n@log\ndef price(x):\n    return x + 2\nprint(price.__name__, price(3))",
+          "output": "price 5",
+          "boxes": [
+            [
+              "original",
+              "price"
+            ],
+            [
+              "metadata",
+              "price"
+            ],
+            [
+              "call",
+              "5"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    }
+  },
+  "exceptions-12": {
+    "w-propagate": {
+      "title": "An unmatched handler does not catch an error",
+      "text": "An exception propagates out of a call if its local handler does not match. finally still executes on ordinary unwinding. A matching outer handler can recover; statements after the failed operation in that try block are skipped.",
+      "layout": "scope",
+      "cases": [
+        {
+          "label": "Outer catches",
+          "code": "def parse():\n    try:\n        return int('bad')\n    except KeyError:\n        return 0\n    finally:\n        print('cleanup')\ntry:\n    parse()\nexcept ValueError:\n    print('outer caught')",
+          "output": "cleanup\nouter caught",
+          "boxes": [
+            [
+              "parse",
+              "ValueError"
+            ],
+            [
+              "except KeyError",
+              "no match"
+            ],
+            [
+              "finally",
+              "cleanup"
+            ],
+            [
+              "outer",
+              "caught"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Local catches",
+          "code": "def parse():\n    try:\n        return int('bad')\n    except ValueError:\n        return None\n    finally:\n        print('cleanup')\nprint(parse())",
+          "output": "cleanup\nNone",
+          "boxes": [
+            [
+              "parse",
+              "ValueError"
+            ],
+            [
+              "except ValueError",
+              "matches"
+            ],
+            [
+              "finally",
+              "cleanup"
+            ],
+            [
+              "caller",
+              "None"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-traceback": {
+      "title": "Read the real traceback from the bottom",
+      "text": "The final line names the exception and message. The preceding frames show the chain from the outer call to the failure. Inspect the innermost failing expression, then trace the input back to its origin.",
+      "layout": "scope",
+      "cases": [
+        {
+          "label": "Bad text",
+          "code": "def parse(text):\n    return int(text)\ndef load(text):\n    return parse(text)\nload('bad')",
+          "output": null,
+          "boxes": [
+            [
+              "module",
+              "load('bad')"
+            ],
+            [
+              "load",
+              "parse(text)"
+            ],
+            [
+              "parse",
+              "int('bad')"
+            ],
+            [
+              "error",
+              "ValueError"
+            ]
+          ],
+          "error": "ValueError"
+        },
+        {
+          "label": "Valid text",
+          "code": "def parse(text):\n    return int(text)\ndef load(text):\n    return parse(text)\nprint(load('4'))",
+          "output": "4",
+          "boxes": [
+            [
+              "module",
+              "load('4')"
+            ],
+            [
+              "load",
+              "parse(text)"
+            ],
+            [
+              "parse",
+              "int('4')"
+            ],
+            [
+              "result",
+              "4"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-assert": {
+      "title": "Assertions do not replace input validation",
+      "text": "An assert is an internal check, and optimized Python can disable it. External invalid inputs require explicit validation. A test may assert a contract after calling the validator.",
+      "layout": "map",
+      "cases": [
+        {
+          "label": "Explicit validation",
+          "code": "def total(n):\n    if n < 0:\n        raise ValueError('negative')\n    return n * 2\nprint(total(-1))",
+          "output": null,
+          "boxes": [
+            [
+              "input",
+              "−1"
+            ],
+            [
+              "validate",
+              "reject"
+            ],
+            [
+              "error",
+              "ValueError"
+            ]
+          ],
+          "error": "ValueError"
+        },
+        {
+          "label": "Test internal contract",
+          "code": "def total(n):\n    if n < 0:\n        raise ValueError('negative')\n    return n * 2\nassert total(0) == 0\nassert total(3) == 6\nprint('passed')",
+          "output": "passed",
+          "boxes": [
+            [
+              "input",
+              "0, 3"
+            ],
+            [
+              "expected",
+              "0, 6"
+            ],
+            [
+              "test",
+              "passed"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Failed assertion",
+          "code": "assert 3 * 2 == 5",
+          "output": null,
+          "boxes": [
+            [
+              "actual",
+              "6"
+            ],
+            [
+              "expected",
+              "5"
+            ],
+            [
+              "test",
+              "AssertionError"
+            ]
+          ],
+          "error": "AssertionError"
+        }
+      ]
+    },
+    "w-isolation": {
+      "title": "Tests should not depend on earlier tests",
+      "text": "If one test mutates a shared fixture, later tests may receive different data. Create a fresh fixture for each case. Repeat the same case to check that test order is not changing the result.",
+      "layout": "object",
+      "cases": [
+        {
+          "label": "Shared fixture",
+          "code": "items = []\nfor _ in range(2):\n    items.append(1)\n    print(items)",
+          "output": "[1]\n[1, 1]",
+          "boxes": [
+            [
+              "test 1",
+              "[1]"
+            ],
+            [
+              "same list",
+              "shared"
+            ],
+            [
+              "test 2",
+              "[1, 1]"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Fresh fixtures",
+          "code": "for _ in range(2):\n    items = []\n    items.append(1)\n    print(items)",
+          "output": "[1]\n[1]",
+          "boxes": [
+            [
+              "test 1",
+              "list A [1]"
+            ],
+            [
+              "new list",
+              "separate"
+            ],
+            [
+              "test 2",
+              "list B [1]"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-debugger": {
+      "title": "Observe execution instead of guessing",
+      "text": "A debugger pauses at a selected execution point and lets you inspect state or step. A trace records events. The standard bdb debugger API can observe a line before it executes; here the breakpoint is an actual line event in a tiny script, not an imagined CPU instruction.",
+      "layout": "scope",
+      "cases": [
+        {
+          "label": "Inspect before assignment",
+          "code": "import bdb\nseen = []\nclass Watch(bdb.Bdb):\n    def user_line(self, frame):\n        if frame.f_code.co_filename == '<receipt>':\n            seen.append(frame.f_lineno)\nWatch().run(compile('x = 3\\nx = x + 2\\nprint(x)', '<receipt>', 'exec'), {})\nprint(seen)",
+          "output": "5\n[1, 2, 3]",
+          "boxes": [
+            [
+              "line 1",
+              "x not assigned"
+            ],
+            [
+              "line 2",
+              "x=3"
+            ],
+            [
+              "line 3",
+              "x=5"
+            ],
+            [
+              "console",
+              "5"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    }
+  },
+  "modules-13": {
+    "w-import-forms": {
+      "title": "Import binds names in a namespace",
+      "text": "import math binds the module name. from math import ceil binds a function directly. An alias binds the same imported object under a chosen name. Avoid wildcard imports because they obscure the origin of names.",
+      "layout": "args",
+      "cases": [
+        {
+          "label": "Module name",
+          "code": "import math\nprint(math.ceil(2.1))",
+          "output": "3",
+          "boxes": [
+            [
+              "namespace",
+              "math"
+            ],
+            [
+              "attribute",
+              "ceil"
+            ],
+            [
+              "output",
+              "3"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Direct import",
+          "code": "from math import ceil\nprint(ceil(2.1))",
+          "output": "3",
+          "boxes": [
+            [
+              "namespace",
+              "ceil"
+            ],
+            [
+              "attribute",
+              "function"
+            ],
+            [
+              "output",
+              "3"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Alias",
+          "code": "import math as m\nprint(m.ceil(2.1))",
+          "output": "3",
+          "boxes": [
+            [
+              "namespace",
+              "m"
+            ],
+            [
+              "attribute",
+              "ceil"
+            ],
+            [
+              "output",
+              "3"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-real-package": {
+      "title": "A package contains importable modules",
+      "text": "A directory with __init__.py can be a regular package. A module can import a sibling through the package name. This example creates synthetic temporary source files, imports them and restores the search path. A virtual environment instead isolates installed dependencies.",
+      "layout": "scope",
+      "cases": [
+        {
+          "label": "Import a real temporary package",
+          "code": "import sys, tempfile\nfrom pathlib import Path\nwith tempfile.TemporaryDirectory() as folder:\n    pkg = Path(folder) / 'receipt_demo_pkg'\n    pkg.mkdir()\n    (pkg / '__init__.py').write_text('', encoding='utf-8')\n    (pkg / 'pricing.py').write_text('def cost(q):\\n    return q * 3\\n', encoding='utf-8')\n    sys.path.insert(0, folder)\n    try:\n        from receipt_demo_pkg.pricing import cost\n        print(cost(4))\n    finally:\n        sys.path.pop(0)\n        sys.modules.pop('receipt_demo_pkg.pricing', None)\n        sys.modules.pop('receipt_demo_pkg', None)",
+          "output": "12",
+          "boxes": [
+            [
+              "report",
+              "imports cost"
+            ],
+            [
+              "receipt_demo_pkg",
+              "__init__.py"
+            ],
+            [
+              "pricing.py",
+              "cost(q)"
+            ],
+            [
+              "output",
+              "12"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-file-errors": {
+      "title": "File access can fail before parsing begins",
+      "text": "A path identifies a location, not a promise that a file exists. Opening a missing file raises FileNotFoundError. A decoding error or malformed record is a different failure. Handle only the cases the program can recover from.",
+      "layout": "map",
+      "cases": [
+        {
+          "label": "Missing file",
+          "code": "import tempfile\nfrom pathlib import Path\nwith tempfile.TemporaryDirectory() as folder:\n    try:\n        print((Path(folder) / 'missing.txt').read_text(encoding='utf-8'))\n    except FileNotFoundError:\n        print('missing')",
+          "output": "missing",
+          "boxes": [
+            [
+              "path",
+              "missing.txt"
+            ],
+            [
+              "open",
+              "file absent"
+            ],
+            [
+              "handler",
+              "missing"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Existing file",
+          "code": "import tempfile\nfrom pathlib import Path\nwith tempfile.TemporaryDirectory() as folder:\n    path = Path(folder) / 'receipt.txt'\n    path.write_text('EGG,5', encoding='utf-8')\n    print(path.read_text(encoding='utf-8'))",
+          "output": "EGG,5",
+          "boxes": [
+            [
+              "path",
+              "receipt.txt"
+            ],
+            [
+              "open",
+              "UTF-8 text"
+            ],
+            [
+              "result",
+              "EGG,5"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-with-exit": {
+      "title": "A resource closes even when ordinary code raises",
+      "text": "A context manager's exit method is called when leaving its with block, including an exception. A file closes before the outer handler runs. This is not a promise against abrupt process termination.",
+      "layout": "scope",
+      "cases": [
+        {
+          "label": "Normal exit",
+          "code": "import io\nwith io.StringIO('5') as f:\n    print(f.read())\nprint(f.closed)",
+          "output": "5\nTrue",
+          "boxes": [
+            [
+              "enter",
+              "file open"
+            ],
+            [
+              "body",
+              "read 5"
+            ],
+            [
+              "exit",
+              "closed"
+            ],
+            [
+              "caller",
+              "True"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Exceptional exit",
+          "code": "import io\ntry:\n    with io.StringIO('bad') as f:\n        int(f.read())\nexcept ValueError:\n    print(f.closed)",
+          "output": "True",
+          "boxes": [
+            [
+              "enter",
+              "file open"
+            ],
+            [
+              "body",
+              "ValueError"
+            ],
+            [
+              "exit",
+              "closed"
+            ],
+            [
+              "handler",
+              "True"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-dataclass": {
+      "title": "A data class is a convenient record model",
+      "text": "A class defines a type; an instance holds its own state. dataclass can generate an initializer, representation and equality from declared fields. It does not generally validate field types. A mutable list default should use default_factory.",
+      "layout": "object",
+      "cases": [
+        {
+          "label": "Two independent records",
+          "code": "from dataclasses import dataclass, field\n@dataclass\nclass Receipt:\n    prices: list = field(default_factory=list)\na = Receipt()\nb = Receipt()\na.prices.append(5)\nprint(a.prices, b.prices)",
+          "output": "[5] []",
+          "boxes": [
+            [
+              "Receipt A",
+              "prices A [5]"
+            ],
+            [
+              "Receipt B",
+              "prices B []"
+            ],
+            [
+              "factory",
+              "new list each"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Value equality",
+          "code": "from dataclasses import dataclass\n@dataclass\nclass Item:\n    price: int\na, b = Item(5), Item(5)\nprint(a == b, a is b)",
+          "output": "True False",
+          "boxes": [
+            [
+              "Item A",
+              "price=5"
+            ],
+            [
+              "Item B",
+              "price=5"
+            ],
+            [
+              "comparison",
+              "equal, not same"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-lazy": {
+      "title": "A generator expression delays work",
+      "text": "A list comprehension builds its results immediately. A generator expression produces results when requested; the iterator's state advances with each request. Avoid treating a consumed generator as reusable data.",
+      "layout": "object",
+      "cases": [
+        {
+          "label": "List now",
+          "code": "def mark(x):\n    print('visit', x)\n    return x * 2\nvalues = [mark(x) for x in [3, 4]]\nprint('ready')\nprint(values[0])",
+          "output": "visit 3\nvisit 4\nready\n6",
+          "boxes": [
+            [
+              "creation",
+              "visit 3, 4"
+            ],
+            [
+              "stored",
+              "[6, 8]"
+            ],
+            [
+              "first",
+              "6"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Generator later",
+          "code": "def mark(x):\n    print('visit', x)\n    return x * 2\nvalues = (mark(x) for x in [3, 4])\nprint('ready')\nprint(next(values))",
+          "output": "ready\nvisit 3\n6",
+          "boxes": [
+            [
+              "creation",
+              "no body visits"
+            ],
+            [
+              "next",
+              "visit 3"
+            ],
+            [
+              "first",
+              "6; 4 pending"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-protocol": {
+      "title": "Objects cooperate through protocols",
+      "text": "A protocol specifies supported behavior. len calls a suitable length method; iteration uses __iter__ and next. __repr__ is a developer-oriented representation. This introductory example demonstrates behavior without requiring an inheritance relationship.",
+      "layout": "map",
+      "cases": [
+        {
+          "label": "Length and iteration",
+          "code": "class Basket:\n    def __init__(self):\n        self.prices = [3, 4]\n    def __len__(self):\n        return len(self.prices)\n    def __iter__(self):\n        return iter(self.prices)\n    def __repr__(self):\n        return 'Basket(2 items)'\nb = Basket()\nprint(len(b), list(b), repr(b))",
+          "output": "2 [3, 4] Basket(2 items)",
+          "boxes": [
+            [
+              "len(b)",
+              "__len__"
+            ],
+            [
+              "list(b)",
+              "__iter__"
+            ],
+            [
+              "repr(b)",
+              "__repr__"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-internals": {
+      "title": "Measure implementation behavior, not a memory myth",
+      "text": "CPython uses reference counting and a cyclic garbage collector. Object sizes depend on the build; sys.getsizeof is shallow, not total reachable memory. A reference diagram is not a physical address map. Use measured operation counts before comparing speed.",
+      "layout": "object",
+      "cases": [
+        {
+          "label": "Observe object size",
+          "code": "import sys\nx = [1, 2]\ny = x\nprint(x is y)\nprint(sys.getsizeof(x) > 0)",
+          "output": "True\nTrue",
+          "boxes": [
+            [
+              "x",
+              "reference"
+            ],
+            [
+              "y",
+              "same object"
+            ],
+            [
+              "size",
+              "shallow bytes"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Separate object",
+          "code": "import sys\nx = [1, 2]\ny = x.copy()\nprint(x is y)\nprint(sys.getsizeof(x) > 0)",
+          "output": "False\nTrue",
+          "boxes": [
+            [
+              "x",
+              "list A"
+            ],
+            [
+              "y",
+              "list B"
+            ],
+            [
+              "size",
+              "implementation dependent"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    },
+    "w-integration": {
+      "title": "Build a transaction summarizer with explicit contracts",
+      "text": "Parse each synthetic row, reject malformed or negative quantities, accumulate valid costs, and report rejected rows separately. The independent transfer bank supplies a different program specification and tests. Do not mistake this worked example for independent implementation.",
+      "layout": "map",
+      "cases": [
+        {
+          "label": "Mixed rows",
+          "code": "def parse(row):\n    code, p, q = row.split(',')\n    p, q = int(p), int(q)\n    if not code or p < 0 or q < 0:\n        raise ValueError('invalid')\n    return p * q\ntotal = bad = 0\nfor row in ['EGG,3,2', 'bad', 'MILK,4,1']:\n    try:\n        total += parse(row)\n    except ValueError:\n        bad += 1\nprint(total, bad)",
+          "output": "10 1",
+          "boxes": [
+            [
+              "parse",
+              "3 rows"
+            ],
+            [
+              "validate",
+              "2 valid, 1 bad"
+            ],
+            [
+              "report",
+              "10 cents, 1 bad"
+            ]
+          ],
+          "error": null
+        },
+        {
+          "label": "Empty batch",
+          "code": "total = bad = 0\nfor row in []:\n    total += int(row)\nprint(total, bad)",
+          "output": "0 0",
+          "boxes": [
+            [
+              "parse",
+              "no rows"
+            ],
+            [
+              "validate",
+              "0 valid"
+            ],
+            [
+              "report",
+              "0, 0"
+            ]
+          ],
+          "error": null
+        }
+      ]
+    }
+  }
+};
+for(const [id,group] of Object.entries(M1_FINAL_DEPTH))for(const [kind,scene] of Object.entries(group))CHECKOUT_FOUNDATIONS[id].scenes.push([scene.title,scene.text,kind]);
+export function m1FinalExample(id,kind,variant=0){const scene=M1_FINAL_DEPTH[id]?.[kind];if(!scene||!Number.isInteger(variant)||variant<0)throw Error('Invalid depth example');return {...scene,...scene.cases[variant%scene.cases.length]};}

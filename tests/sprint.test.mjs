@@ -101,3 +101,10 @@ test("all 22 roadmap weeks have real lesson IDs and distinct monthly checkpoint 
  events.push(event({format:"sprint-checkpoint-v1",chapter:id,answers:result.items.map(({id,answer,reason,confidence})=>({id,answer,reason,confidence}))}));assert.equal(sprintCheckpointProgress(events,id).percent,100);}
  assert.equal(seen.size,67);
 });
+
+test("versioned M1 depth bank covers each foundational child without altering previous scores",()=>{
+ const spec=sprintAssessmentSpec("month-1-depth");assert.equal(spec.bank.length,35);assert.equal(new Set(spec.bank.map(q=>q.child)).size,35);assert.equal(new Set(spec.bank.map(q=>q.topic)).size,13);assert.equal(spec.pass,63);assert.ok(spec.bank.every(q=>!SPRINT_QUESTIONS.some(x=>x.id===q.id)&&!FOUNDATION_CHECKPOINT.some(x=>x.id===q.id)));
+ const events=SPRINT_STOPS.slice(0,13).map(s=>done(s.id)),old=sprintAssessmentSpec("month-1-foundations"),oldAnswers=Object.fromEntries(old.bank.map(q=>[q.id,{answer:q.correct,reason:q.reason,confidence:4}])),oldResult=sprintCheckpointGrade(oldAnswers,false,old.id);
+ events.push(event({format:"sprint-checkpoint-v1",chapter:old.id,answers:oldResult.items.map(({id,answer,reason,confidence})=>({id,answer,reason,confidence}))}));assert.equal(sprintCheckpointProgress(events,old.id).passed,true);assert.equal(sprintCheckpointProgress(events,spec.id).passed,false);
+ const answers=Object.fromEntries(spec.bank.map(q=>[q.id,{answer:q.correct,reason:q.reason,confidence:4}])),result=sprintCheckpointGrade(answers,false,spec.id);assert.equal(result.score,70);assert.equal(result.passed,true);events.push(event({format:"sprint-checkpoint-v1",chapter:spec.id,answers:result.items.map(({id,answer,reason,confidence})=>({id,answer,reason,confidence}))}));assert.equal(sprintCheckpointProgress(events,spec.id).passed,true);assert.equal(sprintCheckpointProgress(events,old.id).passed,true);
+});
