@@ -102,6 +102,62 @@ function localFoundationWorld(root,s,d,discover){
   else if(kind==="m-compose"){const inheritance=v.variant===1;flow([["Base behavior","Receipt.total()"],[inheritance?"Subclass":"Containing object",inheritance?"DiscountReceipt":"Report.receipt"],["Use or override",inheritance?"total() - 1":"receipt.total()"]]);source=inheritance?"class Receipt:\n    def total(self):\n        return 5\nclass DiscountReceipt(Receipt):\n    def total(self):\n        return super().total() - 1\nprint(DiscountReceipt().total())":"class Receipt:\n    def total(self):\n        return 5\nclass Report:\n    def __init__(self, receipt):\n        self.receipt = receipt\n    def show(self):\n        return self.receipt.total()\nprint(Report(Receipt()).show())";action(inheritance?"Use composition":"Use inheritance",()=>v.variant=inheritance?0:1);}
   else if(kind==="m-once"){const k=Math.min(2,v.iteration||0);flow([["Generator","(price for price in [5, 4])"],["First list(it)",k>=1?"[5, 4]":"Not requested"],["Second list(it)",k>=2?"[]":"Not requested"]],k);source="it = (price for price in [5, 4])"+(k>=1?"\nprint(list(it))":"")+(k>=2?"\nprint(list(it))":"");action(k===2?"New generator":"Call list(it)",()=>v.iteration=k===2?0:k+1);caption=k===0?"The generator has not been consumed.":k===1?"The first list call exhausts the generator.":"The same exhausted generator yields no more values.";}
   else if(["m-iter","m-yield"].includes(kind)){const k=Math.min(3,v.iteration||0),items=[5,4];sequence(items,k>=1&&k<=2?k-1:-1);box(50,120,260,66,"next()",k===0?"Not requested":k===3?"StopIteration":items[k-1],k>0);source=(kind==="m-iter"?"it = iter([5, 4])":"def prices():\n    yield 5\n    yield 4\nit = prices()")+"\nprint(next(it))".repeat(k);action(k===3?"New iterator":"Request next",()=>v.iteration=k===3?0:k+1);caption="The iterator advances with each request, not all at once.";}
+  else if(kind.startsWith("p-")){
+   const p=checkoutCoreExample(kind,v.n,v.member,v.variant||0);source=p.code;
+   const tf=x=>x?"True":"False";
+   const choices=(labels)=>labels.forEach((label,i)=>action(label,()=>v.variant=i));
+   if(kind==="p-identifier"){
+    box(15,28,145,66,"Proposed name",p.name,true);arrow(160,61,195,61);box(195,28,150,66,p.valid?"Bound integer":"Parser rejects",p.valid?v.n:"SyntaxError",p.valid);text(180,145,p.valid?"Valid name; value can be assigned":"Invalid assignment target name");
+    choices(["unit_price","2price","class","Unit_price"]);range("Price");caption="unit_price and Unit_price are different names; a keyword cannot be assigned.";
+   }else if(kind==="p-unpack"){
+    box(16,12,140,56,"RHS first: bread",v.n,true);box(204,12,140,56,"RHS first: milk",4,true);
+    arrow(86,68,p.swapped?274:86,118);arrow(274,68,p.swapped?86:274,118);
+    box(16,118,140,63,"bread",p.a,true);box(204,118,140,63,"milk",p.b,true);
+    text(180,213,p.swapped?"Targets receive exchanged values":"Targets receive the original pair");range("Bread price");action(p.swapped?"Reset bindings":"Swap both names",()=>v.variant=p.swapped?0:1);
+   }else if(kind==="p-subtract"){
+    const x=t=>180+t*10;
+    svg.append(visualSVG("line",{x1:20,y1:80,x2:340,y2:80,stroke:"currentColor"}));
+    for(const i of [-4,0,4,8,12]){svg.append(visualSVG("line",{x1:x(i),y1:72,x2:x(i),y2:88,stroke:"currentColor"}));text(x(i),108,i);}
+    svg.append(visualSVG("circle",{cx:x(v.n),cy:80,r:6,class:"vw-token"}));
+    arrow(x(v.n),48,x(p.value),48);text((x(v.n)+x(p.value))/2,34,"−4");
+    svg.append(visualSVG("circle",{cx:x(p.value),cy:80,r:6,fill:"#81e6d9"}));
+    box(80,140,200,57,"Balance (cents)",p.value,true);range("Original balance");caption=p.value<0?"The result is a credit (negative balance).":"Subtracting the refund reduces the balance.";
+   }else if(kind==="p-ceil"){
+    for(let j=0;j<p.needed;j++){const x=12+j*84;svg.append(visualSVG("rect",{x,y:22,width:80,height:76,rx:6,fill:"none",stroke:"currentColor","stroke-dasharray":j===p.full&&p.rest?"4 3":""}));for(let k=0;k<Math.min(4,v.n-j*4);k++)svg.append(visualSVG("circle",{cx:x+13+(k%2)*30,cy:42+Math.floor(k/2)*30,r:8,class:"vw-token"}));}
+    if(!p.needed)text(180,60,"No items; no boxes");
+    box(12,120,160,62,"Full boxes",p.full,true);box(188,120,160,62,"Boxes needed",p.needed,true);text(180,210,"Remainder: "+p.rest);range("Items");caption="A partial box counts as a box needed, but not a full box.";
+   }else if(kind==="p-divzero"){
+    box(15,20,150,62,"Total",v.n,true);box(195,20,150,62,"Divisor",p.divisor,true);arrow(90,82,180,122);arrow(270,82,180,122);box(65,122,230,68,"Division result",p.error||p.output,!p.error);
+    range("Total");action(p.divisor?"Divide by zero":"Use divisor 4",()=>v.variant=p.divisor?1:0);caption=p.error?"No numerical result exists for this division.":"Nonzero divisor: calculate the quotient.";
+   }else if(kind==="p-comparisons"){
+    const pos=x=>24+x*20;
+    svg.append(visualSVG("line",{x1:24,y1:62,x2:324,y2:62,stroke:"currentColor"}));
+    for(const x of [0,5,10,15]){svg.append(visualSVG("line",{x1:pos(x),y1:54,x2:pos(x),y2:70,stroke:"currentColor"}));text(pos(x),89,x);}
+    if(p.op==="range")svg.append(visualSVG("rect",{x:pos(5),y:49,width:100,height:26,rx:4,fill:"#81e6d9","fill-opacity":".2"}));
+    svg.append(visualSVG("circle",{cx:pos(v.n),cy:62,r:7,class:"vw-token"}));text(pos(v.n),38,"n="+v.n);box(55,120,250,65,p.expr,tf(p.ok),p.ok);
+    choices(["==","!=","<","<=",">",">=","5 ≤ n ≤ 10"]);range("Count");
+   }else if(kind==="p-truthtable"){
+    const labels=["A","B","AND","OR","NOT A"];labels.forEach((s,i)=>text(37+i*71,23,s));
+    for(const [i,[a,b]] of [[false,false],[false,true],[true,false],[true,true]].entries()){
+     const y=52+i*39,active=a===p.a&&b===p.b;if(active)svg.append(visualSVG("rect",{x:4,y:y-18,width:350,height:35,rx:5,class:"vw-node vw-active"}));
+     [a,b,a&&b,a||b,!a].forEach((t,k)=>text(37+k*71,y+4,t?"T":"F"));
+    }
+    range("Count (A: at least 5)");action(v.member?"Membership invalid":"Membership valid",()=>v.member=!v.member);caption="Selected row: A="+tf(p.a)+", B="+tf(p.b)+"; AND="+tf(p.and)+", OR="+tf(p.or)+", NOT A="+tf(p.not)+".";
+   }else if(kind==="p-membership"){
+    const chars="EGG-003".split("");chars.forEach((c,i)=>box(10+i*49,20,45,55,""+i,c,p.query==="EGG"&&i<3));box(42,112,276,65,"'"+p.query+"' "+(p.neg?"not in":"in")+" label",tf(p.ok),p.ok);
+    choices(["EGG in","MILK in","EGG not in","MILK not in"]);caption="Text membership is substring matching; it is case-sensitive.";
+   }else if(kind==="p-guard"){
+    box(80,8,200,46,"count == 0",tf(p.zero),p.zero);arrow(180,54,85,92,p.guarded&&p.zero);arrow(180,54,275,92,!p.guarded||!p.zero);
+    box(8,92,155,68,"Skip calculation",p.guarded&&p.zero?"Unavailable":"Not selected",p.guarded&&p.zero);
+    box(197,92,155,68,"20 / count",p.guarded&&p.zero?"Not executed":p.error||p.number.toFixed(3),!p.guarded||!p.zero);
+    text(180,206,p.guarded?"Guard checks denominator first":"Unsafe: division always executes");range("Item count");action(p.guarded?"Remove guard":"Restore guard",()=>v.variant=p.guarded?1:0);caption=p.error?"ZeroDivisionError":p.zero?"An empty basket has no average.":"Display rounded to 3 decimals here; Python console shows its actual result.";
+   }else if(kind==="p-conditional"){
+    box(65,8,230,50,"count >= 5 and member",tf(p.eligible),true);arrow(180,58,82,105,p.eligible);arrow(180,58,278,105,!p.eligible);box(12,105,140,55,"True branch","DISCOUNT",p.eligible);box(208,105,140,55,"False branch","REGULAR",!p.eligible);text(180,206,"label = "+p.selected);
+    range("Item count");action(v.member?"Membership invalid":"Membership valid",()=>v.member=!v.member);caption="The selected expression supplies a value; the other expression is not evaluated.";
+   }
+   const expected=sprintEl("p",p.error?"Expected error: "+p.error:p.output!==null&&p.output!==undefined?"Expected console: "+p.output:"Expected console: "+String(p.number),"foundation-output");
+   expected.id="checkout-core-expected";frame.append(expected);
+  }
   frame.append(controls);
   if(discover&&source)code(source.split("\n"));
   if(caption)sprintText(frame,caption,"vw-caption");

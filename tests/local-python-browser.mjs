@@ -84,11 +84,25 @@ try{
  await page.getByRole("button",{name:"Trace →",exact:true}).click();for(let i=0;i<3;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),false);
  await page.getByRole("textbox",{name:"Binary recall answer"}).fill("5");await page.getByRole("button",{name:"Check recall"}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),true);
  await page.getByRole("button",{name:"Exit trial"}).click();console.log("PASS: sequential foundations, bit toggles, character codes, UTF-8, Python types and formative recall");
- for(const [title,expected,last,output] of [["Names and variables","Why use names?",6,"5 7"],["Operators and data types","A price is not a rule",8,"1 1"],["Boolean logic","A question with two answers",6,"True"],["Conditions and branching","A Boolean is not an action",6,"DISCOUNT\nRECEIPT"]]){
+ for(const [title,expected,last,output] of [["Names and variables","Why use names?",8,"5 7"],["Operators and data types","A price is not a rule",11,"1 1"],["Boolean logic","A question with two answers",9,"True"],["Conditions and branching","A Boolean is not an action",8,"DISCOUNT\nRECEIPT"]]){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
   const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="'+(title==="Names and variables"?"w1":"w2")+'"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
   await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
-  for(let i=1;i<last;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Trace →",exact:true}).click();
+  const expectedCore=async s=>assert.equal(await page.locator("#checkout-core-expected").textContent(),s);
+  for(let i=1;i<last;i++){
+   await page.getByRole("button",{name:"Next →",exact:true}).click();
+   if(title==="Names and variables"&&i===6){await page.getByRole("button",{name:"2price",exact:true}).click();await expectedCore("Expected error: SyntaxError");}
+   if(title==="Names and variables"&&i===7){await page.getByRole("button",{name:"Swap both names",exact:true}).click();await expectedCore("Expected console: 4 5");}
+   if(title==="Operators and data types"&&i===8)await expectedCore("Expected console: 1");
+   if(title==="Operators and data types"&&i===9)await expectedCore("Expected console: 1 1 2");
+   if(title==="Operators and data types"&&i===10){await page.getByRole("button",{name:"Divide by zero",exact:true}).click();await expectedCore("Expected error: ZeroDivisionError");}
+   if(title==="Boolean logic"&&i===6){await page.getByRole("button",{name:"!=",exact:true}).click();await expectedCore("Expected console: False");}
+   if(title==="Boolean logic"&&i===7)await expectedCore("Expected console: True True False");
+   if(title==="Boolean logic"&&i===8){await page.getByRole("button",{name:"MILK not in",exact:true}).click();await expectedCore("Expected console: True");}
+   if(title==="Conditions and branching"&&i===6)await expectedCore("Expected console: 4");
+   if(title==="Conditions and branching"&&i===7)await expectedCore("Expected console: DISCOUNT");
+  }
+  await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=0;i<(title==="Names and variables"?4:title==="Boolean logic"?2:3);i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: four sequential checkout foundation stops and reversible code traces");
  for(const [title,expected,scenes,frames,output] of [["Loops and accumulation","A basket can contain many prices",9,5,"11"],["Strings, lists and indexing","Positions in a basket",9,4,"5 2"],["References, mutation and copying","Two labels, one basket",7,4,"[5, 4] [5, 4, 9]"]]){

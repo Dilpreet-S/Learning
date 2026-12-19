@@ -128,3 +128,83 @@ export function checkoutFoundationTrace(id,n,member,step){
  if(id==="modules-13"){return {lines:["def parse(text):","    return int(text)","def total(a, b):","    return a + b","a = parse('"+n+"')","b = parse('4')","result = total(a, b)","print(result)"],line:[4,5,6,7][step],phase:["Parse first","Parse second","Calculate","Present"][step],caption:["Parse the first text input into an integer.","Parse the second text input.","Pass the two integers to total; return "+(n+4)+".","Display the returned value."][step],output:step===3?String(n+4):"",a:n,b:4,result:n+4};}
  const pass=n>=5;return {lines:["count = "+n,"if count >= 5:","    print('DISCOUNT')","else:","    print('REGULAR')","print('RECEIPT')"],line:[0,1,pass?2:4,5][step],phase:["Read count","Evaluate condition","Selected branch","Rejoin"][step],caption:["Read the basket size.","Compare with the inclusive threshold of five.","Only the "+(pass?"if":"else")+" body executes.","The final unindented statement executes in either case."][step],output:step>=2?(pass?"DISCOUNT":"REGULAR")+(step===3?"\nRECEIPT":""):"",pass};
 }
+
+// CP-007 core prerequisite extensions; append to preserve existing scene positions.
+for(const [id,scenes] of Object.entries({
+  "variables-04": [
+    [
+      "Names follow rules",
+      "A name such as unit_price can contain letters, underscores and digits after its first character. A digit cannot start an identifier; Python keywords are reserved. Names are case-sensitive.",
+      "p-identifier"
+    ],
+    [
+      "Unpack before rebinding",
+      "A pair of values can be assigned to two names at once. Python evaluates the right side before assigning the targets, so exchanging two names does not lose the original values.",
+      "p-unpack"
+    ]
+  ],
+  "operators-05": [
+    [
+      "Subtract a refund",
+      "A refund reduces a total. Subtraction answers how much remains, rather than how much was added. The sign of the result distinguishes a positive balance from a credit.",
+      "p-subtract"
+    ],
+    [
+      "Count partial packages",
+      "Full boxes are not the same as boxes needed. If a remainder exists, allocate one more box. For nonnegative counts and positive capacity, ceiling division is (n + capacity - 1) // capacity.",
+      "p-ceil"
+    ],
+    [
+      "Division needs a nonzero divisor",
+      "Dividing a total by the item count gives a per-item average only when the count is nonzero. An empty basket has total zero, but no defined average. Python raises ZeroDivisionError for division by zero.",
+      "p-divzero"
+    ]
+  ],
+  "boolean-06": [
+    [
+      "Compare in every direction",
+      "Equality and inequality ask whether values match. Less than and greater than compare order; adding equality includes the boundary. A chained comparison checks both sides of a range.",
+      "p-comparisons"
+    ],
+    [
+      "Derive the truth table",
+      "Two Boolean inputs have four possible combinations. AND needs both; OR needs either. NOT reverses its input. Use the full table to check a rule, including cases that are easy to overlook.",
+      "p-truthtable"
+    ],
+    [
+      "Membership is another question",
+      "The in operator asks whether a value occurs in a collection or a substring occurs in text. It is not a numerical comparison. not in reverses the membership result.",
+      "p-membership"
+    ]
+  ],
+  "conditions-07": [
+    [
+      "Guard an unsafe calculation",
+      "Check a prerequisite before doing a calculation that could fail. For an empty basket, report that an average is unavailable rather than dividing by zero. The branch controls whether division executes.",
+      "p-guard"
+    ],
+    [
+      "Choose one value",
+      "Sometimes the two paths differ only in the value they produce. Python's conditional expression chooses one value: value_if_true if condition else value_if_false. Only the selected expression is evaluated.",
+      "p-conditional"
+    ]
+  ]
+}))CHECKOUT_FOUNDATIONS[id].scenes.push(...scenes);
+
+export function checkoutCoreExample(kind,n,member,variant=0){
+ if(!Number.isInteger(n)||n<0||n>15||typeof member!=="boolean"||!Number.isInteger(variant)||variant<0)throw Error("Invalid core example inputs");
+ const pyBool=v=>v?"True":"False";
+ switch(kind){
+ case "p-identifier":{const name=["unit_price","2price","class","Unit_price"][variant%4],valid=variant%4===0||variant%4===3;return {name,valid,code:name+" = "+n+"\nprint("+name+")",output:valid?String(n):null,error:valid?null:"SyntaxError"};}
+ case "p-unpack":{const swapped=variant%2===1,a=swapped?4:n,b=swapped?n:4;return {a,b,swapped,code:"bread, milk = "+n+", 4\n"+(swapped?"bread, milk = milk, bread\n":"")+"print(bread, milk)",output:a+" "+b};}
+ case "p-subtract":return {value:n-4,code:"print("+n+" - 4)",output:String(n-4)};
+ case "p-ceil":{const full=Math.floor(n/4),rest=n%4,needed=full+Number(rest>0);return {full,rest,needed,code:"n = "+n+"\nfull, rest = n // 4, n % 4\nneeded = (n + 3) // 4\nprint(full, rest, needed)",output:full+" "+rest+" "+needed};}
+ case "p-divzero":{const divisor=variant%2===1?0:4;return {divisor,code:"print("+n+" / "+divisor+")",output:divisor===0?null:Number.isInteger(n/4)?(n/4).toFixed(1):String(n/4),error:divisor===0?"ZeroDivisionError":null};}
+ case "p-comparisons":{const i=variant%7,op=["==","!=","<","<=",">",">=","range"][i],ok=[n===5,n!==5,n<5,n<=5,n>5,n>=5,5<=n&&n<=10][i],expr=i===6?"5 <= "+n+" <= 10":n+" "+op+" 5";return {op,expr,ok,code:"print("+expr+")",output:pyBool(ok)};}
+ case "p-truthtable":{const a=n>=5,b=member,and=a&&b,or=a||b,not=!a;return {a,b,and,or,not,code:"a, b = "+pyBool(a)+", "+pyBool(b)+"\nprint(a and b, a or b, not a)",output:[and,or,not].map(pyBool).join(" ")};}
+ case "p-membership":{const query=variant%2===0?"EGG":"MILK",neg=variant%4>=2,has=query==="EGG",ok=neg?!has:has;return {query,neg,ok,code:"label = 'EGG-003'\nprint('"+query+"' "+(neg?"not in":"in")+" label)",output:pyBool(ok)};}
+ case "p-guard":{const guarded=variant%2===0,zero=n===0,code="count = "+n+"\n"+(guarded?"if count == 0:\n    print('unavailable')\nelse:\n    print(20 / count)":"print(20 / count)");return {guarded,zero,code,output:zero?guarded?"unavailable":null:null,error:zero&&!guarded?"ZeroDivisionError":null,number:zero?null:20/n};}
+ case "p-conditional":{const eligible=n>=5&&member,selected=eligible?"DISCOUNT":"REGULAR";return {eligible,selected,code:"count = "+n+"\nmember = "+pyBool(member)+"\nlabel = 'DISCOUNT' if count >= 5 and member else 'REGULAR'\nprint(label)",output:selected};}
+ default:throw Error("Unknown core scene");
+ }
+}
