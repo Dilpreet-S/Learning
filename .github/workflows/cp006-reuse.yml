@@ -2,6 +2,13 @@ name: CP-006 reuse experiments
 on:
   push:
     branches: [cp006-reuse-proof]
+    paths-ignore:
+      - '**/*.md'
+      - 'licenses/**'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -10,18 +17,40 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
+      - name: Restore exact-input animation
+        id: render-cache
+        uses: actions/cache@v5
+        with:
+          path: experiments/cp006-reuse/binary-carry.mp4
+          key: render-v1-${{ runner.os }}-${{ runner.arch }}-ubuntu24-py312-manim0190-${{ hashFiles('experiments/cp006-reuse/binary_carry.py', '.github/workflows/cp006-reuse.yml') }}
       - uses: actions/setup-python@v6
+        if: steps.render-cache.outputs.cache-hit != 'true'
         with:
           python-version: '3.12'
-      - run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg pkg-config
-      - run: pip install manim==0.19.0
-      - working-directory: experiments/cp006-reuse
+      - uses: actions/cache@v5
+        if: steps.render-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/pip
+          key: pip-manim-v1-${{ runner.os }}-${{ runner.arch }}-py312-manim0190
+      - if: steps.render-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg pkg-config
+      - if: steps.render-cache.outputs.cache-hit != 'true'
+        run: pip install manim==0.19.0
+      - name: Render only on a cache miss
+        if: steps.render-cache.outputs.cache-hit != 'true'
+        working-directory: experiments/cp006-reuse
         run: |
           manim -qm --disable_caching binary_carry.py BinaryCarry
           video=$(find media -name BinaryCarry.mp4 | head -1)
           test -s "$video"
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of json "$video"
           cp "$video" binary-carry.mp4
+      - name: Validate fresh or cached animation
+        working-directory: experiments/cp006-reuse
+        run: |
+          test -s binary-carry.mp4
+          command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of json binary-carry.mp4
+          echo "Render cache hit: ${{ steps.render-cache.outputs.cache-hit }}"
       - uses: actions/upload-artifact@v6
         with:
           name: original-binary-carry
@@ -35,6 +64,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      - uses: actions/cache@v5
+        with:
+          path: ~/.npm/_cacache
+          key: npm-v1-${{ runner.os }}-${{ runner.arch }}-node22-jsxgraph1143-playwright1570
       - working-directory: experiments/cp006-reuse
         run: npm install --no-save --ignore-scripts jsxgraph@1.14.3 playwright@1.57.0
       - working-directory: experiments/cp006-reuse
@@ -63,6 +96,10 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: '1.8.27'
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/pip
+          key: pip-quarto-v1-${{ runner.os }}-${{ runner.arch }}-py312-jupyter
       - run: pip install jupyter
       - working-directory: experiments/cp006-reuse
         run: |
@@ -81,6 +118,19 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      # Exact dependency fingerprint of the exhaustive practice gate. The only
+      # exclusions are M1 topic-specific modules covered by the always-run
+      # native tests and local classroom regressions. No prefix fallback.
+      - name: Restore previous successful exhaustive practice marker
+        id: practice-baseline
+        uses: actions/cache/restore@v5
+        with:
+          path: .ci-cache/practice-regression-ok
+          key: practice-gate-v1-${{ runner.os }}-${{ runner.arch }}-ubuntu24-node22-${{ hashFiles('src/**', '!src/learning-engine/checkout.mjs', '!src/learning-engine/representation.mjs', '!src/learning-engine/checkout-foundations.mjs', '!src/classroom/checkout-ui.mjs', '!src/classroom/representation-ui.mjs', '!src/classroom/checkout-foundations-ui.mjs', 'scripts/**', 'tests/**', 'curriculum/**', 'experiments/**', '.github/workflows/cp006-reuse.yml') }}
+      - uses: actions/cache@v5
+        with:
+          path: ~/.npm/_cacache
+          key: npm-v1-${{ runner.os }}-${{ runner.arch }}-node22-jsxgraph1143-cytoscape3351-pyodide0293-playwright1570
       - uses: actions/download-artifact@v7
         with:
           name: original-binary-carry
@@ -94,4 +144,22 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/local-python-browser.mjs
       - run: node tests/reuse-classroom-browser.mjs
-      - run: node tests/reuse-practice-browser.mjs
+      - name: Full practice regression
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full-ci]') || steps.practice-baseline.outputs.cache-hit != 'true'
+        run: |
+          node tests/reuse-practice-browser.mjs
+          mkdir -p .ci-cache
+          printf 'All practice references passed\n' > .ci-cache/practice-regression-ok
+          echo 'Full practice regression passed' >> "$GITHUB_STEP_SUMMARY"
+      - name: Save successful practice baseline
+        if: steps.practice-baseline.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .ci-cache/practice-regression-ok
+          key: practice-gate-v1-${{ runner.os }}-${{ runner.arch }}-ubuntu24-node22-${{ hashFiles('src/**', '!src/learning-engine/checkout.mjs', '!src/learning-engine/representation.mjs', '!src/learning-engine/checkout-foundations.mjs', '!src/classroom/checkout-ui.mjs', '!src/classroom/representation-ui.mjs', '!src/classroom/checkout-foundations-ui.mjs', 'scripts/**', 'tests/**', 'curriculum/**', 'experiments/**', '.github/workflows/cp006-reuse.yml') }}
+      - name: Targeted practice regression for unchanged practice dependencies
+        if: github.event_name != 'workflow_dispatch' && !contains(github.event.head_commit.message, '[full-ci]') && steps.practice-baseline.outputs.cache-hit == 'true'
+        run: |
+          test -s .ci-cache/practice-regression-ok
+          node tests/reuse-practice-browser.mjs --smoke
+          echo 'Targeted practice checks only. Full current-commit regression required at checkpoint.' >> "$GITHUB_STEP_SUMMARY"

@@ -3,6 +3,9 @@ on:
   push:
     branches: [cp006-reuse-proof]
     paths: ['experiments/cp006-reuse/sqlite-probe.mjs', '.github/workflows/cp006-sqlite.yml']
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -14,5 +17,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      - uses: actions/cache@v5
+        with:
+          path: ~/.npm/_cacache
+          key: npm-v1-${{ runner.os }}-${{ runner.arch }}-node22-pyodide0293
       - run: npm install --no-save --ignore-scripts --prefix experiments/cp006-reuse pyodide@0.29.3
       - run: node experiments/cp006-reuse/sqlite-probe.mjs

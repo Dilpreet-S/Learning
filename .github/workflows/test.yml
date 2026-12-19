@@ -1,7 +1,16 @@
 name: Learning engine tests
 on:
   push:
+    paths-ignore:
+      - '**/*.md'
+      - 'licenses/**'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'licenses/**'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -14,6 +23,10 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.mjs
+      - uses: actions/cache@v5
+        with:
+          path: ~/.npm/_cacache
+          key: npm-v1-${{ runner.os }}-${{ runner.arch }}-node22-playwright1511
       - run: npm install --no-save --ignore-scripts playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser.mjs

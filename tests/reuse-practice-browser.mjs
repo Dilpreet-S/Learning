@@ -10,8 +10,12 @@ try{
  const [data]=await once(server.stdout,"data");const url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url);
  browser=await chromium.launch();const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.goto(url);await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
- const tasks=CODING_CHALLENGES;
- assert.equal(tasks.length,57);
+ const allTasks=CODING_CHALLENGES;
+ assert.equal(allTasks.length,57);
+ const smoke=process.argv.includes("--smoke");
+ const sample=new Set(["ch01","ch12","ch13","ch41","ch42","ch50","ch51",allTasks.at(-1).id]);
+ const tasks=smoke?allTasks.filter(t=>sample.has(t.id)):allTasks;
+ if(smoke)assert.ok(tasks.length>=7,"Expected representative practice sample");
  await page.getByRole("button",{name:"Coding Challenges",exact:true}).click();
  for(const [i,t] of tasks.entries()){
   if(i)await page.getByRole("button",{name:"← All coding challenges",exact:true}).click();
@@ -49,5 +53,5 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#local-python-lab button:nth-of-type(2)").disabled,{},{timeout:45000});
  assert.match(await page.locator("#local-python-output").textContent(),new RegExp("Passed "+sql.tests.length+"/"+sql.tests.length+" visible tests"));
  assert.deepEqual(errors,[]);
- console.log("PASS: 57 real browser reference exercises; mutation detection; trial no credit; SQLite cold offline reload.");
+ console.log("PASS: "+tasks.length+"/"+allTasks.length+" real browser reference exercises ("+(smoke?"targeted":"full")+"); mutation detection; trial no credit; SQLite cold offline reload.");
 }finally{if(browser)await browser.close();server.kill();}
