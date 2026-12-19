@@ -31,3 +31,5 @@ Thumbs.db
 /experiments/cp006-reuse/server.log
 
 /experiments/offline-python/runtime/sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl
+
+/dist-m1-candidate/

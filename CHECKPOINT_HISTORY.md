@@ -19,3 +19,4 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 - **CP-009B:** teach sequence positions and empty/out-of-range access before the first loop while retaining the full collections lesson. [Scope and review path](research/CP-009B_SEQUENCE_TO_LOOPS.md). Experimental only.
 - **CP-009C:** clarify the signed weight and editable UTF-8 model without replacing the existing representation lesson. [Scope and review path](research/CP-009C_REPRESENTATION.md). Experimental only.
 - **CP-010:** codified the M1 prerequisite map and added non-credit mentorship evidence for the public capstone. [Whole-M1 release gates](research/CP-010_M1_CLOSURE.md) remain open.
+- **CP-010A:** [M1-only deep classroom candidate](research/CP-010A_M1_CANDIDATE.md) built and checked locally, including a same-origin synthetic journal upgrade. Runtime clearance and physical Android remain open.

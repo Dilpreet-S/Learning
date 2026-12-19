@@ -4,6 +4,7 @@ function depthEvidence(events){
  const attempts=[];
  for(const record of sprintRecords(events,"sprint-checkpoint-v1")){
   if(!["month-1-depth","month-2-depth","month-2-depth-v2"].includes(record.chapter)||!Array.isArray(record.answers))continue;
+  if(record.chapter.startsWith("month-2-")&&typeof M2_SCENES==="undefined")continue;
   const bank=sprintAssessmentSpec(record.chapter).bank;
   for(const a of record.answers){const q=bank.find(q=>q.id===a.id);if(!q||!byChild.has(q.child))continue;try{const g=sprintGrade(q,a.answer,a.reason,a.confidence,false);attempts.push({...g,child:q.child,at:record.at,eventId:record.eventId,mode:"initial",variant:"checkpoint:"+q.id,source:"public-checkpoint"});}catch{}}
  }

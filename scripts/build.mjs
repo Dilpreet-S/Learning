@@ -1,20 +1,41 @@
-import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync,existsSync,readdirSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {deflateSync} from "node:zlib";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {validateCatalog} from "../src/learning-engine/core.mjs";
-const localPython=process.argv.includes("--local-python");
+const m1Candidate=process.argv.includes("--m1-candidate");
+const localPython=process.argv.includes("--local-python")||m1Candidate;
 const reuseProof=process.argv.includes("--reuse-proof");
+if(m1Candidate&&reuseProof)throw new Error("The M1 candidate excludes all reuse proof assets");
 if(reuseProof&&!localPython)throw new Error("Reuse proof is local only; requires --local-python");
-const root=fileURLToPath(new URL("../",import.meta.url)),out=resolve(root,localPython?"dist-local-python":"dist");
+const root=fileURLToPath(new URL("../",import.meta.url)),out=resolve(root,m1Candidate?"dist-m1-candidate":localPython?"dist-local-python":"dist");
+if(m1Candidate&&existsSync(out)&&readdirSync(out).length)throw new Error("M1 candidate requires empty dist-m1-candidate; use a fresh worktree or archive the previous candidate.");
 const read=p=>readFileSync(resolve(root,p),"utf8"),put=(p,s)=>writeFileSync(resolve(out,p),s);
 const catalog=JSON.parse(read("curriculum/catalog.json"));validateCatalog(catalog);
-const js=(reuseProof?"const REUSE_PROOF=true;\n":"")+["src/learning-engine/core.mjs","src/learning-engine/study.mjs","src/learning-engine/challenges.mjs","src/learning-engine/advanced.mjs","src/learning-engine/foundation.mjs","src/learning-engine/sprint.mjs","src/learning-engine/visual-world.mjs","src/storage-engine/state.mjs","src/storage-engine/sync.mjs","src/storage-engine/browser.mjs","src/classroom/app.mjs","src/classroom/visual-world-ui.mjs",...(localPython?["src/learning-engine/checkout.mjs","src/learning-engine/m1-transfer.mjs","src/learning-engine/m2-depth.mjs","src/classroom/m2-depth-ui.mjs","src/classroom/local-python-lab.mjs","src/learning-engine/python-trace.mjs","src/classroom/python-trace-ui.mjs","src/learning-engine/depth-recall.mjs","src/classroom/depth-recall-ui.mjs","src/classroom/m1-transfer-ui.mjs","src/classroom/checkout-ui.mjs","src/learning-engine/representation.mjs","src/classroom/representation-ui.mjs","src/learning-engine/checkout-foundations.mjs","src/classroom/checkout-foundations-ui.mjs",...(reuseProof?["src/classroom/reuse-proof-ui.mjs"]:[])]:[]),"src/classroom/sprint-ui.mjs"].map(p=>read(p).replace('import {validateState,emptyState} from "./state.mjs";\n', "").replace('import {FOUNDATION_UNITS,COURSE_UNITS,foundationUnit,foundationStop,foundationCheck} from "./foundation.mjs";\n',"").replace('import {ADVANCED_UNITS} from "./advanced.mjs";\n',"").replace(/^export /gm,"")).join("\n");
+function excludeSection(source,start,end,replacement=""){
+ const a=source.indexOf(start),b=source.indexOf(end,a+start.length);
+ if(a<0||b<0||source.indexOf(start,a+start.length)>=0)throw new Error("M1 candidate source boundary changed: "+start);
+ return source.slice(0,a)+replacement+source.slice(b);
+}
+function buildSource(path){
+ let source=read(path);
+ if(!m1Candidate)return source;
+ if(path==="src/learning-engine/m1-transfer.mjs")source=excludeSection(source,"export const M2_TRANSFER_TASKS=","export function m1TransferScript(","const M2_TRANSFER_TASKS=[];\n");
+ if(path==="src/learning-engine/sprint.mjs"){
+  source=excludeSection(source,"export const M2_DEPTH_CHECKPOINT=","export function sprintAssessmentSpec(");
+  source=excludeSection(source,' if(id==="month-2-depth-v2"){',' if(id==="month-1-depth"){');
+ }
+ return source;
+}
+const js=(reuseProof?"const REUSE_PROOF=true;\n":"")+["src/learning-engine/core.mjs","src/learning-engine/study.mjs","src/learning-engine/challenges.mjs","src/learning-engine/advanced.mjs","src/learning-engine/foundation.mjs","src/learning-engine/sprint.mjs","src/learning-engine/visual-world.mjs","src/storage-engine/state.mjs","src/storage-engine/sync.mjs","src/storage-engine/browser.mjs","src/classroom/app.mjs","src/classroom/visual-world-ui.mjs",...(localPython?["src/learning-engine/checkout.mjs","src/learning-engine/m1-transfer.mjs",...(m1Candidate?[]:["src/learning-engine/m2-depth.mjs","src/classroom/m2-depth-ui.mjs"]),"src/classroom/local-python-lab.mjs","src/learning-engine/python-trace.mjs","src/classroom/python-trace-ui.mjs","src/learning-engine/depth-recall.mjs","src/classroom/depth-recall-ui.mjs","src/classroom/m1-transfer-ui.mjs","src/classroom/checkout-ui.mjs","src/learning-engine/representation.mjs","src/classroom/representation-ui.mjs","src/learning-engine/checkout-foundations.mjs","src/classroom/checkout-foundations-ui.mjs",...(reuseProof?["src/classroom/reuse-proof-ui.mjs"]:[])]:[]),"src/classroom/sprint-ui.mjs"].map(p=>buildSource(p).replace('import {validateState,emptyState} from "./state.mjs";\n', "").replace('import {FOUNDATION_UNITS,COURSE_UNITS,foundationUnit,foundationStop,foundationCheck} from "./foundation.mjs";\n',"").replace('import {ADVANCED_UNITS} from "./advanced.mjs";\n',"").replace(/^export /gm,"")).join("\n");
 if(/<\/script/i.test(js))throw new Error("Unsafe inline script");
 const css=read("src/classroom/styles.css");if(/<\/style/i.test(css))throw new Error("Unsafe inline CSS");
 function render(pwa){return read("src/classroom/shell.html").replace("<!--PWA_LINKS-->",()=>pwa?'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">':"").replace("/*INLINE_CSS*/",()=>css).replace("/*INLINE_CATALOG*/",()=>JSON.stringify(catalog).replace(/</g,"\\u003c")).replace("/*INLINE_JS*/",()=>js);}
+const coreRuntime=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"];
+const candidateShell=["_routes.json","course_sandbox.html","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest","recovery.html","sw.js"];
+if(m1Candidate)for(const f of coreRuntime)readFileSync(resolve(root,"experiments/offline-python/runtime",f));
 const reuseAssets=["binary-carry.mp4","slope.html","node_modules/jsxgraph/distrib/jsxgraphcore.js","node_modules/jsxgraph/distrib/jsxgraph.css","graph.html","node_modules/cytoscape/dist/cytoscape.min.js"];
 if(reuseProof){
  for(const asset of reuseAssets)readFileSync(resolve(root,"experiments/cp006-reuse",asset));
@@ -81,9 +102,14 @@ if(reuseProof){
  console.log("LOCAL REUSE PROOF: no public redistribution.");
 }
 if(localPython){
- const files=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json",...(reuseProof?["sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl"]:[])];
+ const files=[...coreRuntime,...(reuseProof?["sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl"]:[])];
  mkdirSync(resolve(out,"runtime"),{recursive:true});
  for(const f of files)copyFileSync(resolve(root,"experiments/offline-python/runtime",f),resolve(out,"runtime",f));
- console.log("LOCAL ONLY: dist-local-python. Do not publish or upload.");
+ console.log(m1Candidate?"LOCAL REVIEW ONLY: dist-m1-candidate. Do not publish or upload.":"LOCAL ONLY: dist-local-python. Do not publish or upload.");
 }
-console.log("Built generic classroom preview, cache version "+version);
+if(m1Candidate){
+ const contents=readdirSync(out).sort();
+ const expected=[...candidateShell,"runtime"].sort();
+ if(JSON.stringify(contents)!==JSON.stringify(expected)||JSON.stringify(readdirSync(resolve(out,"runtime")).sort())!==JSON.stringify([...coreRuntime].sort()))throw new Error("M1 candidate artifact failed content allowlist");
+}
+console.log("Built classroom preview, cache version "+version);
