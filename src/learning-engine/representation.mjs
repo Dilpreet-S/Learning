@@ -10,7 +10,12 @@ export const REPRESENTATION_SCENES=[
  {title:"Why eight bits?",text:"Five or seven bits work too. ASCII historically used seven; the 1964 IBM System/360 helped establish the eight-bit byte. 16, 32 and 64 bits are common widths, not mathematical necessities.",kind:"width"},
  {title:"How a symbol gets a number",text:"A checkout message contains the character '3'. Computers need a shared agreement to encode it. ASCII assigns the character '3' code 51; this is not the numeric value three.",kind:"encoding"},
  {title:"Characters are not always one byte",text:"Unicode assigns code points to characters. UTF-8 translates code points into byte sequences. ASCII characters use the same single byte in UTF-8, but other characters can need more.",kind:"unicode"},
- {title:"Back to Python",text:"The price arrived as text: '3' and '5'. Python treats quoted values as strings. Addition joins two strings but adds two integers. Convert valid numeric text before adding.",kind:"python"}
+ {title:"Back to Python",text:"The price arrived as text: '3' and '5'. Python treats quoted values as strings. Addition joins two strings but adds two integers. Convert valid numeric text before adding.",kind:"python"},
+ {title:"A signed value needs a convention",text:"The same four bits can mean different numbers. Unsigned 1111 means 15. In four-bit two's complement, the left position contributes −8 instead of +8, so 1111 means −1. Python integers are not restricted to four bits.",kind:"signed"},
+ {title:"Python integers can grow",text:"An unsigned byte holds 0 through 255. Python int can represent 256 and much larger integers; it is limited by available resources rather than an eight-bit storage width.",kind:"bigint"},
+ {title:"When a decimal becomes approximate",text:"Many finite decimal fractions have repeating binary representations. A float stores an approximation. That is why 0.1 + 0.2 may not equal 0.3 exactly. Integer cents avoid this particular rounding issue.",kind:"float"},
+ {title:"An identifier is not a quantity",text:"Product code '003' must retain its leading zeros. Converting it to int produces 3, losing the original formatting. Use a string for labels and an integer for a numeric quantity.",kind:"identifier"},
+ {title:"Escape sequences and types",text:"A backslash followed by n inside an ordinary string literal represents a newline. A raw string preserves those characters. type describes the object; repr shows a representation that exposes invisible characters.",kind:"escape"}
 ];
 export function representationBits(value,width){
  if(!Number.isInteger(width)||width<1||width>8||!Number.isInteger(value)||value<0||value>=2**width)throw Error("Invalid unsigned bit illustration");
@@ -26,4 +31,15 @@ export function representationPython(a,b,mode){
  if(![a,b].every(n=>Number.isInteger(n)&&n>=0&&n<=9)||!["number","text","convert"].includes(mode))throw Error("Invalid representation example");
  const code=mode==="number"?"print("+a+" + "+b+")":mode==="text"?"print('"+a+"' + '"+b+"')":"print(int('"+a+"') + int('"+b+"'))";
  return {code,output:mode==="text"?String(a)+String(b):String(a+b),type:mode==="text"?"str":"int"};
+}
+
+export function representationSigned(value){
+ if(!Number.isInteger(value)||value<0||value>15)throw Error("Invalid four-bit value");
+ return {unsigned:value,signed:value>=8?value-16:value,bits:value.toString(2).padStart(4,"0")};
+}
+export function representationPrecision(mode){
+ if(!["float","cents","decimal"].includes(mode))throw Error("Invalid precision mode");
+ if(mode==="float")return {code:"print(0.1 + 0.2)\nprint(0.1 + 0.2 == 0.3)",output:"0.30000000000000004\nFalse"};
+ if(mode==="cents")return {code:"print(10 + 20)\nprint(10 + 20 == 30)",output:"30\nTrue"};
+ return {code:"from decimal import Decimal\nprint(Decimal('0.1') + Decimal('0.2'))\nprint(Decimal('0.1') + Decimal('0.2') == Decimal('0.3'))",output:"0.3\nTrue"};
 }

@@ -41,6 +41,40 @@ function localRepresentationWorld(root,s,d,discover){
   if(item.kind==="encoding"){visualText(svg,180,22,"Integer 3: numeric magnitude");bits(3,8,40);visualText(svg,180,99,"Character '3': assigned code 51");bits(51,8,118);visualText(svg,180,174,"32 + 16 + 2 + 1 = 51","vw-code");sprintText(frame,"The code is a convention agreed between systems. It is not a calculation that changes 3 into 51.","muted");}
   if(item.kind==="unicode"){const m=representationEncoding(v.char);visualBox(svg,10,12,105,53,"Character",v.char,true);visualLine(svg,115,39,145,39,true);visualBox(svg,145,12,205,53,"Code point",m.hex,true);visualText(svg,180,90,"UTF-8 byte sequence");m.bytes.forEach((byte,i)=>visualBox(svg,12+i*112,105,105,48,"Byte "+(i+1),byte.toString(2).padStart(8,"0"),true));actions([["3","3"],["A","A"],["é","é"],["₹","₹"]],c=>v.char=c);}
   if(item.kind==="python"){const m=representationPython(3,5,v.mode);visualBox(svg,10,12,340,55,"Python instruction",m.code,true);visualLine(svg,180,67,180,96,true);visualBox(svg,80,96,200,63,"Output · "+m.type,m.output,true);actions([["Numbers","number"],["Text","text"],["Convert","convert"]],mode=>v.mode=mode);if(!discover)sprintText(frame,"Predict the result of each mode before switching. Invalid numeric text such as 'bread' cannot be converted with int().","muted");frame.append(sprintButton("Try real Python",()=>openCheckoutScriptLab(m.code)));}
+  if(item.kind==="signed"){
+   const n=Number.isInteger(v.signedDemo)&&v.signedDemo>=0&&v.signedDemo<=15?v.signedDemo:15,m=representationSigned(n);
+   bits(n,4,48);visualText(svg,180,113,"Unsigned: "+m.unsigned,"vw-code");visualText(svg,180,150,"Signed (two's complement): "+m.signed,"vw-code");
+   const r=sprintEl("div",undefined,"sprint-actions");for(const weight of [8,4,2,1])r.append(sprintButton("Flip "+weight,()=>{v.signedDemo=n^weight;sprintPersist();draw();}));frame.append(r);
+   sprintText(frame,"Try 1000 and 0111: the four-bit signed range is −8 to 7. This is a fixed-width illustration, not Python int's memory layout.");
+   frame.append(sprintButton("Check in Python",()=>openCheckoutScriptLab("bits = '"+m.bits+"'\nprint(int(bits, 2))\nprint(int(bits, 2) - 16 if bits[0] == '1' else int(bits, 2))")));
+  }
+  if(item.kind==="bigint"){
+   const n=[255,256,2**32].includes(v.bigDemo)?v.bigDemo:255;
+   visualBox(svg,20,12,320,55,"One unsigned byte","0 to 255",n<=255);visualLine(svg,180,67,180,92,n>255);visualBox(svg,20,92,320,65,"Python int",String(n),true);
+   actions([["255",255],["256",256],["2³²",2**32]],x=>v.bigDemo=x);
+   frame.append(sprintButton("Inspect real integer size",()=>openCheckoutScriptLab("n = "+n+"\nprint(n)\nprint(n.bit_length())\nprint(2 ** 100)")));
+  }
+  if(item.kind==="float"){
+   const mode=["float","cents","decimal"].includes(v.precisionDemo)?v.precisionDemo:"float",m=representationPrecision(mode);
+   visualBox(svg,15,10,330,57,"Calculation",mode==="float"?"0.1 + 0.2":mode==="cents"?"10 + 20 cents":"Decimal 0.1 + 0.2",true);visualLine(svg,180,67,180,84,true);
+   visualBox(svg,15,84,330,72,"Result / equality",m.output.replace("\n"," · "),true);
+   actions([["Float","float"],["Integer cents","cents"],["Decimal","decimal"]],x=>v.precisionDemo=x);
+   sprintText(frame,"Decimal is created from strings here. Formatting a float to two places changes its display, not its stored value.");
+   frame.append(sprintButton("Verify real calculation",()=>openCheckoutScriptLab(m.code)));
+  }
+  if(item.kind==="identifier"){
+   const convert=v.idConvert===true;
+   visualBox(svg,20,12,320,55,"Scanned code (str)","'003'",true);visualLine(svg,180,67,180,89,true);visualBox(svg,20,89,320,65,convert?"Converted quantity (int)":"Preserved label (str)",convert?"3":"'003'",true);
+   actions([["Keep as text",false],["Convert to int",true]],x=>v.idConvert=x);
+   frame.append(sprintButton("Inspect value and type",()=>openCheckoutScriptLab(convert?"code = int('003')\nprint(code, type(code).__name__)":"code = '003'\nprint(code, type(code).__name__)")));
+  }
+  if(item.kind==="escape"){
+   const raw=v.escapeRaw===true;
+   visualBox(svg,15,8,330,55,"Source literal",raw?"r'A\\nB'":"'A\\nB'",true);visualLine(svg,180,63,180,83,true);visualBox(svg,15,83,330,65,"String length",raw?"4 characters":"3 characters",true);
+   actions([["Ordinary literal",false],["Raw literal",true]],x=>v.escapeRaw=x);
+   sprintText(frame,raw?"Four characters: A, backslash, n, B.":"Three characters: A, newline, B.");
+   frame.append(sprintButton("Run and inspect repr",()=>openCheckoutScriptLab((raw?"s = r'A\\nB'":"s = 'A\\nB'")+"\nprint(s)\nprint(repr(s), len(s), type(s).__name__)")));
+  }
   if(discover&&item.kind==="carry"&&typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF)reuseCarryMedia(frame);
   if(!discover&&d.trace===3){const check=sprintEl("div");sprintText(check,"Recall check: What is the unsigned numeric value of binary 0101?","sprint-prompt");const answer=sprintEl("input");answer.type="text";answer.inputMode="numeric";answer.setAttribute("aria-label","Binary recall answer");const feedback=sprintEl("p","");feedback.setAttribute("role","status");const button=sprintButton("Check recall",()=>{const ok=answer.value.trim()==="5";feedback.textContent=ok?"Correct: four plus one.":"Try adding only the positions containing 1.";feedback.className=ok?"good":"bad";if(ok)v.recall=true;sprintPersist();next.disabled=!v.recall;});check.append(answer,button,feedback);frame.append(check);}
   prev.disabled=discover?v.scene===0:(d.trace||0)===0;

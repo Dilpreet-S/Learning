@@ -1,4 +1,9 @@
-import test from "node:test";import assert from "node:assert/strict";import {spawnSync} from "node:child_process";import {REPRESENTATION_SCENES,representationBits,representationEncoding,representationPython} from "../src/learning-engine/representation.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {spawnSync} from "node:child_process";import {REPRESENTATION_SCENES,representationBits,representationEncoding,representationPython,representationSigned,representationPrecision} from "../src/learning-engine/representation.mjs";
 test("binary group weights and all one-byte patterns",()=>{for(let w=1;w<=8;w++)for(let n=0;n<2**w;n++){const a=representationBits(n,w);assert.equal(a.reduce((s,x)=>s+x.bit*x.weight,0),n);assert.equal(a.map(x=>x.bit).join(""),n.toString(2).padStart(w,"0"));}assert.throws(()=>representationBits(256,8));});
 test("character code and UTF-8",()=>{assert.deepEqual(representationEncoding("3"),{point:51,hex:"U+0033",bytes:[51]});assert.deepEqual(representationEncoding("é").bytes,[195,169]);assert.deepEqual(representationEncoding("₹").bytes,[226,130,185]);});
-test("all three Python examples match real stdout",()=>{for(const m of ["number","text","convert"]){const x=representationPython(3,5,m);const p=spawnSync("python3",["-c",x.code],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(p.stdout,x.output+"\n");}assert.equal(REPRESENTATION_SCENES.length,11);});
+test("all three Python examples match real stdout",()=>{for(const m of ["number","text","convert"]){const x=representationPython(3,5,m);const p=spawnSync("python3",["-c",x.code],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(p.stdout,x.output+"\n");}assert.equal(REPRESENTATION_SCENES.length,16);});
+
+test("signed interpretation and precision examples agree with Python",()=>{
+ for(let n=0;n<16;n++){const m=representationSigned(n);const p=spawnSync("python3",["-c","print(int('"+m.bits+"',2) - "+(n>=8?16:0)+")"],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(Number(p.stdout),m.signed);}
+ for(const mode of ["float","cents","decimal"]){const m=representationPrecision(mode),p=spawnSync("python3",["-c",m.code],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(p.stdout.trim(),m.output);}
+});

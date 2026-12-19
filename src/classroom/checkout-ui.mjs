@@ -50,7 +50,7 @@ function localCheckoutWorld(root,s,d,discover){
    caption.textContent=m.caption;out.textContent=m.output.length?"Console output: "+m.output.join(" then "):"Console output: not displayed yet";
   }
  }
- if(discover){sprintText(p,goal?"Predict the bill before you calculate. A rule is only useful if it answers the requested question.":"Predict which line appears first. print() displays a value; the expression inside it is evaluated first.","vw-short");next=sprintButton("See how it works →",()=>{d.trace=0;sprintMove(1);},"primary");p.append(next);}
+ if(discover){if(goal)checkoutContractPanel(p,v);else checkoutExecutionPanel(p,v);sprintText(p,goal?"Predict the bill before you calculate. A rule is only useful if it answers the requested question.":"Predict which line appears first. print() displays a value; the expression inside it is evaluated first.","vw-short");next=sprintButton("See how it works →",()=>{d.trace=0;sprintMove(1);},"primary");p.append(next);}
  else{
   player=visualTracePlayer(scene,d,count,i=>{step=i;draw();});
   p.append(sprintButton("Practice →",()=>{player.halt();sprintMove(2);},"primary"));
@@ -67,4 +67,41 @@ function openCheckoutScriptLab(source=""){
  const editor=sprintEl("textarea");editor.id="checkout-script-editor";editor.rows=5;editor.maxLength=12000;editor.spellcheck=false;editor.className="sprint-code";editor.value=source;editor.setAttribute("aria-label","Python script");root.append(editor);
  mountLocalPythonLab(root,editor,{id:"checkout-script"});
  if(!$("coding-challenge-dialog").open)$("coding-challenge-dialog").showModal();
+}
+
+function checkoutContractPanel(root,v){
+ const panel=sprintEl("section",undefined,"sprint-panel");root.append(panel);
+ panel.append(sprintEl("h3","What must always be true?"));
+ sprintText(panel,"The first bill assumed one of each item. A real rule must handle zero, one or several units. Price is cents per item; quantity is a count. The output is cents, before fees.");
+ if(!Number.isInteger(v.contractQuantity)||v.contractQuantity<0||v.contractQuantity>5)v.contractQuantity=2;
+ if(!Number.isInteger(v.contractPrice)||v.contractPrice<0||v.contractPrice>999)v.contractPrice=250;
+ const controls=sprintEl("div",undefined,"sprint-actions"),canvas=sprintEl("div",undefined,"vw-canvas"),result=sprintEl("p","","foundation-output");result.id="checkout-contract-result";result.setAttribute("role","status");
+ const price=sprintEl("select");price.setAttribute("aria-label","Price per item for contract");for(const n of [0,125,250]){const opt=sprintEl("option",n+" cents");opt.value=String(n);price.append(opt);}price.value=String(v.contractPrice);
+ const quantity=sprintEl("input");quantity.type="range";quantity.min="0";quantity.max="5";quantity.step="1";quantity.value=String(v.contractQuantity);quantity.setAttribute("aria-label","Quantity for contract");
+ const label=sprintEl("label","Quantity");label.append(quantity);const pl=sprintEl("label","Unit price");pl.append(price);controls.append(pl,label);panel.append(controls,canvas,result);
+ function draw(){
+  const m=checkoutContract(v.contractPrice,v.contractQuantity);
+  canvas.replaceChildren();const svg=visualCanvas(canvas,"Quantity of identical items at selected unit price",160);
+  if(m.quantity===0)visualText(svg,180,57,"Empty basket: no units");
+  for(let i=0;i<m.quantity;i++){const x=20+i*65;svg.append(visualSVG("rect",{x,y:12,width:52,height:55,rx:6,class:"vw-node vw-active"}));visualText(svg,x+26,35,"item "+(i+1));visualText(svg,x+26,54,m.price,"vw-code");}
+  visualLine(svg,180,73,180,92,true);visualBox(svg,72,92,216,55,"quantity × unit price",m.quantity+" × "+m.price+" = "+m.total,true);
+  result.textContent=m.quantity+" items × "+m.price+" cents/item = "+m.total+" cents";
+ }
+ price.onchange=()=>{v.contractPrice=Number(price.value);sprintPersist();draw();};quantity.oninput=()=>{v.contractQuantity=Number(quantity.value);sprintPersist();draw();};
+ sprintText(panel,"Predict: if quantity is zero or the item is free, should the total be zero? Test both boundaries before continuing.");
+ panel.append(sprintButton("Run this rule in Python",()=>openCheckoutScriptLab(checkoutContract(v.contractPrice,v.contractQuantity).code)));draw();
+}
+function checkoutExecutionPanel(root,v){
+ const panel=sprintEl("section",undefined,"sprint-panel");root.append(panel);panel.append(sprintEl("h3","A value is not a console message"));
+ sprintText(panel,"An expression computes a value. A statement is an instruction. In a Python script, a bare expression does not automatically display its value; print explicitly sends text to the console.");
+ const row=sprintEl("div",undefined,"sprint-actions"),code=sprintEl("pre","","sprint-code"),output=sprintEl("p","","foundation-output");output.id="checkout-expression-result";output.setAttribute("role","status");
+ function draw(){const m=checkoutExpressionExample(v.showExpression!==false);code.textContent=m.code;output.textContent=m.output?"Console: "+m.output:"Console: empty (expression value is 5)";}
+ row.append(sprintButton("Expression only",()=>{v.showExpression=false;sprintPersist();draw();}),sprintButton("Print the value",()=>{v.showExpression=true;sprintPersist();draw();}));
+ panel.append(row,code,output,sprintButton("Compare in real Python",()=>openCheckoutScriptLab("# A script discards an unused expression\n2 + 3\nprint(2 + 3)\n")));draw();
+ const mechanism=sprintEl("section",undefined,"sprint-panel");root.append(mechanism);mechanism.append(sprintEl("h3","What runs the instruction?"));
+ sprintText(mechanism,"Source code is text. CPython compiles it into bytecode for its interpreter. The operating system runs the Python process; the CPU executes machine instructions belonging to the interpreter and other native code.");
+ const canvas=sprintEl("div",undefined,"vw-canvas");mechanism.append(canvas);const svg=visualCanvas(canvas,"Conceptual layers, not an exact machine instruction mapping",200);
+ visualBox(svg,20,5,320,40,"Source","print(2 + 3)",true);visualLine(svg,180,45,180,56,true);visualBox(svg,20,56,320,40,"CPython compiler","bytecode",true);visualLine(svg,180,96,180,107,true);visualBox(svg,20,107,320,40,"Interpreter in a process","executes bytecode",true);visualLine(svg,180,147,180,158,true);visualBox(svg,20,158,320,40,"CPU / memory","native instructions and data",true);
+ sprintText(mechanism,"Python defines behavior; CPython is one implementation. Bytecode can differ by version and optimizations can fold constant expressions. The diagram is an abstraction, not a hardware trace.");
+ mechanism.append(sprintButton("Inspect actual CPython bytecode",()=>openCheckoutScriptLab("import dis\n# Compile source without running it.\ncode = compile('print(2 + 3)', '<receipt>', 'exec')\ndis.dis(code)\n# Now execute it.\nexec(code)")));
 }

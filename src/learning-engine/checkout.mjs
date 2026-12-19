@@ -19,3 +19,13 @@ export function checkoutTrace(a,b,step){
  const captions=["Python reads the first statement. Nothing has been displayed.","Evaluate the expression: "+a+" + "+b+" becomes "+(a+b)+". The console is still empty.","Call print with "+(a+b)+". The first result appears.","Read the second statement. Its argument is already the integer "+b+".","Call print again. The second value appears on its own line."];
  return {code,line:step<3?0:1,expression:step===0?a+" + "+b:step<=2?String(a+b):String(b),output:step<2?[]:step<4?[a+b]:[a+b,b],caption:captions[step],phase:["Read","Evaluate","Display","Read next","Display"][step]};
 }
+
+ // Contract model: price in cents per item, nonnegative integer quantities.
+export function checkoutContract(price,quantity){
+ if(!Number.isInteger(price)||price<0||price>999||!Number.isInteger(quantity)||quantity<0||quantity>5)throw Error("Invalid contract input");
+ return {price,quantity,total:price*quantity,code:"print("+price+" * "+quantity+")"};
+}
+export function checkoutExpressionExample(show){
+ if(typeof show!=="boolean")throw Error("Expected Boolean");
+ return {code:show?"print(2 + 3)":"2 + 3",output:show?"5":"",value:5};
+}

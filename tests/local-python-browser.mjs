@@ -55,12 +55,14 @@ try{
  await ready(page);
  await page.getByRole("button",{name:"Start next lesson"}).click();
  assert.match(await page.locator(".sprint-lesson-head").textContent(),/How does a checkout know what to charge/);
+ await page.getByRole("slider",{name:"Quantity for contract"}).fill("0");assert.match(await page.locator("#checkout-contract-result").textContent(),/= 0 cents/);
+ await page.getByRole("slider",{name:"Quantity for contract"}).fill("3");assert.match(await page.locator("#checkout-contract-result").textContent(),/= 750 cents/);
  await page.getByRole("button",{name:"Average price",exact:true}).click();await page.getByRole("button",{name:"Calculate bill"}).click();assert.match(await page.locator("#checkout-output").textContent(),/Goal not met/);
  await page.getByRole("button",{name:"Total cost",exact:true}).click();await page.getByRole("button",{name:"Calculate bill"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425 cents/);
  await page.getByRole("button",{name:"See how it works →"}).click();await page.getByRole("button",{name:"Next trace frame"}).click();await page.getByRole("button",{name:"Next trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425 cents/);
  await page.getByRole("button",{name:"Pause & return"}).click();
  if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
- await page.getByRole("button",{name:/How a program follows instructions/}).click();await page.getByRole("button",{name:"See how it works →"}).click();
+ await page.getByRole("button",{name:/How a program follows instructions/}).click();await page.getByRole("button",{name:"Expression only",exact:true}).click();assert.match(await page.locator("#checkout-expression-result").textContent(),/Console: empty/);await page.getByRole("button",{name:"Print the value",exact:true}).click();assert.equal(await page.locator("#checkout-expression-result").textContent(),"Console: 5");await page.getByRole("button",{name:"See how it works →"}).click();
  for(let i=0;i<4;i++)await page.getByRole("button",{name:"Next trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425 then 175/);
  await page.getByRole("button",{name:"Previous trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425$/);
  await page.getByRole("button",{name:"Try real Python"}).click();await page.getByRole("button",{name:"Prepare local Python"}).click();await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
@@ -74,6 +76,11 @@ try{
  for(let i=0;i<5;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/code 51/);
  await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"é",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/11000011/);
  await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Text",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/35/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/Signed \\(two\x27s complement\\): -1/);await page.getByRole("button",{name:"Flip 8",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/Signed \\(two\x27s complement\\): 7/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"256",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/256/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Integer cents",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/30 · True/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Convert to int",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/Converted quantity/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Raw literal",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/Four characters/);
  await page.getByRole("button",{name:"Trace →",exact:true}).click();for(let i=0;i<3;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),false);
  await page.getByRole("textbox",{name:"Binary recall answer"}).fill("5");await page.getByRole("button",{name:"Check recall"}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),true);
  await page.getByRole("button",{name:"Exit trial"}).click();console.log("PASS: sequential foundations, bit toggles, character codes, UTF-8, Python types and formative recall");
