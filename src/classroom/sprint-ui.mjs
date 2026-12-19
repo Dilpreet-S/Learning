@@ -12,7 +12,7 @@ function sprintPersist(){if(sprintSession?.preview)return;try{if(sprintSession)s
 function sprintRestore(){
  try{const raw=JSON.parse(localStorage.getItem(SPRINT_DRAFT)||"null");const d=raw?.drafts?raw.drafts[raw.active]:raw;if(raw?.drafts&&typeof raw.drafts==="object")sprintDrafts=raw.drafts;
  if(d?.mode==="checkpoint"&&!d.preview&&Number.isInteger(d.index)&&d.index>=0&&d.index<sprintAssessmentSpec(d.checkpointId).bank.length&&d.quizAnswers&&typeof d.quizAnswers==="object"){sprintSession=d;return true;}
- if(d&&["lesson","review","booster"].includes(d.mode)&&SPRINT_STOPS.some(s=>s.id===d.stop)&&Number.isInteger(d.stage)&&d.stage>=0&&d.stage<=3&&Number.isInteger(d.trace)&&d.trace>=0&&d.trace<=2&&Number.isInteger(d.index)&&d.index>=0&&d.index<=3&&Array.isArray(d.ids)&&d.ids.length>0&&d.ids.length<=3&&d.ids.every(id=>SPRINT_QUESTIONS.some(q=>q.id===id))&&d.answers&&typeof d.answers==="object"&&typeof d.journal==="string"&&d.journal.length<=4000){sprintSession=d;sprintDrafts[sprintTaskKey(d)]=d;return true;}}
+ if(d&&["lesson","review","booster"].includes(d.mode)&&SPRINT_STOPS.some(s=>s.id===d.stop)&&Number.isInteger(d.stage)&&d.stage>=0&&d.stage<=3&&Number.isInteger(d.trace)&&d.trace>=0&&d.trace<=(typeof localCheckoutWorld==="function"&&d.stop==="execution-02"?4:typeof localRepresentationWorld==="function"&&d.stop==="representation-03"?3:2)&&Number.isInteger(d.index)&&d.index>=0&&d.index<=3&&Array.isArray(d.ids)&&d.ids.length>0&&d.ids.length<=3&&d.ids.every(id=>SPRINT_QUESTIONS.some(q=>q.id===id))&&d.answers&&typeof d.answers==="object"&&typeof d.journal==="string"&&d.journal.length<=4000){sprintSession=d;sprintDrafts[sprintTaskKey(d)]=d;return true;}}
  catch{}return false;
 }
 function sprintLeavePreview(){if(sprintSession?.preview){sprintSession=sprintBeforePreview;sprintBeforePreview=null;}}
@@ -260,14 +260,14 @@ function renderSprintCheckpoint(){
 function sprintThoughtContext(){
  if($("sprint").hidden||!sprintDisplayedContext)return {stop:"parked-thought",topic:"General thought",mode:"general"};
  const context={...sprintDisplayedContext};
- if(context.mode!=="planned"&&sprintSession){context.stage=sprintSession.stage;context.trace=sprintSession.trace;context.questionId=sprintSession.ids?.[sprintSession.index];if(context.mode==="checkpoint")context.question=sprintSession.index+1;}
+ if(context.mode!=="planned"&&sprintSession){context.stage=sprintSession.stage;context.trace=sprintSession.trace;if(context.stop==="representation-03"&&context.stage===0&&Number.isInteger(sprintSession.representationVisual?.scene))context.scene=sprintSession.representationVisual.scene;context.questionId=sprintSession.ids?.[sprintSession.index];if(context.mode==="checkpoint")context.question=sprintSession.index+1;}
  return context;
 }
 function sprintNoteTopic(j){return j.context?.topic??SPRINT_STOPS.find(s=>s.id===j.stop)?.title??"General / older thought";}
 function sprintContextLabel(context){
  if(!context)return "";
  const stage=["Discover","Trace","Practice","Explain"][context.stage];
- return [context.topic,stage,context.stage===1&&Number.isInteger(context.trace)?"Frame "+(context.trace+1):null,context.question?"Question "+context.question:null,context.trial?"Trial":null].filter(Boolean).join(" · ");
+ return [context.topic,stage,context.stage===0&&Number.isInteger(context.scene)?"Scene "+(context.scene+1):null,context.stage===1&&Number.isInteger(context.trace)?"Frame "+(context.trace+1):null,context.question?"Question "+context.question:null,context.trial?"Trial":null].filter(Boolean).join(" · ");
 }
 function sprintShowJournal(stop=""){
  sprintJournalFilter=stop;renderSprintJournal();if(!$("sprint-journal-dialog").open)$("sprint-journal-dialog").showModal();
@@ -278,7 +278,8 @@ function sprintJumpToNote(j){
  if(s){
   sprintPreviewLesson(s.id);const d=sprintSession;
   if(Number.isInteger(context.stage)&&context.stage>=0&&context.stage<=3)d.stage=context.stage;
-  if(Number.isInteger(context.trace)&&context.trace>=0&&context.trace<s.trace.length)d.trace=context.trace;
+  if(Number.isInteger(context.trace)&&context.trace>=0&&context.trace<(typeof localCheckoutWorld==="function"&&s.id==="execution-02"?5:typeof localRepresentationWorld==="function"&&s.id==="representation-03"?4:s.trace.length))d.trace=context.trace;
+  if(s.id==="representation-03"&&typeof REPRESENTATION_SCENES!=="undefined"&&Number.isInteger(context.scene)&&context.scene>=0&&context.scene<REPRESENTATION_SCENES.length)d.representationVisual={scene:context.scene,value:3,width:4,char:"3",mode:"number"};
   if(context.questionId){const q=SPRINT_QUESTIONS.find(x=>x.id===context.questionId&&x.topic===s.id);if(q){const index=d.ids.indexOf(q.id);if(index>=0)d.index=index;else if(context.mode==="review"||context.mode==="booster"){d.mode=context.mode;d.ids=[q.id];d.index=0;}}}
   renderSprint();window.scrollTo(0,0);
  }else if(context.mode==="planned"&&typeof context.topic==="string"){sprintPlanned(context.topic,context.week,context.heading);}
