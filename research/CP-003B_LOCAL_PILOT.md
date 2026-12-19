@@ -21,3 +21,6 @@ Local opt-in rebuild of variables-04, operators-05, boolean-06, conditions-07 wi
 
 ## CP-005 Week 3 extension
 25 new core scenes across loops-08, collections-09, references-10. Inline list introduction before iteration preserves existing dependency IDs; then full sequence access, types and mutation. Reversible traces, local real Python examples, contextual questions, optional reference, semantic object diagrams. Existing guided transfer and assessment bank preserved. Additional nesting/comprehension, comprehensive independent tasks and acceptance are still pending; automated tests authored, not yet confirmed. No public deployment.
+
+## CP-005 Week 4 extension
+38 core scenes in functions-11, exceptions-12, modules-13. Reuses checkout shell; function trace distinguishes definition, call, body, returned binding and display; print-only mode preserved, with existing Clamp coding transfer. Explicit argument/default/scope/closure, errors and debugging, module and file/resource models, class/instance and lazy iteration examples. Actual raw Python runs are formative, temporary files isolated, package layout illustrative. Existing questions and guided checker retained. Full atomic blueprint gaps remain and new browser/engine CI pending; no production deployment.

@@ -18,14 +18,15 @@ try{
    const week=page.locator('#sprint-map details[data-map-key="w4"]');
    if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
    await week.getByRole("button",{name:/Functions, scope and return/}).click();
-   await page.getByRole("button",{name:"See how it works →"}).click();
-   await page.getByRole("button",{name:"Next trace frame"}).click();
-   await page.getByRole("button",{name:"Next trace frame"}).click();
-   assert.match(await page.locator("#local-function-output").textContent(),/10/);
-   await page.getByRole("button",{name:"Print only"}).click();
-   assert.match(await page.locator("#local-function-output").textContent(),/10 then None/);
-   await page.getByRole("button",{name:"Previous trace frame"}).click();
-   assert.match(await page.locator("#local-function-output").textContent(),/Not displayed yet/);
+   assert.match(await page.locator(".representation-scene").textContent(),/One recipe, many calls/);
+   for(let i=1;i<14;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();
+   await page.getByRole("button",{name:"Trace →",exact:true}).click();
+   for(let i=1;i<5;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();
+   assert.equal(await page.locator("#checkout-foundation-output").textContent(),"7");
+   await page.getByRole("button",{name:"Print only",exact:true}).click();
+   assert.equal(await page.locator("#checkout-foundation-output").textContent(),"7\nNone");
+   await page.getByRole("button",{name:"← Back",exact:true}).click();
+   assert.equal(await page.locator("#checkout-foundation-output").textContent(),"7");
    await page.getByRole("button",{name:"Open coding transfer · Clamp a value"}).click();
   }else{
   await page.getByRole("button",{name:"Coding Challenges",exact:true}).click();
@@ -84,6 +85,15 @@ try{
   if(title==="References, mutation and copying"){await page.getByRole("button",{name:"Use shared reference",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"[5, 4, 9] [5, 4, 9]");}
   await page.getByRole("button",{name:"← Back",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"Not displayed yet");await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: loops, indexing, shared and copied list traces");
+ for(const [title,expected,scenes,output] of [["Exceptions and testing","A mistake is not always a crash",10,"5\ndone"],["Modular programs","Separate responsibilities",14,"9"]]){
+  if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+  const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="w4"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
+  await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
+  for(let i=1;i<scenes;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Trace →",exact:true}).click();
+  for(let i=1;i<4;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);
+  if(title==="Exceptions and testing"){await page.getByRole("button",{name:"Use invalid text",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"invalid\ndone");}
+  await page.getByRole("button",{name:"Exit trial"}).click();
+ }console.log("PASS: exceptions and modular program sequences");
  await open(page,true);
  if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
