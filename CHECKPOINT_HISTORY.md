@@ -105,3 +105,6 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 
 ## CP-004 checkout integration test correction — 2026-12-18
 - Engine CI `50436949539` passed 43/43. Integration CI `50436949687` reached actual raw Python execution and produced exact expected stdout `425\n175\n`, but a mistakenly double-escaped regex rejected the newline. Corrected test to assert exact stdout in `0cfd70477e51ac6f23975fb88471eeed22b233a4`. No application changes. Full rerun and learner review remain required; no production changes.
+
+## CP-004 checkout pilot automated validation passed — 2026-12-18
+- At local branch head `0cfd70477e51ac6f23975fb88471eeed22b233a4`, engine CI `50437203594` passed 43/43. Integration CI `50437203587` passed checkout goal, evaluation/console trace, rewind, raw script execution without function wrapper; prior function trace, return/print, transfer, correct/incorrect visible tests, offline cold reload and non-recording trial also passed. Ready for learner's local visual/educational review, not yet personally accepted. No production change or public distribution clearance. Next review the first two lessons and start study once accepted; build subsequent concepts ahead of pace.
