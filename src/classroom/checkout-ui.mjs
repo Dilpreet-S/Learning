@@ -1,5 +1,5 @@
 // Local-only first two connected stops. Legacy question IDs and scoring remain intact.
-function localCheckoutChapter(id){return CHECKOUT_CHAPTER.steps[id]??null;}
+function localCheckoutChapter(id){return CHECKOUT_CHAPTER.steps[id]??(typeof localFoundationChapter==='function'?localFoundationChapter(id):null);}
 function localCheckoutWorld(root,s,d,discover){
  const goal=s.id==="computation-01",chapter=localCheckoutChapter(s.id);
  const v=d.checkoutVisual??={a:250,b:175,rule:"sum",ran:false};

@@ -67,6 +67,13 @@ try{
  await page.getByRole("button",{name:"Trace →",exact:true}).click();for(let i=0;i<3;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),false);
  await page.getByRole("textbox",{name:"Binary recall answer"}).fill("5");await page.getByRole("button",{name:"Check recall"}).click();assert.equal(await page.getByRole("button",{name:"Practice →",exact:true}).isEnabled(),true);
  await page.getByRole("button",{name:"Exit trial"}).click();console.log("PASS: sequential foundations, bit toggles, character codes, UTF-8, Python types and formative recall");
+ for(const [title,expected,last,output] of [["Names and variables","Why use names?",6,"5 7"],["Operators and data types","A price is not a rule",8,"1 1"],["Boolean logic","A question with two answers",6,"True"],["Conditions and branching","A Boolean is not an action",6,"DISCOUNT\nRECEIPT"]]){
+  if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+  const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="'+(title==="Names and variables"?"w1":"w2")+'"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
+  await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
+  for(let i=1;i<last;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Trace →",exact:true}).click();
+  for(let i=0;i<(title==="Names and variables"?4:title==="Boolean logic"?2:3);i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);await page.getByRole("button",{name:"Exit trial"}).click();
+ }console.log("PASS: four sequential checkout foundation stops and reversible code traces");
  await open(page,true);
  if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
