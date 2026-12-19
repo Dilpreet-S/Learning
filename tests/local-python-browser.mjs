@@ -54,7 +54,7 @@ try{
  for(let i=0;i<4;i++)await page.getByRole("button",{name:"Next trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425 then 175/);
  await page.getByRole("button",{name:"Previous trace frame"}).click();assert.match(await page.locator("#checkout-output").textContent(),/425$/);
  await page.getByRole("button",{name:"Try real Python"}).click();await page.getByRole("button",{name:"Prepare local Python"}).click();await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
- await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});assert.match(await page.locator("#local-python-output").textContent(),/425\\s+175/);
+ await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});assert.equal(await page.locator("#local-python-output").textContent(),"425\n175\n");
  await page.locator('[data-close="coding-challenge-dialog"]').click();await page.getByRole("button",{name:"Exit trial"}).click();
  console.log("PASS: checkout goal, evaluation/console trace, rewind, script execution without function wrapper");
  await open(page,true);
