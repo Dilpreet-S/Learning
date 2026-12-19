@@ -1460,8 +1460,1735 @@ export const M1_TRANSFER_TASKS=[
     "priority": "P1"
   }
 ];
+export const M2_TRANSFER_TASKS=[
+  {
+    "id": "m2-growth-14.growth",
+    "child": "growth-14.growth",
+    "topic": "growth-14",
+    "title": "Count ordered pairs of different indices",
+    "prompt": "Given n >= 0, print the number of ordered pairs (i,j) with 0 <= i,j < n and i != j. Derive the count without enumerating the pairs.",
+    "solution": "print(n * (n-1))",
+    "tests": [
+      [
+        {
+          "n": 5
+        },
+        "20"
+      ],
+      [
+        {
+          "n": 0
+        },
+        "0"
+      ],
+      [
+        {
+          "n": 1
+        },
+        "0"
+      ]
+    ],
+    "trap": "Use n*n and include self-pairs.",
+    "why": "Each of n first choices has n-1 different partners; the count grows quadratically.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-growth-14.bounds",
+    "child": "growth-14.bounds",
+    "topic": "growth-14",
+    "title": "Count comparisons to first match",
+    "prompt": "Given items and target, scan until first match. Print the exact number of comparisons (0 for empty). Explain best and worst cases.",
+    "solution": "count = 0\nfor x in items:\n    count += 1\n    if x == target:\n        break\nprint(count)",
+    "tests": [
+      [
+        {
+          "items": [
+            4,
+            1,
+            5
+          ],
+          "target": 4
+        },
+        "1"
+      ],
+      [
+        {
+          "items": [],
+          "target": 3
+        },
+        "0"
+      ],
+      [
+        {
+          "items": [
+            3,
+            2,
+            1
+          ],
+          "target": 9
+        },
+        "3"
+      ]
+    ],
+    "trap": "Always report len(items).",
+    "why": "Early exit means the number of actual comparisons depends on the input.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-growth-14.amortized",
+    "child": "growth-14.amortized",
+    "topic": "growth-14",
+    "title": "Track doubling copies",
+    "prompt": "Starting with capacity 2 and size 0, append n items. Whenever full, double capacity and count every previous item copied. Print final capacity and total copies.",
+    "solution": "capacity, copies = 2, 0\nfor size in range(n):\n    if size == capacity:\n        copies += size\n        capacity *= 2\nprint(capacity, copies)",
+    "tests": [
+      [
+        {
+          "n": 5
+        },
+        "8 6"
+      ],
+      [
+        {
+          "n": 0
+        },
+        "2 0"
+      ],
+      [
+        {
+          "n": 3
+        },
+        "4 2"
+      ]
+    ],
+    "trap": "Copy the entire allocated capacity on every append.",
+    "why": "Only a full array triggers a resize; cumulative copy counts form a geometric series.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-arrays-15.scan",
+    "child": "arrays-15.scan",
+    "topic": "arrays-15",
+    "title": "Last matching position",
+    "prompt": "Return by printing the last index where target occurs or -1 if absent. Use an explicit loop and handle empty input.",
+    "solution": "result = -1\nfor i, x in enumerate(items):\n    if x == target:\n        result = i\nprint(result)",
+    "tests": [
+      [
+        {
+          "items": [
+            2,
+            1,
+            2
+          ],
+          "target": 2
+        },
+        "2"
+      ],
+      [
+        {
+          "items": [],
+          "target": 2
+        },
+        "-1"
+      ],
+      [
+        {
+          "items": [
+            1,
+            2
+          ],
+          "target": 4
+        },
+        "-1"
+      ]
+    ],
+    "trap": "Stop at the first matching item.",
+    "why": "The last-match contract requires keeping later matches.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-arrays-15.shift",
+    "child": "arrays-15.shift",
+    "topic": "arrays-15",
+    "title": "Delete one indexed item",
+    "prompt": "Given a nonempty list and valid index, simulate array deletion by shifting later values left and popping the last slot. Print the resulting list.",
+    "solution": "for i in range(index, len(items)-1):\n    items[i] = items[i+1]\nitems.pop()\nprint(items)",
+    "tests": [
+      [
+        {
+          "items": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "index": 1
+        },
+        "[1, 3, 4]"
+      ],
+      [
+        {
+          "items": [
+            9
+          ],
+          "index": 0
+        },
+        "[]"
+      ],
+      [
+        {
+          "items": [
+            2,
+            4,
+            6
+          ],
+          "index": 0
+        },
+        "[4, 6]"
+      ]
+    ],
+    "trap": "Shift right after deleting a slot.",
+    "why": "Deletion leaves a gap; later slots move left.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-arrays-15.substring",
+    "child": "arrays-15.substring",
+    "topic": "arrays-15",
+    "title": "Count overlapping matches",
+    "prompt": "Given text and a nonempty pattern, count every starting index where the contiguous pattern matches, including overlaps. Print the count.",
+    "solution": "count = 0\nfor i in range(len(text)-len(pattern)+1):\n    if text[i:i+len(pattern)] == pattern:\n        count += 1\nprint(count)",
+    "tests": [
+      [
+        {
+          "text": "AAAA",
+          "pattern": "AA"
+        },
+        "3"
+      ],
+      [
+        {
+          "text": "A",
+          "pattern": "AA"
+        },
+        "0"
+      ],
+      [
+        {
+          "text": "ABABA",
+          "pattern": "ABA"
+        },
+        "2"
+      ]
+    ],
+    "trap": "Advance by the full pattern length after every match.",
+    "why": "Overlapping matches can start one position apart.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-hashing-16.bucket",
+    "child": "hashing-16.bucket",
+    "topic": "hashing-16",
+    "title": "Build toy hash chains",
+    "prompt": "Given nonnegative integer keys and capacity > 0, use key % capacity to place distinct keys into chains. Preserve insertion order within chains and print all buckets.",
+    "solution": "buckets = [[] for _ in range(capacity)]\nfor k in keys:\n    bucket = buckets[k % capacity]\n    if k not in bucket:\n        bucket.append(k)\nprint(buckets)",
+    "tests": [
+      [
+        {
+          "keys": [
+            1,
+            5,
+            1,
+            2
+          ],
+          "capacity": 4
+        },
+        "[[], [1, 5], [2], []]"
+      ],
+      [
+        {
+          "keys": [],
+          "capacity": 2
+        },
+        "[[], []]"
+      ],
+      [
+        {
+          "keys": [
+            2,
+            4
+          ],
+          "capacity": 2
+        },
+        "[[2, 4], []]"
+      ]
+    ],
+    "trap": "Replace a bucket whenever a collision occurs.",
+    "why": "A collision does not establish key equality; retain distinct colliding keys.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-hashing-16.rehash",
+    "child": "hashing-16.rehash",
+    "topic": "hashing-16",
+    "title": "Rebuild under a new capacity",
+    "prompt": "Given distinct nonnegative keys and new_capacity > 0, print chains under key mod new_capacity. Explain why old bucket indices cannot be reused.",
+    "solution": "buckets = [[] for _ in range(new_capacity)]\nfor k in keys:\n    buckets[k % new_capacity].append(k)\nprint(buckets)",
+    "tests": [
+      [
+        {
+          "keys": [
+            2,
+            6
+          ],
+          "new_capacity": 4
+        },
+        "[[], [], [2, 6], []]"
+      ],
+      [
+        {
+          "keys": [
+            2,
+            6
+          ],
+          "new_capacity": 3
+        },
+        "[[6], [], [2]]"
+      ],
+      [
+        {
+          "keys": [],
+          "new_capacity": 1
+        },
+        "[[]]"
+      ]
+    ],
+    "trap": "Use the previous capacity after resizing.",
+    "why": "The bucket mapping depends on the current capacity.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-hashing-16.frequency",
+    "child": "hashing-16.frequency",
+    "topic": "hashing-16",
+    "title": "First uniquely occurring label",
+    "prompt": "Print the first label whose total frequency is one, or 'none'. Use a frequency map and preserve original sequence order.",
+    "solution": "counts = {}\nfor x in labels:\n    counts[x] = counts.get(x, 0) + 1\nresult = 'none'\nfor x in labels:\n    if counts[x] == 1:\n        result = x\n        break\nprint(result)",
+    "tests": [
+      [
+        {
+          "labels": [
+            "A",
+            "B",
+            "A",
+            "C"
+          ]
+        },
+        "B"
+      ],
+      [
+        {
+          "labels": []
+        },
+        "none"
+      ],
+      [
+        {
+          "labels": [
+            "A",
+            "B",
+            "B",
+            "A"
+          ]
+        },
+        "none"
+      ]
+    ],
+    "trap": "A set alone identifies which labels occur exactly once.",
+    "why": "Sets discard multiplicity; count first, then scan in original order.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-stack-17.stack",
+    "child": "stack-17.stack",
+    "topic": "stack-17",
+    "title": "Undo named edits",
+    "prompt": "Process operations: nonempty strings other than 'UNDO' are edits; 'UNDO' removes the latest retained edit if any. Print the remaining stack.",
+    "solution": "stack = []\nfor op in operations:\n    if op == 'UNDO':\n        if stack: stack.pop()\n    else:\n        stack.append(op)\nprint(stack)",
+    "tests": [
+      [
+        {
+          "operations": [
+            "A",
+            "B",
+            "UNDO",
+            "C"
+          ]
+        },
+        "['A', 'C']"
+      ],
+      [
+        {
+          "operations": [
+            "UNDO"
+          ]
+        },
+        "[]"
+      ],
+      [
+        {
+          "operations": [
+            "A",
+            "UNDO",
+            "UNDO"
+          ]
+        },
+        "[]"
+      ]
+    ],
+    "trap": "Remove from index zero on UNDO.",
+    "why": "Undo is LIFO; protect empty pops.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-stack-17.queue",
+    "child": "stack-17.queue",
+    "topic": "stack-17",
+    "title": "Serve queued requests",
+    "prompt": "Given arrivals and a nonnegative service limit, print served requests in FIFO order and the remaining queue. Use deque.",
+    "solution": "from collections import deque\nq = deque(arrivals)\nserved = []\nfor _ in range(limit):\n    if not q: break\n    served.append(q.popleft())\nprint(served)\nprint(list(q))",
+    "tests": [
+      [
+        {
+          "arrivals": [
+            "A",
+            "B",
+            "C"
+          ],
+          "limit": 2
+        },
+        "['A', 'B']\n['C']"
+      ],
+      [
+        {
+          "arrivals": [],
+          "limit": 2
+        },
+        "[]\n[]"
+      ],
+      [
+        {
+          "arrivals": [
+            "A"
+          ],
+          "limit": 3
+        },
+        "['A']\n[]"
+      ]
+    ],
+    "trap": "Use pop from the right to serve arrivals.",
+    "why": "FIFO removes the earliest outstanding request.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-stack-17.brackets",
+    "child": "stack-17.brackets",
+    "topic": "stack-17",
+    "title": "Balanced three bracket types",
+    "prompt": "Given text consisting only of ()[]{} delimiters, print whether it is correctly nested. Empty text is valid.",
+    "solution": "stack = []\npairs = {')':'(', ']':'[', '}':'{'}\nok = True\nfor ch in text:\n    if ch in '([{':\n        stack.append(ch)\n    elif not stack or stack.pop() != pairs[ch]:\n        ok = False\n        break\nprint(ok and not stack)",
+    "tests": [
+      [
+        {
+          "text": "{[()]}"
+        },
+        "True"
+      ],
+      [
+        {
+          "text": ""
+        },
+        "True"
+      ],
+      [
+        {
+          "text": "([)]"
+        },
+        "False"
+      ]
+    ],
+    "trap": "Compare only the total counts of open and close delimiters.",
+    "why": "A closing delimiter must match the most recent unmatched opening.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-linked-18.linked-insert",
+    "child": "linked-18.linked-insert",
+    "topic": "linked-18",
+    "title": "Insert into a reference chain",
+    "prompt": "Given links as a mapping from string node IDs to next ID or None, head, predecessor and a fresh new ID, insert new after predecessor. Print the reachable IDs from head. The input chain is acyclic.",
+    "solution": "links[new] = links[predecessor]\nlinks[predecessor] = new\nout = []\ncur = head\nwhile cur is not None:\n    out.append(cur)\n    cur = links[cur]\nprint(out)",
+    "tests": [
+      [
+        {
+          "links": {
+            "A": "B",
+            "B": null
+          },
+          "head": "A",
+          "predecessor": "A",
+          "new": "X"
+        },
+        "['A', 'X', 'B']"
+      ],
+      [
+        {
+          "links": {
+            "A": null
+          },
+          "head": "A",
+          "predecessor": "A",
+          "new": "X"
+        },
+        "['A', 'X']"
+      ],
+      [
+        {
+          "links": {
+            "A": "B",
+            "B": "C",
+            "C": null
+          },
+          "head": "A",
+          "predecessor": "B",
+          "new": "X"
+        },
+        "['A', 'B', 'X', 'C']"
+      ]
+    ],
+    "trap": "Set predecessor.next before remembering its old successor.",
+    "why": "Save the old successor first or lose the remaining chain.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-linked-18.linked-delete",
+    "child": "linked-18.linked-delete",
+    "topic": "linked-18",
+    "title": "Remove a head or following node",
+    "prompt": "Given a nonempty acyclic next-ID mapping, head, and target known to occur, unlink target and print the remaining reachable sequence.",
+    "solution": "if head == target:\n    head = links[head]\nelse:\n    cur = head\n    while links[cur] != target:\n        cur = links[cur]\n    links[cur] = links[target]\nout = []\ncur = head\nwhile cur is not None:\n    out.append(cur)\n    cur = links[cur]\nprint(out)",
+    "tests": [
+      [
+        {
+          "links": {
+            "A": "B",
+            "B": "C",
+            "C": null
+          },
+          "head": "A",
+          "target": "B"
+        },
+        "['A', 'C']"
+      ],
+      [
+        {
+          "links": {
+            "A": null
+          },
+          "head": "A",
+          "target": "A"
+        },
+        "[]"
+      ],
+      [
+        {
+          "links": {
+            "A": "B",
+            "B": null
+          },
+          "head": "A",
+          "target": "B"
+        },
+        "['A']"
+      ]
+    ],
+    "trap": "Delete only the target's dictionary entry.",
+    "why": "Reconnect its predecessor, or update head if target is first.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-linked-18.cycle",
+    "child": "linked-18.cycle",
+    "topic": "linked-18",
+    "title": "Find a repeated node identity",
+    "prompt": "Given a finite next-ID mapping, head can be None. Print whether a cycle exists using slow/fast references. Do not compare stored payload values.",
+    "solution": "slow = fast = head\ncycle = False\nwhile fast is not None and links[fast] is not None:\n    slow = links[slow]\n    fast = links[links[fast]]\n    if slow == fast:\n        cycle = True\n        break\nprint(cycle)",
+    "tests": [
+      [
+        {
+          "links": {
+            "A": "B",
+            "B": "C",
+            "C": "B"
+          },
+          "head": "A"
+        },
+        "True"
+      ],
+      [
+        {
+          "links": {},
+          "head": null
+        },
+        "False"
+      ],
+      [
+        {
+          "links": {
+            "A": null
+          },
+          "head": "A"
+        },
+        "False"
+      ]
+    ],
+    "trap": "Move both pointers by the same number of edges.",
+    "why": "Different speeds force a meeting inside a cycle; guard against reaching None.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-search-sort-19.binary",
+    "child": "search-sort-19.binary",
+    "topic": "search-sort-19",
+    "title": "Find upper bound",
+    "prompt": "Given sorted nondecreasing items and target, print the first index of a value strictly greater than target, or len(items). Implement binary search, not bisect.",
+    "solution": "lo, hi = 0, len(items)\nwhile lo < hi:\n    mid = (lo + hi)//2\n    if items[mid] <= target:\n        lo = mid+1\n    else:\n        hi = mid\nprint(lo)",
+    "tests": [
+      [
+        {
+          "items": [
+            1,
+            3,
+            3,
+            5
+          ],
+          "target": 3
+        },
+        "3"
+      ],
+      [
+        {
+          "items": [],
+          "target": 5
+        },
+        "0"
+      ],
+      [
+        {
+          "items": [
+            1,
+            2
+          ],
+          "target": 9
+        },
+        "2"
+      ]
+    ],
+    "trap": "Use < target instead of <= target to discard the lower half.",
+    "why": "Upper bound skips all values equal to the target.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-search-sort-19.bubble",
+    "child": "search-sort-19.bubble",
+    "topic": "search-sort-19",
+    "title": "Count adjacent swaps",
+    "prompt": "Sort items ascending with bubble sort and print sorted list then swap count. Count only actual swaps.",
+    "solution": "swaps = 0\nfor end in range(len(items)-1,0,-1):\n    for j in range(end):\n        if items[j] > items[j+1]:\n            items[j], items[j+1] = items[j+1], items[j]\n            swaps += 1\nprint(items)\nprint(swaps)",
+    "tests": [
+      [
+        {
+          "items": [
+            3,
+            2,
+            1
+          ]
+        },
+        "[1, 2, 3]\n3"
+      ],
+      [
+        {
+          "items": []
+        },
+        "[]\n0"
+      ],
+      [
+        {
+          "items": [
+            1,
+            1,
+            2
+          ]
+        },
+        "[1, 1, 2]\n0"
+      ]
+    ],
+    "trap": "Swap whenever values are equal too.",
+    "why": "Strict inversion swaps preserve equal-key order and avoid needless swaps.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-search-sort-19.insertion",
+    "child": "search-sort-19.insertion",
+    "topic": "search-sort-19",
+    "title": "Insertion sort descending",
+    "prompt": "Sort items descending in place with insertion sort. Print the resulting list. Preserve equal-key order.",
+    "solution": "for i in range(1,len(items)):\n    key = items[i]\n    j = i-1\n    while j >= 0 and items[j] < key:\n        items[j+1] = items[j]\n        j -= 1\n    items[j+1] = key\nprint(items)",
+    "tests": [
+      [
+        {
+          "items": [
+            2,
+            5,
+            1
+          ]
+        },
+        "[5, 2, 1]"
+      ],
+      [
+        {
+          "items": []
+        },
+        "[]"
+      ],
+      [
+        {
+          "items": [
+            2,
+            2,
+            3
+          ]
+        },
+        "[3, 2, 2]"
+      ]
+    ],
+    "trap": "Overwrite the key during shifts before saving it.",
+    "why": "Save the current key; the already sorted prefix moves around the gap.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-search-sort-19.merge",
+    "child": "search-sort-19.merge",
+    "topic": "search-sort-19",
+    "title": "Merge sorted sequences with duplicates",
+    "prompt": "Given two sorted lists, merge without calling sorted or sort. Preserve all entries, print merged list.",
+    "solution": "i = j = 0\nout = []\nwhile i < len(a) and j < len(b):\n    if a[i] <= b[j]:\n        out.append(a[i]); i += 1\n    else:\n        out.append(b[j]); j += 1\nout.extend(a[i:]); out.extend(b[j:])\nprint(out)",
+    "tests": [
+      [
+        {
+          "a": [
+            1,
+            4
+          ],
+          "b": [
+            2,
+            4
+          ]
+        },
+        "[1, 2, 4, 4]"
+      ],
+      [
+        {
+          "a": [],
+          "b": [
+            1
+          ]
+        },
+        "[1]"
+      ],
+      [
+        {
+          "a": [
+            2
+          ],
+          "b": []
+        },
+        "[2]"
+      ]
+    ],
+    "trap": "Stop when one sequence ends without copying leftovers.",
+    "why": "Append remaining entries after one side is exhausted.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-recursion-20.recursion",
+    "child": "recursion-20.recursion",
+    "topic": "recursion-20",
+    "title": "Recursive digit sum",
+    "prompt": "Given nonnegative integer n, define a recursive digit_sum using n % 10 and n // 10. Print the sum; zero returns zero.",
+    "solution": "def digit_sum(n):\n    if n == 0:\n        return 0\n    return n % 10 + digit_sum(n // 10)\nprint(digit_sum(n))",
+    "tests": [
+      [
+        {
+          "n": 502
+        },
+        "7"
+      ],
+      [
+        {
+          "n": 0
+        },
+        "0"
+      ],
+      [
+        {
+          "n": 9
+        },
+        "9"
+      ]
+    ],
+    "trap": "Call digit_sum(n) again without changing n.",
+    "why": "A recursive call must progress toward its base case.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-recursion-20.recursive-tree",
+    "child": "recursion-20.recursive-tree",
+    "topic": "recursion-20",
+    "title": "Recursive nested total",
+    "prompt": "Given node as an integer or list of such nodes, recursively sum integer leaves. Empty list contributes zero.",
+    "solution": "def total(node):\n    if isinstance(node, int):\n        return node\n    return sum(total(child) for child in node)\nprint(total(node))",
+    "tests": [
+      [
+        {
+          "node": [
+            1,
+            [
+              2,
+              3
+            ],
+            []
+          ]
+        },
+        "6"
+      ],
+      [
+        {
+          "node": []
+        },
+        "0"
+      ],
+      [
+        {
+          "node": [
+            -1,
+            [
+              1
+            ]
+          ]
+        },
+        "0"
+      ]
+    ],
+    "trap": "Treat every list as a numeric leaf.",
+    "why": "Branch on the node's type; sum results returned from children.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-trees-21.tree",
+    "child": "trees-21.tree",
+    "topic": "trees-21",
+    "title": "Postorder tree traversal",
+    "prompt": "Given binary children mapping node ID to [left,right] (None for absent), and root ID or None, print postorder IDs.",
+    "solution": "out = []\ndef walk(node):\n    if node is None:\n        return\n    left, right = children[node]\n    walk(left); walk(right)\n    out.append(node)\nwalk(root)\nprint(out)",
+    "tests": [
+      [
+        {
+          "children": {
+            "A": [
+              "B",
+              "C"
+            ],
+            "B": [
+              null,
+              null
+            ],
+            "C": [
+              null,
+              null
+            ]
+          },
+          "root": "A"
+        },
+        "['B', 'C', 'A']"
+      ],
+      [
+        {
+          "children": {},
+          "root": null
+        },
+        "[]"
+      ],
+      [
+        {
+          "children": {
+            "A": [
+              null,
+              "B"
+            ],
+            "B": [
+              null,
+              null
+            ]
+          },
+          "root": "A"
+        },
+        "['B', 'A']"
+      ]
+    ],
+    "trap": "Append the parent before visiting its children.",
+    "why": "Postorder visits both subtrees before their parent.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-trees-21.bst",
+    "child": "trees-21.bst",
+    "topic": "trees-21",
+    "title": "Search a binary search tree",
+    "prompt": "Given root as a nested [key,left,right] tree or None with unique ordered keys, print whether target is present. Descend along one branch at a time.",
+    "solution": "node = root\nwhile node is not None and node[0] != target:\n    node = node[1] if target < node[0] else node[2]\nprint(node is not None)",
+    "tests": [
+      [
+        {
+          "root": [
+            4,
+            [
+              2,
+              null,
+              null
+            ],
+            [
+              6,
+              null,
+              null
+            ]
+          ],
+          "target": 6
+        },
+        "True"
+      ],
+      [
+        {
+          "root": null,
+          "target": 1
+        },
+        "False"
+      ],
+      [
+        {
+          "root": [
+            4,
+            [
+              2,
+              null,
+              null
+            ],
+            null
+          ],
+          "target": 3
+        },
+        "False"
+      ]
+    ],
+    "trap": "Search only the left child regardless of comparison.",
+    "why": "The BST invariant determines which subtree can contain the target.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-trees-21.heap",
+    "child": "trees-21.heap",
+    "topic": "trees-21",
+    "title": "Insert into a min-heap",
+    "prompt": "Given a valid min-heap array and value, append and sift upward. Print the resulting heap array. Do not globally sort.",
+    "solution": "heap.append(value)\ni = len(heap)-1\nwhile i > 0:\n    p = (i-1)//2\n    if heap[p] <= heap[i]: break\n    heap[p], heap[i] = heap[i], heap[p]\n    i = p\nprint(heap)",
+    "tests": [
+      [
+        {
+          "heap": [
+            2,
+            4,
+            5
+          ],
+          "value": 1
+        },
+        "[1, 2, 5, 4]"
+      ],
+      [
+        {
+          "heap": [],
+          "value": 3
+        },
+        "[3]"
+      ],
+      [
+        {
+          "heap": [
+            1,
+            2
+          ],
+          "value": 9
+        },
+        "[1, 2, 9]"
+      ]
+    ],
+    "trap": "Swap with any larger node rather than the parent.",
+    "why": "Only the inserted node's ancestor path can violate the heap invariant.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-trees-21.heap-pop",
+    "child": "trees-21.heap-pop",
+    "topic": "trees-21",
+    "title": "Extract smallest k",
+    "prompt": "Given items and 0 <= k <= len(items), use heapq to print k smallest values in extraction order. Include duplicates.",
+    "solution": "import heapq\nheap = items.copy()\nheapq.heapify(heap)\nprint([heapq.heappop(heap) for _ in range(k)])",
+    "tests": [
+      [
+        {
+          "items": [
+            8,
+            1,
+            3,
+            1
+          ],
+          "k": 3
+        },
+        "[1, 1, 3]"
+      ],
+      [
+        {
+          "items": [],
+          "k": 0
+        },
+        "[]"
+      ],
+      [
+        {
+          "items": [
+            4,
+            2
+          ],
+          "k": 0
+        },
+        "[]"
+      ]
+    ],
+    "trap": "Take heap[:k] after heapify.",
+    "why": "Only the root is guaranteed minimal; pop repeatedly.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-graphs-22.bfs",
+    "child": "graphs-22.bfs",
+    "topic": "graphs-22",
+    "title": "Shortest unweighted distance",
+    "prompt": "Given adjacency lists and start/target nodes present in the graph, print shortest number of edges or -1 when unreachable. Use a queue and distance mapping.",
+    "solution": "from collections import deque\nq = deque([start]); dist = {start:0}\nwhile q:\n    x = q.popleft()\n    if x == target: break\n    for y in adj[x]:\n        if y not in dist:\n            dist[y] = dist[x]+1\n            q.append(y)\nprint(dist.get(target,-1))",
+    "tests": [
+      [
+        {
+          "adj": {
+            "A": [
+              "B",
+              "C"
+            ],
+            "B": [
+              "D"
+            ],
+            "C": [
+              "D"
+            ],
+            "D": [
+              "A"
+            ]
+          },
+          "start": "A",
+          "target": "D"
+        },
+        "2"
+      ],
+      [
+        {
+          "adj": {
+            "A": [],
+            "B": []
+          },
+          "start": "A",
+          "target": "B"
+        },
+        "-1"
+      ],
+      [
+        {
+          "adj": {
+            "A": []
+          },
+          "start": "A",
+          "target": "A"
+        },
+        "0"
+      ]
+    ],
+    "trap": "Use a LIFO stack to guarantee shortest distance.",
+    "why": "FIFO BFS discovers vertices in nondecreasing edge distance.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-graphs-22.dfs",
+    "child": "graphs-22.dfs",
+    "topic": "graphs-22",
+    "title": "Reachable vertex count",
+    "prompt": "Given a directed graph adjacency mapping and start, print how many distinct vertices are reachable including start. Use a stack and visited set.",
+    "solution": "seen = set(); stack = [start]\nwhile stack:\n    x = stack.pop()\n    if x in seen: continue\n    seen.add(x)\n    stack.extend(adj[x])\nprint(len(seen))",
+    "tests": [
+      [
+        {
+          "adj": {
+            "A": [
+              "B"
+            ],
+            "B": [
+              "A",
+              "C"
+            ],
+            "C": []
+          },
+          "start": "A"
+        },
+        "3"
+      ],
+      [
+        {
+          "adj": {
+            "A": [],
+            "B": []
+          },
+          "start": "A"
+        },
+        "1"
+      ],
+      [
+        {
+          "adj": {
+            "A": [
+              "A"
+            ]
+          },
+          "start": "A"
+        },
+        "1"
+      ]
+    ],
+    "trap": "Revisit every neighbor regardless of previously visited vertices.",
+    "why": "Visited identities prevent cycles from causing endless traversal.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-graphs-22.components",
+    "child": "graphs-22.components",
+    "topic": "graphs-22",
+    "title": "Count connected components",
+    "prompt": "Given an undirected adjacency mapping that includes isolated vertices, print number of connected components. Use a fresh traversal for each unseen start.",
+    "solution": "seen = set(); count = 0\nfor start in adj:\n    if start in seen: continue\n    count += 1\n    stack = [start]; seen.add(start)\n    while stack:\n        for y in adj[stack.pop()]:\n            if y not in seen:\n                seen.add(y); stack.append(y)\nprint(count)",
+    "tests": [
+      [
+        {
+          "adj": {
+            "A": [
+              "B"
+            ],
+            "B": [
+              "A"
+            ],
+            "C": []
+          }
+        },
+        "2"
+      ],
+      [
+        {
+          "adj": {}
+        },
+        "0"
+      ],
+      [
+        {
+          "adj": {
+            "A": [],
+            "B": []
+          }
+        },
+        "2"
+      ]
+    ],
+    "trap": "Run just one traversal from the first node.",
+    "why": "Each new unseen start identifies another component.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-vectors-23.vector",
+    "child": "vectors-23.vector",
+    "topic": "vectors-23",
+    "title": "Scale then add",
+    "prompt": "Given equal-length integer vectors a,b and integer scale, print scale*a + b component-wise.",
+    "solution": "print([scale*x+y for x,y in zip(a,b)])",
+    "tests": [
+      [
+        {
+          "a": [
+            1,
+            2
+          ],
+          "b": [
+            3,
+            4
+          ],
+          "scale": 2
+        },
+        "[5, 8]"
+      ],
+      [
+        {
+          "a": [
+            -1,
+            2
+          ],
+          "b": [
+            0,
+            1
+          ],
+          "scale": -2
+        },
+        "[2, -3]"
+      ],
+      [
+        {
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            2,
+            3
+          ],
+          "scale": 0
+        },
+        "[2, 3]"
+      ]
+    ],
+    "trap": "Concatenate both vectors.",
+    "why": "Vector addition combines corresponding dimensions.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-vectors-23.dot",
+    "child": "vectors-23.dot",
+    "topic": "vectors-23",
+    "title": "Squared norm and dot",
+    "prompt": "Given equal-length integer vectors a,b, print their dot product and squared Euclidean norm of a.",
+    "solution": "print(sum(x*y for x,y in zip(a,b)), sum(x*x for x in a))",
+    "tests": [
+      [
+        {
+          "a": [
+            1,
+            2
+          ],
+          "b": [
+            3,
+            4
+          ]
+        },
+        "11 5"
+      ],
+      [
+        {
+          "a": [
+            -1,
+            0
+          ],
+          "b": [
+            2,
+            3
+          ]
+        },
+        "-2 1"
+      ],
+      [
+        {
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            1,
+            1
+          ]
+        },
+        "0 0"
+      ]
+    ],
+    "trap": "Assume the dot product cannot be negative.",
+    "why": "Products may be negative; squared norm uses a dot product with itself.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-vectors-23.matrix",
+    "child": "vectors-23.matrix",
+    "topic": "vectors-23",
+    "title": "Rectangular linear map",
+    "prompt": "Given nonempty rectangular matrix A and vector x of matching input dimension, print Ax. Use a dot product per row.",
+    "solution": "print([sum(a*b for a,b in zip(row,x)) for row in A])",
+    "tests": [
+      [
+        {
+          "A": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "x": [
+            2,
+            1
+          ]
+        },
+        "[4, 10, 1]"
+      ],
+      [
+        {
+          "A": [
+            [
+              0,
+              0
+            ]
+          ],
+          "x": [
+            3,
+            7
+          ]
+        },
+        "[0]"
+      ],
+      [
+        {
+          "A": [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "x": [
+            4
+          ]
+        },
+        "[8, 12]"
+      ]
+    ],
+    "trap": "Use one output value per column.",
+    "why": "Each matrix row defines one output coordinate.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-vectors-23.matrix-product",
+    "child": "vectors-23.matrix-product",
+    "topic": "vectors-23",
+    "title": "Compose rectangular matrices",
+    "prompt": "Given nonempty rectangular compatible matrices A (m×k) and B (k×n), print AB. No external libraries.",
+    "solution": "print([[sum(A[i][k]*B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))])",
+    "tests": [
+      [
+        {
+          "A": [
+            [
+              1,
+              2
+            ]
+          ],
+          "B": [
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        "[[11]]"
+      ],
+      [
+        {
+          "A": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "B": [
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "[[3, 4], [6, 8]]"
+      ],
+      [
+        {
+          "A": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "B": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        "[[4, 5], [2, 3]]"
+      ]
+    ],
+    "trap": "Multiply same-position elements only.",
+    "why": "Row-column products sum over the shared inner dimension.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-probability-24.sample",
+    "child": "probability-24.sample",
+    "topic": "probability-24",
+    "title": "Event fraction",
+    "prompt": "Given binary flags, print event count and sample size. If empty print 'undefined' on the next line; otherwise print the proportion formatted to three decimal places.",
+    "solution": "print(sum(flags),len(flags))\nprint(f'{sum(flags)/len(flags):.3f}' if flags else 'undefined')",
+    "tests": [
+      [
+        {
+          "flags": [
+            1,
+            0,
+            1
+          ]
+        },
+        "2 3\n0.667"
+      ],
+      [
+        {
+          "flags": []
+        },
+        "0 0\nundefined"
+      ],
+      [
+        {
+          "flags": [
+            0,
+            0
+          ]
+        },
+        "0 2\n0.000"
+      ]
+    ],
+    "trap": "Report zero proportion for an empty sample.",
+    "why": "The denominator must be positive for a proportion to be defined.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-probability-24.conditional",
+    "child": "probability-24.conditional",
+    "topic": "probability-24",
+    "title": "Conditional frequency",
+    "prompt": "Given binary [A,B] records, print fraction of A successes among B successes as 'numerator/denominator'; print 'undefined' when no B successes.",
+    "solution": "selected = [a for a,b in rows if b]\nprint(f'{sum(selected)}/{len(selected)}' if selected else 'undefined')",
+    "tests": [
+      [
+        {
+          "rows": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "1/2"
+      ],
+      [
+        {
+          "rows": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "undefined"
+      ],
+      [
+        {
+          "rows": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "2/2"
+      ]
+    ],
+    "trap": "Divide by the total number of records.",
+    "why": "Conditioning restricts the denominator to records satisfying B.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-probability-24.variance",
+    "child": "probability-24.variance",
+    "topic": "probability-24",
+    "title": "Population spread",
+    "prompt": "Given a nonempty list, print population mean and variance formatted to two decimal places. Use the mean in the squared deviations.",
+    "solution": "mean = sum(values)/len(values)\nvariance = sum((x-mean)**2 for x in values)/len(values)\nprint(f'{mean:.2f} {variance:.2f}')",
+    "tests": [
+      [
+        {
+          "values": [
+            1,
+            3,
+            5
+          ]
+        },
+        "3.00 2.67"
+      ],
+      [
+        {
+          "values": [
+            4
+          ]
+        },
+        "4.00 0.00"
+      ],
+      [
+        {
+          "values": [
+            2,
+            2,
+            2
+          ]
+        },
+        "2.00 0.00"
+      ]
+    ],
+    "trap": "Average signed deviations rather than their squares.",
+    "why": "Signed deviations cancel; squared deviations quantify spread.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-probability-24.expectation",
+    "child": "probability-24.expectation",
+    "topic": "probability-24",
+    "title": "Weighted outcome",
+    "prompt": "Given nonnegative integer weights of positive total and corresponding outcomes, print the weighted expectation to two decimals.",
+    "solution": "print(f'{sum(x*w for x,w in zip(outcomes,weights))/sum(weights):.2f}')",
+    "tests": [
+      [
+        {
+          "outcomes": [
+            0,
+            8
+          ],
+          "weights": [
+            1,
+            3
+          ]
+        },
+        "6.00"
+      ],
+      [
+        {
+          "outcomes": [
+            -2,
+            2
+          ],
+          "weights": [
+            1,
+            1
+          ]
+        },
+        "0.00"
+      ],
+      [
+        {
+          "outcomes": [
+            5
+          ],
+          "weights": [
+            9
+          ]
+        },
+        "5.00"
+      ]
+    ],
+    "trap": "Divide by the number of outcome categories.",
+    "why": "Normalize weights by their sum.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-probability-24.sampling",
+    "child": "probability-24.sampling",
+    "topic": "probability-24",
+    "title": "Modeled standard error",
+    "prompt": "Given p between zero and one and positive n, print sqrt(p*(1-p)/n) to four decimal places. This formula assumes independent Bernoulli trials.",
+    "solution": "from math import sqrt\nprint(f'{sqrt(p*(1-p)/n):.4f}')",
+    "tests": [
+      [
+        {
+          "p": 0.5,
+          "n": 100
+        },
+        "0.0500"
+      ],
+      [
+        {
+          "p": 0,
+          "n": 5
+        },
+        "0.0000"
+      ],
+      [
+        {
+          "p": 0.5,
+          "n": 4
+        },
+        "0.2500"
+      ]
+    ],
+    "trap": "Divide standard deviation by n instead of sqrt(n).",
+    "why": "The variance of the sample mean scales as 1/n under independence.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-dsa-review-25.pair",
+    "child": "dsa-review-25.pair",
+    "topic": "dsa-review-25",
+    "title": "Count distinct index pairs",
+    "prompt": "Given items and target, print the number of unordered distinct-index pairs summing to target, including duplicates. Use an earlier frequency map.",
+    "solution": "seen = {}; count = 0\nfor x in items:\n    count += seen.get(target-x,0)\n    seen[x] = seen.get(x,0)+1\nprint(count)",
+    "tests": [
+      [
+        {
+          "items": [
+            2,
+            2,
+            2
+          ],
+          "target": 4
+        },
+        "3"
+      ],
+      [
+        {
+          "items": [],
+          "target": 2
+        },
+        "0"
+      ],
+      [
+        {
+          "items": [
+            3
+          ],
+          "target": 6
+        },
+        "0"
+      ]
+    ],
+    "trap": "Insert current value before looking up its complement.",
+    "why": "Look up prior occurrences before insertion to exclude using one index twice.",
+    "priority": "P0"
+  },
+  {
+    "id": "m2-dsa-review-25.mixed",
+    "child": "dsa-review-25.mixed",
+    "topic": "dsa-review-25",
+    "title": "Earliest duplicate discovery",
+    "prompt": "Given labels, print the index of the first entry whose label has appeared earlier, or -1 if all distinct. Select and justify an appropriate structure.",
+    "solution": "seen = set(); result = -1\nfor i,x in enumerate(labels):\n    if x in seen:\n        result = i; break\n    seen.add(x)\nprint(result)",
+    "tests": [
+      [
+        {
+          "labels": [
+            "A",
+            "B",
+            "B",
+            "A"
+          ]
+        },
+        "2"
+      ],
+      [
+        {
+          "labels": []
+        },
+        "-1"
+      ],
+      [
+        {
+          "labels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "-1"
+      ]
+    ],
+    "trap": "Sort labels before looking for the earliest repeat.",
+    "why": "Sorting destroys original index order; maintain earlier membership while scanning.",
+    "priority": "P0"
+  }
+];
 export function m1TransferScript(task,source=""){
- if(!M1_TRANSFER_TASKS.some(t=>t.id===task.id))throw Error("Unknown M1 transfer");
+ if(![...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].some(t=>t.id===task.id))throw Error("Unknown transfer");
  const body=source.trim()?source:"raise NotImplementedError('Write your script here')";
- return "# M1 transfer: "+task.title+"\n# Public visible checks; no hidden assessment.\nimport json, io, contextlib, copy\nsource = "+JSON.stringify(body)+"\ntests = json.loads("+JSON.stringify(JSON.stringify(task.tests))+")\npassed = 0\nfor i, (inputs, expected) in enumerate(tests, 1):\n    env = {'__name__': '__main__', **copy.deepcopy(inputs)}\n    console = io.StringIO()\n    try:\n        with contextlib.redirect_stdout(console):\n            exec(compile(source, '<learner-script>', 'exec'), env)\n        actual = console.getvalue()\n        ok = actual == expected + '\\n'\n        if ok: passed += 1\n        print(('PASS' if ok else 'FAIL') + f' case {i}: expected {expected!r}, got {actual!r}')\n    except Exception as error:\n        print(f'FAIL case {i}: {type(error).__name__}: {error}')\nprint(f'Passed {passed}/{len(tests)} visible tests')\nraise SystemExit(0 if passed == len(tests) else 1)\n";
+ return "# Depth transfer: "+task.title+"\n# Public visible checks; no hidden assessment.\nimport json, io, contextlib, copy\nsource = "+JSON.stringify(body)+"\ntests = json.loads("+JSON.stringify(JSON.stringify(task.tests))+")\npassed = 0\nfor i, (inputs, expected) in enumerate(tests, 1):\n    env = {'__name__': '__main__', **copy.deepcopy(inputs)}\n    console = io.StringIO()\n    try:\n        with contextlib.redirect_stdout(console):\n            exec(compile(source, '<learner-script>', 'exec'), env)\n        actual = console.getvalue()\n        ok = actual == expected + '\\n'\n        if ok: passed += 1\n        print(('PASS' if ok else 'FAIL') + f' case {i}: expected {expected!r}, got {actual!r}')\n    except Exception as error:\n        print(f'FAIL case {i}: {type(error).__name__}: {error}')\nprint(f'Passed {passed}/{len(tests)} visible tests')\nraise SystemExit(0 if passed == len(tests) else 1)\n";
 }

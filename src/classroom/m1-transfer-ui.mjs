@@ -1,10 +1,10 @@
 // One child concept at a time; optional formative work does not replace the
 // versioned assessment or silently reinterpret historic completion.
 function m1TransferPanel(root,s,d){
- const tasks=M1_TRANSFER_TASKS.filter(t=>t.topic===s.id);if(!tasks.length)return;
+ const tasks=[...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].filter(t=>t.topic===s.id);if(!tasks.length)return;
  const p=sprintPanel(root,"Depth practice · write a complete script");
  sprintText(p,"Select one concept. Predict, vary and debug before writing your own script. Public tests check output, not every implementation requirement. Prior lesson credit is preserved.");
- const select=sprintEl("select");select.id="m1-transfer-select";select.setAttribute("aria-label","M1 transfer concept");
+ const select=sprintEl("select");select.id="m1-transfer-select";select.setAttribute("aria-label","Depth transfer concept");
  for(const task of tasks){const o=sprintEl("option",task.title+(task.priority==="P1"?" · deeper":""));o.value=task.id;select.append(o);}
  const saved=tasks.find(t=>t.id===d.m1TransferSelected);select.value=saved?.id??tasks[0].id;
  const holder=sprintEl("div");p.append(select,holder);
@@ -35,7 +35,7 @@ function m1TransferPanel(root,s,d){
 }
 function openM1Transfer(task,d,draft){
  localPythonLabCleanup();codingActive=null;const root=$("coding-challenge-content");root.replaceChildren();
- sprintText(root,d.preview?"TRIAL · no credit · M1 transfer":"M1 transfer · formative visible tests","sprint-eyebrow");
+ sprintText(root,d.preview?"TRIAL · no credit · depth transfer":"Depth transfer · formative visible tests","sprint-eyebrow");
  root.append(sprintEl("h3",task.title));sprintText(root,task.prompt);
  sprintText(root,"Write the complete Python script. Each test supplies named inputs as variables. Print the requested output. No automatic function wrapper or hidden judge.","muted");
  const e=sprintEl("textarea");e.id="m1-transfer-source";e.rows=9;e.maxLength=5000;e.spellcheck=false;e.className="sprint-code";e.setAttribute("aria-label","Your complete Python script");e.value=draft.source;e.oninput=()=>{draft.source=e.value;sprintPersist();};root.append(e);

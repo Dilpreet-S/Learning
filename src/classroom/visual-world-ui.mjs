@@ -160,6 +160,7 @@ function foundationWorld(root,s,d,discover){
 }
 
 function visualWorld(root,s,d,discover=false){
+ if(typeof M2_SCENES!=="undefined"&&M2_SCENES[s.id]){m2World(root,s,d,discover);return;}
  if(typeof CHECKOUT_FOUNDATIONS!=="undefined"&&CHECKOUT_FOUNDATIONS[s.id]){localFoundationWorld(root,s,d,discover);return;}
  if(s.id==="representation-03"&&typeof localRepresentationWorld==="function"){localRepresentationWorld(root,s,d,discover);return;}
  if((s.id==="computation-01"||s.id==="execution-02")&&typeof localCheckoutWorld==="function"){localCheckoutWorld(root,s,d,discover);return;}

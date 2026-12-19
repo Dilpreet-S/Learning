@@ -1,12 +1,12 @@
 // Local-only CP-003B formative pilot. Bootstrap/frame implementation copied from the
 // validated CP-003A proof at d64e2c4d4306b205403b3ab0dacfe21f9fe46bf3; consolidate after pilot acceptance.
 let localPythonLabCleanup=()=>{};
-function localPythonChallengeSupported(task){return task.id==="ch13"||task.id==="checkout-script"||(typeof M1_TRANSFER_TASKS!=="undefined"&&M1_TRANSFER_TASKS.some(t=>t.id===task.id))||(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&CODING_CHALLENGES.some(t=>t.id===task.id));}
+function localPythonChallengeSupported(task){return task.id==="ch13"||task.id==="checkout-script"||(typeof M1_TRANSFER_TASKS!=="undefined"&&[...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].some(t=>t.id===task.id))||(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&CODING_CHALLENGES.some(t=>t.id===task.id));}
 function mountLocalPythonLab(root,editor,task){
  localPythonLabCleanup();
  if(!localPythonChallengeSupported(task))return;
  const raw=task.id==="checkout-script";
- const transfer=typeof M1_TRANSFER_TASKS!=="undefined"&&M1_TRANSFER_TASKS.some(t=>t.id===task.id);
+ const transfer=typeof M1_TRANSFER_TASKS!=="undefined"&&[...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].some(t=>t.id===task.id);
  const sql=["ch41","ch42"].includes(task.id);
  const dialog=document.getElementById("coding-challenge-dialog");
  const box=sprintEl("section");box.id="local-python-lab";box.className="sprint-panel";

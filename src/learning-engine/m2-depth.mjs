@@ -1,0 +1,271 @@
+// CP-008: original bounded semantic models; run the shown Python separately.
+// All frame arrays are snapshots, not physical addresses or arbitrary execution traces.
+export const M2_SCENES={
+  "growth-14": [
+    [
+      "growth",
+      "Count work before timing it",
+      "A receipt archive grows into a network of stations. Compare one visit per record to all ordered pairs and repeated halving. Count operations, not clock time."
+    ],
+    [
+      "bounds",
+      "Best, worst and auxiliary space",
+      "A scan may find a match immediately or inspect the whole input. Extra memory and output storage are separate costs. Big O is an upper bound; Θ is a tight order under stated assumptions."
+    ],
+    [
+      "amortized",
+      "Occasional expensive copies",
+      "A conceptual array that doubles capacity copies old values occasionally. Individual insertions can be expensive, but total copies grow linearly over many appends. This is a doubling model, not Python's exact allocator."
+    ]
+  ],
+  "arrays-15": [
+    [
+      "scan",
+      "Index versus search",
+      "A known index identifies a slot; an unknown value needs a search. Return the first matching index or -1. Duplicates make the contract important."
+    ],
+    [
+      "shift",
+      "Insertion shifts positions",
+      "An array insertion in the middle must make room. Move from right to left before writing the new value, otherwise unread values can be overwritten."
+    ],
+    [
+      "substring",
+      "Search for a contiguous pattern",
+      "A string pattern must match consecutive characters. Check candidate starts and stop at the first full match. This simple algorithm costs O(nm) in the worst case; slicing may allocate."
+    ]
+  ],
+  "hashing-16": [
+    [
+      "bucket",
+      "Hash, equality and collisions",
+      "A toy table maps nonnegative integer keys to key mod capacity. Different keys can land in the same bucket; equality distinguishes them. This is separate chaining, not CPython dict's actual layout."
+    ],
+    [
+      "rehash",
+      "Resize and reassign buckets",
+      "When capacity changes, recompute each existing key's bucket. The old bucket number is not the key. This illustrates load factor and rehashing, not Python's exact policy."
+    ],
+    [
+      "frequency",
+      "Build counts in one pass",
+      "Frequency maps record multiplicity; sets record distinct membership. Each scan updates the key's count. Expected linear time assumes ordinary hashing behavior."
+    ]
+  ],
+  "stack-17": [
+    [
+      "stack",
+      "Last in, first out",
+      "Undo removes the latest action. A stack supports push and pop at one end. Define what happens when empty."
+    ],
+    [
+      "queue",
+      "First in, first out",
+      "A station queue serves oldest requests first. deque can append and popleft efficiently; list.pop(0) shifts remaining elements."
+    ],
+    [
+      "brackets",
+      "Match nested delimiters",
+      "Store unmatched opening delimiters. A closing delimiter must match the top, not merely an opening anywhere. Empty stack and leftover openings are failure conditions."
+    ]
+  ],
+  "linked-18": [
+    [
+      "linked-insert",
+      "Redirect references",
+      "Given a predecessor, save its successor, point the new node to it, then link the predecessor to the new node. Finding that predecessor may be linear."
+    ],
+    [
+      "linked-delete",
+      "Bypass a node",
+      "To delete after a known predecessor, reconnect to the removed node's successor. The list's logical reachability changes; memory reclamation is a separate issue."
+    ],
+    [
+      "cycle",
+      "Detect a cycle with two speeds",
+      "A slow reference moves one link and a fast reference two. In a cycle they eventually meet; reaching None means no cycle. Compare identities, not node values."
+    ]
+  ],
+  "search-sort-19": [
+    [
+      "binary",
+      "Maintain a half-open interval",
+      "Find the first index whose value is at least target. Keep [lo, hi), choose mid, exclude only positions that cannot contain the answer. A sorted list and efficient indexing are prerequisites."
+    ],
+    [
+      "bubble",
+      "Adjacent comparisons and swaps",
+      "Each pass moves a largest remaining value toward the end. Compare adjacent values, swap when out of order. A fixed-pass implementation is quadratic."
+    ],
+    [
+      "insertion",
+      "Grow a sorted prefix",
+      "Hold the next key, shift larger prefix entries right and insert into the gap. The prefix invariant is preserved. Already ordered input uses fewer comparisons."
+    ],
+    [
+      "merge",
+      "Merge two sorted runs",
+      "Compare the first unconsumed values; emit the smaller, then advance its pointer. Merge sort repeatedly splits and merges; merging costs linear work and requires output storage."
+    ]
+  ],
+  "recursion-20": [
+    [
+      "recursion",
+      "Make progress toward a base case",
+      "A triangular count can be decomposed into n plus the result for n-1. Calls suspend until the base returns; values then unwind in reverse order. Stack space grows with depth."
+    ],
+    [
+      "recursive-tree",
+      "Count leaves recursively",
+      "For each internal node, count leaves in each child and add. Empty children contribute zero; a leaf contributes one. The shape, not only the count, affects call depth."
+    ]
+  ],
+  "trees-21": [
+    [
+      "tree",
+      "One tree, different traversal orders",
+      "Preorder visits a node before its children; inorder visits between left and right; postorder visits after both. The same tree can give different sequences."
+    ],
+    [
+      "bst",
+      "Search using the ordering invariant",
+      "A binary search tree restricts all keys in the left subtree and all keys in the right. Compare at each node; height determines cost, not a guaranteed logarithm."
+    ],
+    [
+      "heap",
+      "Sift up after inserting",
+      "A min-heap needs parent <= child. Append at the next array slot and swap upward while the invariant fails. It is not a fully sorted list."
+    ],
+    [
+      "heap-pop",
+      "Restore the heap after removing root",
+      "Move the last value to the root, then swap down with the smaller child while needed. This is logarithmic in heap height."
+    ]
+  ],
+  "graphs-22": [
+    [
+      "bfs",
+      "Explore breadth by breadth",
+      "Stations form a graph with cycles. Mark at discovery, use a FIFO frontier, record predecessors. BFS finds shortest edge-count paths in unweighted graphs."
+    ],
+    [
+      "dfs",
+      "Follow a path, then backtrack",
+      "Use a stack (or recursion) and mark visited so cycles terminate. DFS order depends on neighbor order; it does not generally minimize edge count."
+    ],
+    [
+      "components",
+      "Find disconnected regions",
+      "Start another traversal at each unseen vertex. In an undirected graph each traversal identifies a connected component. Isolated vertices are components too."
+    ]
+  ],
+  "vectors-23": [
+    [
+      "vector",
+      "Add and scale geometric arrows",
+      "Feature vectors have components and a dimension. Addition combines matching components; scalar multiplication changes length and may reverse direction. Draw head-to-tail addition."
+    ],
+    [
+      "dot",
+      "Project one vector onto another",
+      "The dot product sums component products, equals |a||b|cosθ, and can be negative. Projection onto a nonzero vector is dot(a,b)/dot(b,b) times b; it is not cosine similarity."
+    ],
+    [
+      "matrix",
+      "Transform basis vectors",
+      "A matrix's columns are images of the basis vectors. Multiplying by [x,y] combines the columns with weights x,y. Matrix dimensions must agree."
+    ],
+    [
+      "matrix-product",
+      "Compose linear maps in order",
+      "A matrix product applies the right-hand map first. Each output element is a row-column dot product. Order generally matters; matrices need compatible inner dimensions."
+    ]
+  ],
+  "probability-24": [
+    [
+      "sample",
+      "Count outcomes, not just successes",
+      "An empirical proportion divides event count by every observation. Changing sample size and composition changes the estimate. A deterministic sample is illustrative, not evidence of a population probability."
+    ],
+    [
+      "conditional",
+      "Restrict the sample space",
+      "P(A|B) counts A and B among B. It differs from P(B|A); independence is a separate assumption. If no B outcomes exist the ratio is undefined."
+    ],
+    [
+      "variance",
+      "Mean, deviations and spread",
+      "The population mean is sum/n; population variance averages squared deviations; standard deviation is its square root. Sample variance uses n-1 to estimate a population variance under assumptions."
+    ],
+    [
+      "expectation",
+      "Weight outcomes by probability",
+      "Expected value is the sum of outcome times probability. It is a long-run average, not necessarily a possible individual result. Probability weights must be nonnegative and sum to one."
+    ],
+    [
+      "sampling",
+      "Sampling variation is real",
+      "A fair-coin model gives independent Bernoulli trials. The standard deviation of the sample proportion is sqrt(p(1-p)/n). Larger samples reduce modeled random error, not systematic sampling bias."
+    ]
+  ],
+  "dsa-review-25": [
+    [
+      "pair",
+      "Choose a structure from the contract",
+      "Find a pair of distinct indices that sums to target. Compare each value with the earlier complement before inserting it. A value cannot pair with itself unless a second occurrence exists."
+    ],
+    [
+      "mixed",
+      "Compare an independent solution strategy",
+      "For a first repeated station code, scan earlier values versus keep a set. Count explicit comparisons or membership requests. Explain why observed counts are not timings or guarantees."
+    ]
+  ]
+};
+export function m2Experiment(topic,kind,variant=0){
+ if(!M2_SCENES[topic]?.some(s=>s[0]===kind)||!Number.isInteger(variant)||variant<0||variant>1)throw Error("Invalid M2 experiment");
+ const v=variant,frames=[];
+ const py=x=>JSON.stringify(x).replace(/\bnull\b/g,"None").replace(/\btrue\b/g,"True").replace(/\bfalse\b/g,"False");
+ const repr=x=>Array.isArray(x)?"["+x.map(repr).join(", ")+"]":typeof x==="string"?"'"+x+"'":x===null?"None":typeof x==="boolean"?x?"True":"False":String(x);
+ const frame=(caption,view,line=0)=>frames.push({caption,view:JSON.parse(JSON.stringify(view)),line});
+ const arr=(items,active=[],extra="",labels=[])=>({type:"array",items,active,extra,labels});
+ const rows=(items,extra="")=>({type:"rows",items,extra});
+ const bars=(items,extra="")=>({type:"bars",items,extra});
+ const graph=(nodes,edges,active=[],seen=[],extra="",positions=null)=>({type:"graph",nodes,edges,active,seen,extra,positions});
+ const finish=(code,output)=>({code,output:String(output),frames});
+ let code,output;
+ switch(kind){
+ case "growth":{const n=v?8:4,counts=[n,n*n,Math.floor(Math.log2(n))+1];for(let k=1;k<=n;k++)frame("Input size "+k+": compare operation counts.",{type:"growth",n:k,max:n,counts:[k,k*k,Math.floor(Math.log2(k))+1]},0);code="n = "+n+"\nlinear = sum(1 for _ in range(n))\npairs = sum(1 for _ in range(n) for _ in range(n))\nk, halves = n, 0\nwhile k:\n    halves += 1\n    k //= 2\nprint(linear, pairs, halves)";output=counts.join(" ");break;}
+ case "bounds":{const a=[3,8,1,6,5],target=v?9:3;let visits=0;frame("No comparisons yet.",arr(a,[],"target "+target));for(let i=0;i<a.length;i++){visits++;frame("Compare index "+i,arr(a,[i],"visits "+visits+"; target "+target),3);if(a[i]===target)break;}code="a = "+py(a)+"\ntarget = "+target+"\nvisits = 0\nfor x in a:\n    visits += 1\n    if x == target: break\nprint(visits)";output=visits;break;}
+ case "amortized":{const n=v?9:5;let cap=1,copies=0,size=0;for(let k=0;k<n;k++){if(size===cap){copies+=size;cap*=2;frame("Capacity full: copy "+size+" items into doubled storage.",arr(Array.from({length:cap},(_,i)=>i<size?i:"·"),[],"capacity "+cap+" · copies "+copies),4);}size++;frame("Append into next available slot.",arr(Array.from({length:cap},(_,i)=>i<size?i:"·"),[size-1],"size "+size+" · capacity "+cap+" · copies "+copies),6);}code="capacity, size, copies = 1, 0, 0\nfor _ in range("+n+"):\n    if size == capacity:\n        copies += size\n        capacity *= 2\n    size += 1\nprint(capacity, copies)";output=cap+" "+copies;break;}
+ case "scan":{const a=[4,2,4,7,9],target=v?6:4;let result=-1;frame("A known index 2 directly identifies value 4; finding a target is different.",arr(a,[2],"target "+target));for(let i=0;i<a.length;i++){frame("Compare target with slot "+i,arr(a,[i],a[i]===target?"match":"not equal"),3);if(a[i]===target){result=i;break;}}frame("First matching index, or -1 if absent.",arr(a,result<0?[]:[result],"result "+result),6);code="a = "+py(a)+"\ntarget = "+target+"\nresult = -1\nfor i, x in enumerate(a):\n    if x == target:\n        result = i\n        break\nprint(result)";output=result;break;}
+ case "shift":{const a=[2,4,6,8],index=v?0:2,x=5,b=[...a,"·"];frame("Allocate one empty slot.",arr(b,[4],"insert "+x+" at "+index));for(let i=a.length;i>index;i--){b[i]=b[i-1];frame("Copy slot "+(i-1)+" into "+i+" before overwriting it.",arr(b,[i-1,i],"move right"),3);}b[index]=x;frame("Write into the open position.",arr(b,[index],"inserted"),4);code="a = "+py(a)+"\na.append(None)\nfor i in range(len(a)-1, "+index+", -1):\n    a[i] = a[i-1]\na["+index+"] = "+x+"\nprint(a)";output=repr(b);break;}
+ case "substring":{const text="ABABA",p=v?"ABB":"BAB";let result=-1;for(let i=0;i<=text.length-p.length;i++){let j=0;for(;j<p.length;j++){frame("Compare pattern position "+j+" with text position "+(i+j)+".",arr(text.split(""),[i+j],"pattern "+p+" · start "+i),4);if(text[i+j]!==p[j])break;}if(j===p.length){result=i;break;}}frame("Stop at first full match, or return -1.",arr(text.split(""),result<0?[]:Array.from({length:p.length},(_,j)=>result+j),"index "+result),8);code="text, p = "+py(text)+", "+py(p)+"\nresult = -1\nfor i in range(len(text)-len(p)+1):\n    for j in range(len(p)):\n        if text[i+j] != p[j]: break\n    else:\n        result = i\n        break\nprint(result)";output=result;break;}
+ case "bucket":case "rehash":{const keys=v?[1,5,9,2]:[1,5,3],initial=4,cap=kind==="rehash"?8:4;let table=Array.from({length:initial},()=>[]);for(const k of keys){table[k%initial].push(k);frame("Key "+k+" maps to bucket "+k%initial+". Equal bucket does not imply equal key.",rows(table.map((a,i)=>["bucket "+i,a.join(" → ")||"empty"]),"capacity "+initial),3);}if(kind==="rehash"){table=Array.from({length:cap},()=>[]);for(const k of keys){table[k%cap].push(k);frame("Recompute "+k+" mod "+cap+" = "+k%cap+".",rows(table.map((a,i)=>["bucket "+i,a.join(" → ")||"empty"]),"new capacity "+cap),5);}}code="keys = "+py(keys)+"\nbuckets = [[] for _ in range(4)]\nfor k in keys:\n    buckets[k % 4].append(k)"+(kind==="rehash"?"\nbuckets = [[] for _ in range(8)]\nfor k in keys:\n    buckets[k % 8].append(k)":"")+"\nprint(buckets)";output=repr(table);break;}
+ case "frequency":{const a=v?["A","B","A","C","A"]:["B","B","A"],counts={};for(let i=0;i<a.length;i++){counts[a[i]]=(counts[a[i]]||0)+1;frame("Update count for "+a[i]+".",rows(Object.entries(counts).map(([k,x])=>[k,x]),"input index "+i+" · distinct "+Object.keys(counts).length),3);}code="items = "+py(a)+"\ncounts = {}\nfor x in items:\n    counts[x] = counts.get(x, 0) + 1\nprint(sorted(counts.items()))";output="["+Object.keys(counts).sort().map(k=>"("+repr(k)+", "+counts[k]+")").join(", ")+"]";break;}
+ case "stack":case "queue":{const input=v?[4,2,8]:[1,2,3],list=[],removed=[];for(const x of input){list.push(x);frame("Add "+x+" at the back.",{type:kind==="stack"?"stack":"array",items:[...list],active:[list.length-1],extra:"push / append"},3);}while(list.length){removed.push(kind==="stack"?list.pop():list.shift());frame("Remove "+removed.at(-1)+"; the order is "+(kind==="stack"?"LIFO":"FIFO")+".",{type:kind==="stack"?"stack":"array",items:[...list],active:[],extra:"removed "+removed.join(", ")},5);}code=kind==="stack"?"s = []\nfor x in "+py(input)+":\n    s.append(x)\nremoved = []\nwhile s:\n    removed.append(s.pop())\nprint(removed)":"from collections import deque\ns = deque()\nfor x in "+py(input)+":\n    s.append(x)\nremoved = []\nwhile s:\n    removed.append(s.popleft())\nprint(removed)";output=repr(removed);break;}
+ case "brackets":{const text=v?"([)]":"([])",stack=[];let ok=true;for(const c of text){if("([".includes(c)){stack.push(c);frame("Opening "+c+": push.",{type:"stack",items:stack,extra:"input "+text},4);}else if(!stack.length||stack.at(-1)!==({")":"(","]":"["}[c])){ok=false;frame("Mismatch at "+c+". Stop.",{type:"stack",items:stack,extra:"mismatch"},6);break;}else{stack.pop();frame("Closing "+c+": pop matching opening.",{type:"stack",items:stack,extra:"input "+text},8);}}ok=ok&&!stack.length;code="s = "+py(text)+"\nstack = []\nok = True\nfor c in s:\n    if c in '([': stack.append(c)\n    elif not stack or stack[-1] != {')':'(', ']':'['}[c]:\n        ok = False\n        break\n    else: stack.pop()\nprint(ok and not stack)";output=repr(ok);break;}
+ case "linked-insert":case "linked-delete":{const pre=v?"B":"A",next={A:"B",B:"C",C:null};const draw=(msg,active)=>frame(msg,graph(Object.keys(next),Object.entries(next).filter(x=>x[1]!==null),active,[],"head A; null ends list", {A:[45,70],B:[150,70],C:[260,70],X:[150,160]}));draw("Follow references from head.",[pre]);if(kind==="linked-insert"){next.X=next[pre];draw("First save successor in X.next.",["X",next.X]);next[pre]="X";draw("Then redirect predecessor.",[pre,"X"]);}else{const removed=next[pre];next[pre]=next[removed];draw("Bypass "+removed+"; it is no longer reached from head.",[pre]);}const out=[];for(let cur="A";cur!==null;cur=next[cur])out.push(cur);code="links = {'A':'B','B':'C','C':None}\npre = "+py(pre)+"\n"+(kind==="linked-insert"?"links['X'] = links[pre]\nlinks[pre] = 'X'":"links[pre] = links[links[pre]]")+"\ncur, out = 'A', []\nwhile cur is not None:\n    out.append(cur)\n    cur = links[cur]\nprint(out)";output=repr(out);break;}
+ case "cycle":{const next={A:"B",B:"C",C:v?null:"B"};let slow="A",fast="A",hit=false;const g=()=>graph(Object.keys(next),Object.entries(next).filter(x=>x[1]!==null),[slow,fast].filter(Boolean),[],"slow "+slow+" · fast "+fast,{A:[45,70],B:[175,70],C:[285,140]});frame("Both references start at head.",g());while(fast!==null&&next[fast]!==null){slow=next[slow];fast=next[next[fast]];frame("Slow one step; fast two.",g(),4);if(slow===fast){hit=true;break;}}frame(hit?"References meet: cycle.":"Fast reaches end: no cycle.",g(),7);code="links = {'A':'B','B':'C','C':"+py(next.C)+"}\nslow = fast = 'A'\ncycle = False\nwhile fast is not None and links[fast] is not None:\n    slow = links[slow]; fast = links[links[fast]]\n    if slow == fast:\n        cycle = True; break\nprint(cycle)";output=repr(hit);break;}
+ case "binary":{const a=[1,3,3,5,8,10],target=v?11:3;let lo=0,hi=a.length;frame("All positions are candidates.",arr(a,[],"["+lo+", "+hi+") target "+target));while(lo<hi){const mid=Math.floor((lo+hi)/2);frame("Compare midpoint; keep the appropriate half-open interval.",arr(a,[mid],"lo="+lo+" mid="+mid+" hi="+hi),4);if(a[mid]<target)lo=mid+1;else hi=mid;frame("Shrink interval to ["+lo+", "+hi+").",arr(a,Array.from({length:hi-lo},(_,i)=>lo+i),"candidate range"),5);}frame("Empty interval: boundary is "+lo+".",arr(a,lo<a.length?[lo]:[],"boundary "+lo),7);code="a = "+py(a)+"\ntarget = "+target+"\nlo, hi = 0, len(a)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if a[mid] < target: lo = mid + 1\n    else: hi = mid\nprint(lo)";output=lo;break;}
+ case "bubble":case "insertion":{const original=v?[1,2,3,4]:[5,2,4,1],a=[...original];frame("Unsorted input; preserve order among equal keys.",arr(a));if(kind==="bubble"){for(let end=a.length-1;end>0;end--)for(let j=0;j<end;j++){frame("Compare adjacent slots "+j+" and "+(j+1)+".",arr(a,[j,j+1],"sorted suffix starts after "+end),3);if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];frame("Swap the inverted pair.",arr(a,[j,j+1],"largest moves right"),4);}}}else{for(let i=1;i<a.length;i++){let key=a[i],j=i-1;frame("Save key "+key+"; prefix before it is sorted.",arr(a,[i],"held key "+key),3);while(j>=0&&a[j]>key){a[j+1]=a[j];frame("Shift "+a[j]+" right; key is held separately.",arr(a,[j,j+1],"held key "+key),5);j--;}a[j+1]=key;frame("Insert held key in gap.",arr(a,[j+1],"sorted prefix through "+i),7);}}frame("All values are ordered.",arr(a,a.map((_,i)=>i),"sorted"),8);code="a = "+py(original)+"\n"+(kind==="bubble"?"for end in range(len(a)-1, 0, -1):\n    for j in range(end):\n        if a[j] > a[j+1]:\n            a[j], a[j+1] = a[j+1], a[j]":"for i in range(1, len(a)):\n    key = a[i]; j = i-1\n    while j >= 0 and a[j] > key:\n        a[j+1] = a[j]\n        j -= 1\n    a[j+1] = key")+"\nprint(a)";output=repr(a);break;}
+ case "merge":{const a=v?[1,4,4]:[1,5,8],b=v?[4,9]:[2,3,7],out=[];let i=0,j=0;while(i<a.length||j<b.length){const left=j===b.length||(i<a.length&&a[i]<=b[j]);out.push(left?a[i++]:b[j++]);frame("Emit smallest available head; advance that pointer.",rows([["left remaining",repr(a.slice(i))],["right remaining",repr(b.slice(j))],["merged",repr(out)]],"ties choose left"),4);}code="a, b = "+py(a)+", "+py(b)+"\ni = j = 0\nout = []\nwhile i < len(a) or j < len(b):\n    if j == len(b) or (i < len(a) and a[i] <= b[j]):\n        out.append(a[i]); i += 1\n    else:\n        out.append(b[j]); j += 1\nprint(out)";output=repr(out);break;}
+ case "recursion":{const n=v?4:2,stack=[];for(let k=n;k>=0;k--){stack.push(k);frame(k?"Call f("+k+"); caller waits.":"Base case returns 0.",{type:"stack",items:stack.map(x=>"f("+x+")"),extra:"depth "+stack.length},1);}let total=0;while(stack.length){const k=stack.pop();total+=k;frame("Return "+total+" from f("+k+").",{type:"stack",items:stack.map(x=>"f("+x+")"),extra:"returned "+total},2);}code="def f(n):\n    if n == 0: return 0\n    return n + f(n-1)\nprint(f("+n+"))";output=total;break;}
+ case "recursive-tree":{const tree=v?[[],[[],[]]]:[[[],[]],[]];let total=0;const walk=(node,path)=>{frame("Visit "+path+".",rows([["path",path],["children",node.length],["leaves found",total]]),1);if(!node.length){total++;frame("Leaf returns one.",rows([["path",path],["leaf count so far",total]]),2);return 1;}let sum=0;for(let i=0;i<node.length;i++)sum+=walk(node[i],path+"."+i);frame("Combine children at "+path+".",rows([["path",path],["returned",sum]]),3);return sum;};const result=walk(tree,"root");code="def leaves(node):\n    if not node: return 1\n    return sum(leaves(child) for child in node)\nprint(leaves("+py(tree)+"))";output=result;break;}
+ case "tree":case "bst":{const children={4:[2,6],2:[1,3],6:[5,7],1:[],3:[],5:[],7:[]},nodes=[4,2,6,1,3,5,7],edges=Object.entries(children).flatMap(([k,a])=>a.map(x=>[Number(k),x])),pos={4:[180,30],2:[90,95],6:[270,95],1:[40,165],3:[130,165],5:[230,165],7:[320,165]};if(kind==="tree"){const out=[];function walk(x){const a=children[x];if(!v){out.push(x);frame("Visit "+x+" before its children.",graph(nodes,edges,[x],out,"preorder "+out.join(", "),pos),3);}if(a.length)walk(a[0]);if(v){out.push(x);frame("Visit "+x+" between children.",graph(nodes,edges,[x],out,"inorder "+out.join(", "),pos),4);}if(a.length)walk(a[1]);}walk(4);code="children = {4:[2,6], 2:[1,3], 6:[5,7], 1:[], 3:[], 5:[], 7:[]}\nout = []\ndef walk(x):\n    "+(!v?"out.append(x)":"pass")+"\n    if children[x]: walk(children[x][0])\n    "+(v?"out.append(x)":"pass")+"\n    if children[x]: walk(children[x][1])\nwalk(4)\nprint(out)";output=repr(out);}else{const target=v?8:5,path=[];let x=4,found=false;while(x!==null){path.push(x);frame("Compare "+target+" with "+x+".",graph(nodes,edges,[x],path,"target "+target,pos),4);if(x===target){found=true;break;}const a=children[x];x=a.length?a[target<x?0:1]:null;}frame(found?"Found.":"Reached missing child.",graph(nodes,edges,[],path,"found "+found,pos),7);code="children = {4:[2,6], 2:[1,3], 6:[5,7], 1:[], 3:[], 5:[], 7:[]}\ntarget = "+target+"\nx = 4\nwhile x is not None:\n    if x == target: break\n    a = children[x]\n    x = a[0 if target < x else 1] if a else None\nprint(x is not None)";output=repr(found);}break;}
+ case "heap":case "heap-pop":{const a=kind==="heap-pop"&&v?[1,3,2,7,5]:[2,4,5,8,7],original=[...a];const g=(active,extra)=>graph(a.map((_,i)=>i),a.slice(1).map((_,i)=>[Math.floor(i/2),i+1]),active,[],extra,Object.fromEntries(a.map((_,i)=>[i,[[180,30],[95,95],[265,95],[45,165],[140,165],[220,165],[315,165]][i]])));const snap=(caption,active)=>{const view=g(active,"array "+repr(a));view.nodeLabels=a.map(String);frame(caption,view,3);};snap("Initial min-heap.",[]);if(kind==="heap"){const x=v?9:1;a.push(x);let i=a.length-1;snap("Append at next available slot.",[i]);while(i>0){const p=Math.floor((i-1)/2);if(a[p]<=a[i])break;[a[p],a[i]]=[a[i],a[p]];snap("Swap with larger parent.",[p,i]);i=p;}code="a = "+py(original)+"\na.append("+x+")\ni = len(a)-1\nwhile i > 0:\n    p = (i-1)//2\n    if a[p] <= a[i]: break\n    a[p], a[i] = a[i], a[p]\n    i = p\nprint(a)";output=repr(a);}else{const root=a[0];a[0]=a.pop();let i=0;snap("Move last value to root.",[0]);while(2*i+1<a.length){let j=2*i+1;if(j+1<a.length&&a[j+1]<a[j])j++;if(a[i]<=a[j])break;[a[i],a[j]]=[a[j],a[i]];snap("Swap down with smaller child.",[i,j]);i=j;}code="a = "+py(original)+"\nroot = a[0]\na[0] = a.pop()\ni = 0\nwhile 2*i+1 < len(a):\n    j = 2*i+1\n    if j+1 < len(a) and a[j+1] < a[j]: j += 1\n    if a[i] <= a[j]: break\n    a[i], a[j] = a[j], a[i]\n    i = j\nprint(root, a)";output=root+" "+repr(a);}break;}
+ case "bfs":case "dfs":case "components":{const edges=[["A","B"],["A","C"],["B","D"],["C","D"],...(v?[["D","E"]]:[])],nodes=["A","B","C","D","E"],adj=Object.fromEntries(nodes.map(x=>[x,[]]));for(const [a,b] of edges){adj[a].push(b);adj[b].push(a);}const seen=new Set(),order=[],groups=[];const draw=(caption,current,q)=>frame(caption,graph(nodes,edges,current?[current]:[],[...seen],"frontier "+(q.join(", ")||"empty")+" · visited "+order.join(", "),{A:[60,65],B:[180,28],C:[180,125],D:[295,65],E:[295,165]}),4);
+ function visit(start){const q=[start],group=[];seen.add(start);draw("Discover "+start+".",start,q);while(q.length){const x=kind==="dfs"?q.pop():q.shift();order.push(x);group.push(x);draw("Remove "+x+" from "+(kind==="dfs"?"stack":"queue")+".",x,q);const neighbors=kind==="dfs"?[...adj[x]].reverse():adj[x];for(const y of neighbors)if(!seen.has(y)){seen.add(y);q.push(y);draw("Mark "+y+" at discovery and add to frontier.",y,q);}}return group;}
+ if(kind==="components"){for(const n of nodes)if(!seen.has(n))groups.push(visit(n));}else visit("A");const adjPy="{"+nodes.map(n=>repr(n)+":"+repr(adj[n])).join(",")+"}";code="from collections import deque\nadj = "+adjPy+"\nseen, order = set(), []\ndef visit(start):\n    q, group = deque([start]), []\n    seen.add(start)\n    while q:\n        x = q."+ (kind==="dfs"?"pop":"popleft")+"()\n        group.append(x); order.append(x)\n        for y in "+(kind==="dfs"?"reversed(adj[x])":"adj[x]")+":\n            if y not in seen:\n                seen.add(y); q.append(y)\n    return group\n"+(kind==="components"?"groups = []\nfor x in adj:\n    if x not in seen: groups.append(visit(x))\nprint(groups)":"visit('A')\nprint(order)");output=repr(kind==="components"?groups:order);break;}
+ case "vector":case "dot":case "matrix":case "matrix-product":{const a=v?[-1,2]:[2,1],b=[1,2];if(kind==="vector"){const c=a.map((x,i)=>x+b[i]);frame("Vectors originate at zero.",{type:"vectors",arrows:[{a:[0,0],b:a,label:"a"},{a:[0,0],b:b,label:"b"}],extra:"a="+repr(a)+" b="+repr(b)});frame("Move b to the tip of a; the resultant is a+b.",{type:"vectors",arrows:[{a:[0,0],b:a,label:"a"},{a:a,b:c,label:"b"},{a:[0,0],b:c,label:"a+b"}],extra:"result "+repr(c)},1);code="a, b = "+py(a)+", "+py(b)+"\nprint([x+y for x,y in zip(a,b)])";output=repr(c);}else if(kind==="dot"){const q=a[0]*b[0]+a[1]*b[1],scale=q/5,p=b.map(x=>x*scale);frame("Multiply matching coordinates.",rows([["x term",a[0]+" × "+b[0]+" = "+a[0]*b[0]],["y term",a[1]+" × "+b[1]+" = "+a[1]*b[1]]],"sum "+q),1);frame("Project a onto the direction b.",{type:"vectors",arrows:[{a:[0,0],b:a,label:"a"},{a:[0,0],b:b,label:"b"},{a:[0,0],b:p,label:"proj"}],extra:"dot "+q+"; scale "+scale},2);code="a, b = "+py(a)+", "+py(b)+"\ndot = sum(x*y for x,y in zip(a,b))\nprint(dot)";output=q;}else if(kind==="matrix"){const A=v?[[0,-1],[1,0]]:[[2,1],[0,1]],r=A.map(row=>row.reduce((t,x,i)=>t+x*a[i],0));frame("Original basis and input.",{type:"vectors",arrows:[{a:[0,0],b:[1,0],label:"e1"},{a:[0,0],b:[0,1],label:"e2"},{a:[0,0],b:a,label:"x"}],extra:"input "+repr(a)});frame("Columns of A are transformed basis vectors.",{type:"vectors",arrows:[{a:[0,0],b:[A[0][0],A[1][0]],label:"Ae1"},{a:[0,0],b:[A[0][1],A[1][1]],label:"Ae2"},{a:[0,0],b:r,label:"Ax"}],extra:"A="+repr(A)+" → "+repr(r)},2);code="A, x = "+py(A)+", "+py(a)+"\nprint([sum(v*w for v,w in zip(row,x)) for row in A])";output=repr(r);}else{const A=[[1,1],[0,1]],B=[[2,0],[0,1]],left=v?B:A,right=v?A:B,r=left.map(row=>right[0].map((_,j)=>row.reduce((t,x,k)=>t+x*right[k][j],0)));for(let i=0;i<2;i++)for(let j=0;j<2;j++)frame("Row "+i+" of left times column "+j+" of right.",rows([["left row",repr(left[i])],["right column",repr(right.map(a=>a[j]))],["cell "+i+","+j,r[i][j]]],"order "+(v?"B × A":"A × B")),2);code="A, B = "+py(left)+", "+py(right)+"\nprint([[sum(A[i][k]*B[k][j] for k in range(2)) for j in range(2)] for i in range(2)])";output=repr(r);}break;}
+ case "sample":{const items=v?[1,0,1,1,0,0,0,0]:[1,0,1,1];let count=0;for(let i=0;i<items.length;i++){count+=items[i];frame("Include every observation in the denominator.",bars([["event",count],["not event",i+1-count]],"observed "+(i+1)+" · proportion "+count+"/"+(i+1)),2);}code="items = "+py(items)+"\nprint(sum(items), len(items))";output=count+" "+items.length;break;}
+ case "conditional":{const records=[[1,1],[1,0],[0,1],[1,1],[1,0],[0,0]],selected=records.filter(x=>x[v?0:1]===1),both=selected.filter(x=>x[v?1:0]===1).length;frame("Each pair records A and B.",rows(records.map((x,i)=>["case "+(i+1),"A="+x[0]+" B="+x[1]]),"all observations"));frame("Restrict denominator to "+(v?"A":"B")+".",bars([["both",both],["condition only",selected.length-both]],"conditional fraction "+both+"/"+selected.length),2);code="rows = "+py(records)+"\nselected = [r for r in rows if r["+ (v?0:1)+"] == 1]\nprint(sum(r["+(v?1:0)+"] for r in selected), len(selected))";output=both+" "+selected.length;break;}
+ case "variance":{const a=v?[1,5,9]:[3,5,7],mean=5,ss=0;frame("Mean is the balance point: 5.",bars(a.map((x,i)=>["x"+i,x]),"mean 5"));for(let i=0;i<a.length;i++){ss+=(a[i]-mean)**2;frame("Square deviation "+(a[i]-mean)+".",bars(a.map((x,j)=>["d²"+j,(x-mean)**2]),"partial squared sum "+ss),2);}frame("Population variance divides by n; sample variance by n-1.",rows([["sum squared",ss],["population denominator",a.length],["sample denominator",a.length-1]]),3);code="a = "+py(a)+"\nmean = sum(a)/len(a)\nss = sum((x-mean)**2 for x in a)\nprint(round(ss/len(a), 4), round(ss/(len(a)-1), 4))";output=String(Number((ss/a.length).toFixed(4)))+" "+(Number.isInteger(ss/(a.length-1))?(ss/(a.length-1)).toFixed(1):String(Number((ss/(a.length-1)).toFixed(4))));break;}
+ case "expectation":{const a=v?[[0,1],[10,3]]:[[0,2],[10,2]],den=4,contrib=a.map(([x,w])=>x*w),sum=contrib.reduce((a,b)=>a+b,0);frame("Four equally weighted outcomes summarized by counts.",bars(a.map(([x,w])=>["outcome "+x,w]),"total weight 4"));frame("Multiply outcomes by weights, add, divide by 4.",bars(a.map(([x,w])=>["term "+x,x*w]),"weighted numerator "+sum),2);code="items = "+py(a)+"\nprint(sum(x*w for x,w in items)/4)";output=Number.isInteger(sum/4)?(sum/4).toFixed(1):String(sum/4);break;}
+ case "sampling":{const ns=[4,16,v?256:64];for(const n of ns)frame("Under an independent fair-coin model, standard error shrinks as 1/sqrt(n).",bars(ns.map(k=>["n="+k,0.5/Math.sqrt(k)]),"n="+n+" · standard error "+0.5/Math.sqrt(n)),1);code="from math import sqrt\nprint([0.5/sqrt(n) for n in "+py(ns)+"])";output=repr(ns.map(n=>0.5/Math.sqrt(n)));break;}
+ case "pair":{const a=v?[3,3]:[2,5,1,8],target=v?6:9,seen=new Map();let out=[];for(let i=0;i<a.length;i++){const x=a[i],need=target-x;frame("Before adding "+x+", look for earlier "+need+".",arr(a,[i],"seen "+[...seen.keys()].join(", ")+" · need "+need),4);if(seen.has(need)){out=[seen.get(need),i];break;}seen.set(x,i);}frame("Result uses distinct indices.",arr(a,out,"indices "+repr(out)),7);code="a, target = "+py(a)+", "+target+"\nseen, out = {}, []\nfor i,x in enumerate(a):\n    need = target-x\n    if need in seen:\n        out = [seen[need],i]; break\n    seen[x] = i\nprint(out)";output=repr(out);break;}
+ case "mixed":{const a=v?["A","B","C","D"]:["A","B","C","B"],seen=new Set();let scans=0,lookups=0,first="none";for(let i=0;i<a.length;i++){lookups++;let hit=false;for(let j=0;j<i;j++){scans++;if(a[j]===a[i]){hit=true;break;}}frame("Compare earlier scan versus one membership request.",bars([["scan comparisons",scans],["set requests",lookups]],"current "+a[i]),4);if(hit){first=a[i];break;}seen.add(a[i]);}code="a = "+py(a)+"\nseen = set()\nfirst = 'none'\nfor x in a:\n    if x in seen:\n        first=x; break\n    seen.add(x)\nprint(first)";output=first;break;}
+ default:throw Error("Unknown M2 kind");
+ }
+ if(!frames.length)throw Error("No frames");
+ return finish(code,output);
+}

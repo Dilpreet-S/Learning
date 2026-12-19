@@ -145,6 +145,7 @@ jobs:
       - run: node tests/local-python-browser.mjs
       - run: node tests/reuse-classroom-browser.mjs
       - run: node tests/m1-transfer-browser.mjs
+      - run: node tests/m2-depth-browser.mjs
       - name: Full practice regression
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full-ci]') || steps.practice-baseline.outputs.cache-hit != 'true'
         run: |
