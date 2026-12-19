@@ -17,7 +17,8 @@ try{
   if(i)await page.getByRole("button",{name:"← All coding challenges",exact:true}).click();
   const group=page.locator("#coding-challenge-content > details").nth(t.level-1);
   if(!(await group.evaluate(e=>e.open)))await group.locator("summary").click();
-  const btn=group.locator("button").filter({hasText:t.title});assert.equal(await btn.count(),1,t.id);await btn.click();
+  const btn=group.locator('button[data-challenge-id="'+t.id+'"]');assert.equal(await btn.count(),1,t.id);await btn.click();
+  assert.equal(await page.locator("#coding-challenge-content > h3").textContent(),t.title,t.id+" selected challenge");
   assert.match(await page.locator("#coding-challenge-content").textContent(),/TRIAL · no credit/);
   await ensureLocalPythonReady(page);
   const run=async (source,expected)=>{
@@ -34,7 +35,7 @@ try{
  await page.getByRole("button",{name:"← All coding challenges",exact:true}).click();
  const medium=page.locator("#coding-challenge-content > details").nth(2);
  if(!(await medium.evaluate(e=>e.open)))await medium.locator("summary").click();
- await medium.locator("button").filter({hasText:"SQL totals by station"}).click();
+ await medium.locator('button[data-challenge-id="ch41"]').click();
  assert.equal(await page.locator("#local-python-lab").count(),0);
  assert.match(await page.locator("#coding-challenge-content").textContent(),/SQL runtime compatibility is not yet validated/);
  assert.deepEqual(errors,[]);

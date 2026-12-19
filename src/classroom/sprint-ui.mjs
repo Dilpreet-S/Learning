@@ -327,6 +327,7 @@ function codingOpen(id=null,daily=false,forceTrial=false){
   if(rec.task)root.append(sprintButton("Today's challenge · "+rec.task.title,()=>codingOpen(rec.task.id,true),"primary"));
   for(let level=1;level<=4;level++){const d=sprintEl("details");d.open=level===rec.level;d.append(sprintEl("summary",CHALLENGE_LEVELS[level-1]));for(const t of CODING_CHALLENGES.filter(x=>x.level===level)){
    const unlocked=rec.eligible.some(x=>x.id===t.id),b=sprintButton(t.title,()=>codingOpen(t.id,false),"sprint-map-stop");
+   b.dataset.challengeId=t.id;
    const topic=SPRINT_STOPS.find(s=>s.id===t.requires[0]);b.append(sprintEl("small",unlocked?"Available · "+topic.title:"Preview · after "+topic.title));d.append(b);
   }root.append(d);}
  }else{
