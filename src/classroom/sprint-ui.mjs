@@ -323,7 +323,7 @@ function codingOpen(id=null,daily=false,forceTrial=false){
  root.replaceChildren();codingActive=null;
  if(!id){
   sprintText(root,rec.eligible.length+" / "+CODING_CHALLENGES.length+" tasks unlocked · recommended "+CHALLENGE_LEVELS[rec.level-1],"sprint-title");
-  sprintText(root,"Write your own solution and run the downloadable tests on your computer with Python 3. All tests are visible. This is not an online judge; reported results are private and self-reported.","muted");
+  sprintText(root,typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF?"Write your own solution and run visible tests using real local Python. SQL challenges retain downloadable tests until their browser database is verified. Recorded scores remain self-reported; this is not a hidden-test judge.":"Write your own solution and run the downloadable tests on your computer with Python 3. All tests are visible. This is not an online judge; reported results are private and self-reported.","muted");
   if(rec.task)root.append(sprintButton("Today's challenge · "+rec.task.title,()=>codingOpen(rec.task.id,true),"primary"));
   for(let level=1;level<=4;level++){const d=sprintEl("details");d.open=level===rec.level;d.append(sprintEl("summary",CHALLENGE_LEVELS[level-1]));for(const t of CODING_CHALLENGES.filter(x=>x.level===level)){
    const unlocked=rec.eligible.some(x=>x.id===t.id),b=sprintButton(t.title,()=>codingOpen(t.id,false),"sprint-map-stop");
@@ -340,6 +340,8 @@ function codingOpen(id=null,daily=false,forceTrial=false){
   sprintText(root,"The harness provides def solve("+t.args+"): for you. Edit the body only; return the result. Input values must remain unchanged.","muted");
   const editor=sprintEl("textarea");editor.id="coding-source";editor.rows=7;editor.maxLength=5000;editor.spellcheck=false;editor.className="sprint-code";editor.setAttribute("aria-label","Your Python solution body");editor.value=d.source;editor.placeholder="return ...";editor.oninput=()=>{d.source=editor.value;if(!trial)codingPersist();};root.append(editor);
   if(typeof mountLocalPythonLab==="function")mountLocalPythonLab(root,editor,t);
+  if(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&["ch41","ch42"].includes(t.id))sprintText(root,"SQL runtime compatibility is not yet validated. Run the downloadable Python + SQLite tests on your computer.","muted");
+  if(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&/^ch(0[1-9]|1[012])$/.test(t.id)){const bridge=sprintEl("details");bridge.append(sprintEl("summary","What does return mean in this exercise?"));sprintText(bridge,"The harness wraps your instructions in a named recipe. Its input names already contain the supplied values. return hands your calculated value to the test; print only displays it. We will study function definitions, calls and scope in depth in Week 4. You do not need to write def here.");root.append(bridge);}
   const btn=sprintButton("Download Python tests",()=>{const url=URL.createObjectURL(new Blob([challengeScript(t,editor.value)],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download=t.id+".py";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"primary");root.append(btn);
   sprintText(root,"Run: python "+t.id+".py (or python3). Change the code and rerun until the tests pass. Press Ctrl+C to interrupt a stuck local run.","muted");
   const hints=sprintEl("details");hints.append(sprintEl("summary","Small hint"),sprintEl("p",t.hint));hints.ontoggle=()=>{if(hints.open){d.assisted=true;if(!trial)codingPersist();}};root.append(hints);

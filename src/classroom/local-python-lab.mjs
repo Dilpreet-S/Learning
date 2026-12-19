@@ -1,9 +1,10 @@
 // Local-only CP-003B formative pilot. Bootstrap/frame implementation copied from the
 // validated CP-003A proof at d64e2c4d4306b205403b3ab0dacfe21f9fe46bf3; consolidate after pilot acceptance.
 let localPythonLabCleanup=()=>{};
+function localPythonChallengeSupported(task){return task.id==="ch13"||task.id==="checkout-script"||(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&CODING_CHALLENGES.some(t=>t.id===task.id)&&!["ch41","ch42"].includes(task.id));}
 function mountLocalPythonLab(root,editor,task){
  localPythonLabCleanup();
- if(!["ch13","checkout-script"].includes(task.id))return;
+ if(!localPythonChallengeSupported(task))return;
  const raw=task.id==="checkout-script";
  const dialog=document.getElementById("coding-challenge-dialog");
  const box=sprintEl("section");box.id="local-python-lab";box.className="sprint-panel";

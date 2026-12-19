@@ -43,6 +43,27 @@ try{
  await graph.locator("#weight").fill("0");
  assert.match(await graph.locator("#result").textContent(),/A → C → D \| Total cost: 3/);
  await page.getByRole("button",{name:"Close weighted graph experiment",exact:true}).click();
+ await page.getByRole("button",{name:"Exit trial"}).click();
+ await topic(0,4,/Functions, scope and return/);
+ await page.getByRole("button",{name:"Next →",exact:true}).click();
+ await page.getByRole("button",{name:"Next →",exact:true}).click();
+ assert.match(await page.locator(".representation-scene").textContent(),/Return is not print/);
+ async function observed(expected){
+  await page.getByRole("button",{name:"Observe real Python trace",exact:true}).click();
+  if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
+  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
+  await page.getByRole("button",{name:"Run Python",exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});
+  const output=await page.locator("#local-python-output").textContent();
+  assert.match(output,/OBSERVED CPYTHON EVENTS/);
+  assert.match(output,/CALL \| add_fee/);
+  assert.match(output,expected);
+  await page.locator('[data-close="coding-challenge-dialog"]').click();
+ }
+ await observed(/RETURN \| add_fee .* -> 7/);
+ await page.getByRole("button",{name:"Print only",exact:true}).click();
+ await observed(/RETURN \| add_fee .* -> None/);
  assert.deepEqual(errors,[]);
+ console.log("PASS: actual pinned Pyodide call and return events from function lesson, including None for print-only.");
  console.log("PASS: original Manim clip loads inside representation lesson; sandboxed real JSXGraph loads on demand inside loss lesson, numeric input updates, no page exceptions.");
 }finally{if(browser)await browser.close();server.kill();}

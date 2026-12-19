@@ -93,3 +93,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/local-python-browser.mjs
       - run: node tests/reuse-classroom-browser.mjs
+      - run: node tests/reuse-practice-browser.mjs
