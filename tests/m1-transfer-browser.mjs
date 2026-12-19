@@ -15,9 +15,14 @@ try{
  const weeks=[1,1,1,1,2,2,2,3,3,3,4,4,4];
  for(const id of ids){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+  // The first lesson is already unlocked; explicitly enter Explore for every trial.
+  const explore=page.getByRole("button",{name:"Explore mode: OFF",exact:true});
+  if(await explore.count())await explore.click();
+  assert.equal(await page.getByRole("button",{name:"Explore mode: ON",exact:true}).getAttribute("aria-pressed"),"true");
   const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();
   const week=page.locator('#sprint-map details[data-map-key="w'+weeks[SPRINT_STOPS.findIndex(s=>s.id===id)]+'"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
   await week.getByRole("button",{name:SPRINT_STOPS.find(s=>s.id===id).title,exact:false}).click();
+  assert.match(await page.locator(".sprint-preview-banner").textContent(),/EXPLORE MODE/);
   await page.getByRole("button",{name:"Explain",exact:true}).click();
   for(const t of M1_TRANSFER_TASKS.filter(x=>x.topic===id)){
    await page.locator("#m1-transfer-select").selectOption(t.id);
