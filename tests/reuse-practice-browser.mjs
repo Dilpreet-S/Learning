@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
 import {chromium} from "playwright";
+import {ensureLocalPythonReady} from "./local-python-ready.mjs";
 import {CODING_CHALLENGES} from "../src/learning-engine/challenges.mjs";
 const server=spawn(process.execPath,["scripts/serve-local-python.mjs"],{env:{...process.env,PORT:"0"},stdio:["ignore","pipe","inherit"]});
 let browser;
@@ -18,8 +19,7 @@ try{
   if(!(await group.evaluate(e=>e.open)))await group.locator("summary").click();
   const btn=group.locator("button").filter({hasText:t.title});assert.equal(await btn.count(),1,t.id);await btn.click();
   assert.match(await page.locator("#coding-challenge-content").textContent(),/TRIAL · no credit/);
-  if(i===0)await page.getByRole("button",{name:"Prepare local Python"}).click();
-  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
+  await ensureLocalPythonReady(page);
   const run=async (source,expected)=>{
    await page.locator("#coding-source").fill(source);
    await page.getByRole("button",{name:"Run visible tests",exact:true}).click();

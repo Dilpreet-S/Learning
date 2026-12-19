@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
 import {chromium} from "playwright";
+import {ensureLocalPythonReady} from "./local-python-ready.mjs";
 const server=spawn(process.execPath,["scripts/serve-local-python.mjs"],{env:{...process.env,PORT:"0"},stdio:["ignore","pipe","inherit"]});
 let browser;
 try{
@@ -50,8 +51,7 @@ try{
  assert.match(await page.locator(".representation-scene").textContent(),/Return is not print/);
  async function observed(expected){
   await page.getByRole("button",{name:"Observe real Python trace",exact:true}).click();
-  if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
-  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
+  await ensureLocalPythonReady(page);
   await page.getByRole("button",{name:"Run Python",exact:true}).click();
   await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});
   const output=await page.locator("#local-python-output").textContent();

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
 import {chromium} from "playwright";
+import {ensureLocalPythonReady} from "./local-python-ready.mjs";
 const server=spawn(process.execPath,["scripts/serve-local-python.mjs"],{env:{...process.env,PORT:"0"},stdio:["ignore","pipe","inherit"]});
 let browser;
 try{
@@ -103,8 +104,7 @@ try{
   await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: exceptions and modular program sequences");
  await open(page,true);
- if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
- await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});
+ await ensureLocalPythonReady(page);
  await run(page,"return -1",/Passed 0\/3 visible tests/);
  await run(page,"return max(low, min(x, high))",/Passed 3\/3 visible tests/);
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
