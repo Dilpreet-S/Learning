@@ -208,3 +208,92 @@ export function checkoutCoreExample(kind,n,member,variant=0){
  default:throw Error("Unknown core scene");
  }
 }
+
+// CP-007 Week 3 depth, append-only for saved scene positions.
+for(const [id,scenes] of Object.entries({
+  "loops-08": [
+    [
+      "Choose the direction and step",
+      "range(start, stop, step) includes the start and excludes the stop. Positive steps move upward; negative steps move downward. A step of zero is invalid.",
+      "c-range"
+    ],
+    [
+      "Repeat inside a repetition",
+      "Each row of a receipt grid contains two items. The inner loop runs for every outer iteration, so three rows of two items require six visits. Trace the row and column separately.",
+      "c-nested"
+    ],
+    [
+      "Keep the item and its position",
+      "enumerate supplies an index and value together. Use the index when the receipt needs line numbers, and the value when it needs a price.",
+      "c-enumerate"
+    ]
+  ],
+  "collections-09": [
+    [
+      "Slices can skip or reverse",
+      "The third slice argument is a step. Positive steps move forward; a negative step moves backward. Missing bounds follow the direction of the step. Slicing clips bounds rather than raising IndexError.",
+      "c-slice"
+    ],
+    [
+      "Append, extend, insert or remove",
+      "append adds one object, extend visits an iterable and adds its elements, insert places an item at an index, and remove deletes the first matching value. These methods mutate the list and return None.",
+      "c-edit"
+    ],
+    [
+      "Build a new list from a rule",
+      "A comprehension combines iteration, an optional filter and a result expression. Read it as: for each price, if it qualifies, compute the new value. It creates a new outer list.",
+      "c-comp"
+    ],
+    [
+      "Pair related sequences",
+      "zip pairs corresponding elements, stopping at the shortest input by default. A missing quantity is not automatically zero. Check equal lengths when every item must have a partner.",
+      "c-zip"
+    ],
+    [
+      "Missing keys and updates",
+      "A dictionary maps distinct keys to values. Assigning an existing key updates its value; assigning a new key inserts an entry. get can provide a default without inserting a key.",
+      "c-dict"
+    ],
+    [
+      "Keys must be hashable",
+      "Dictionary keys and set elements must be hashable. Strings and tuples of hashable elements can be keys; lists cannot. Iterate over items to obtain each key and its value together.",
+      "c-hash"
+    ],
+    [
+      "Compare groups with sets",
+      "Union combines distinct members, intersection retains common members and difference retains members of the first set absent from the second. These operations answer different questions.",
+      "c-set"
+    ],
+    [
+      "Split, clean and reassemble text",
+      "strip removes leading and trailing whitespace. split separates text into parts using a separator. join builds a new string from strings; the original string is unchanged.",
+      "c-text"
+    ],
+    [
+      "An immutable tuple can refer to a mutable list",
+      "A tuple cannot have one of its slots reassigned. If a slot refers to a list, that list can still be mutated. Container immutability is not recursive immutability.",
+      "c-tuple"
+    ]
+  ]
+}))CHECKOUT_FOUNDATIONS[id].scenes.push(...scenes);
+
+export function checkoutCollectionExample(kind,n,variant=0){
+ if(!Number.isInteger(n)||n<0||n>15||!Number.isInteger(variant)||variant<0)throw Error("Invalid collection example");
+ const py=v=>Array.isArray(v)?"["+v.map(py).join(", ")+"]":typeof v==="string"?"'"+v+"'":String(v);
+ const prices=[n,4,2,8,4], list=py(prices);
+ switch(kind){
+ case "c-range":{const i=variant%4,[start,stop,step]=[[0,5,2],[1,6,2],[5,0,-2],[0,5,0]][i],items=[];if(step)for(let k=start;step>0?k<stop:k>stop;k+=step)items.push(k);return {items,expr:"range("+start+", "+stop+", "+step+")",code:"print(list(range("+start+", "+stop+", "+step+")))",output:step?py(items):null,error:step?null:"ValueError"};}
+ case "c-nested":{const rows=Math.min(n,3),cols=variant%2?3:2,pairs=Array.from({length:rows*cols},(_,i)=>[Math.floor(i/cols),i%cols]);return {rows,cols,pairs,code:"visits = []\nfor row in range("+rows+"):\n    for col in range("+cols+"):\n        visits.append([row, col])\nprint(visits)",output:py(pairs)};}
+ case "c-enumerate":{const start=variant%2,items=prices.slice(0,3),result=items.map((x,i)=>[i+start,x]);return {items,result,start,code:"prices = "+py(items)+"\nprint([[i, price] for i, price in enumerate(prices, start="+start+")])",output:py(result)};}
+ case "c-slice":{const i=variant%4,indices=[[0,2,4],[4,3,2,1,0],[1,3],[3,2,1]][i],slice=["[::2]","[::-1]","[1:9:2]","[3:0:-1]"][i],result=indices.map(k=>prices[k]);return {items:prices,indices,result,slice,code:"prices = "+list+"\nprint(prices"+slice+")",output:py(result)};}
+ case "c-edit":{const i=variant%4,items=[n,4,4],arg=8,result=items.slice(),method=["append(8)","extend([8, 9])","insert(1, 8)","remove(4)"][i];if(i===0)result.push(arg);if(i===1)result.push(8,9);if(i===2)result.splice(1,0,arg);if(i===3)result.splice(result.indexOf(4),1);return {items,result,method,code:"prices = "+py(items)+"\nresult = prices."+method+"\nprint(prices)\nprint(result)",output:py(result)+"\nNone"};}
+ case "c-comp":{const filter=variant%2===1,items=prices.slice(0,4),result=items.filter(x=>!filter||x>=4).map(x=>x*2);return {items,result,filter,code:"prices = "+py(items)+"\nresult = [price * 2 for price in prices"+(filter?" if price >= 4":"")+"]\nprint(result)",output:py(result)};}
+ case "c-zip":{const items=prices.slice(0,3),counts=variant%2?[2,1]:[2,1,3],result=counts.map((q,i)=>[items[i],q]);return {items,counts,result,code:"prices = "+py(items)+"\nquantities = "+py(counts)+"\nprint([[p, q] for p, q in zip(prices, quantities)])",output:py(result)};}
+ case "c-dict":{const i=variant%4,entries=[["EGG",n],["MILK",4]],instruction=["print(prices['BREAD'])","print(prices.get('BREAD', 0))","prices['EGG'] = 8\nprint(list(prices.items()))","prices['BREAD'] = 8\nprint(list(prices.items()))"][i];if(i===2)entries[0][1]=8;if(i===3)entries.push(["BREAD",8]);return {entries,i,code:"prices = {'EGG': "+n+", 'MILK': 4}\n"+instruction,output:i===0?null:i===1?"0":"["+entries.map(([k,v])=>"("+py(k)+", "+v+")").join(", ")+"]",error:i===0?"KeyError":null};}
+ case "c-hash":{const i=variant%3,key=["'EGG'","('EGG', 1)","['EGG', 1]"][i];return {key,valid:i!==2,code:"prices = {"+key+": "+n+"}\nfor key, value in prices.items():\n    print(key, value)",output:i===2?null:i===0?"EGG "+n:"('EGG', 1) "+n,error:i===2?"TypeError":null};}
+ case "c-set":{const i=variant%3,a=["EGG","MILK"],b=["MILK","TEA"],result=[["EGG","MILK","TEA"],["MILK"],["EGG"]][i],op=["|","&","-"][i];return {a,b,result,op,code:"a = {'EGG', 'MILK'}\nb = {'MILK', 'TEA'}\nprint(sorted(a "+op+" b))",output:py(result)};}
+ case "c-text":{const i=variant%3,input="  EGG, MILK  ",parts=["EGG"," MILK"],result=i===0?"EGG, MILK":i===1?parts:"EGG | MILK",code="text = '  EGG, MILK  '\n"+["print(repr(text.strip()))","print(text.strip().split(','))","print(' | '.join(part.strip() for part in text.strip().split(',')))"][i];return {input,parts,result,i,code,output:i===1?py(result):i===0?py(result):result};}
+ case "c-tuple":{const edited=variant%2===1;return {edited,items:edited?[n,4,8]:[n,4],code:"record = ('EGG', ["+n+", 4])\n"+(edited?"record[1].append(8)\nprint(record)":"record[1] = [8]"),output:edited?"('EGG', "+py([n,4,8])+")":null,error:edited?null:"TypeError"};}
+ default:throw Error("Unknown collection example");
+ }
+}

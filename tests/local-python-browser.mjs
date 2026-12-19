@@ -105,12 +105,28 @@ try{
   await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=0;i<(title==="Names and variables"?4:title==="Boolean logic"?2:3);i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: four sequential checkout foundation stops and reversible code traces");
- for(const [title,expected,scenes,frames,output] of [["Loops and accumulation","A basket can contain many prices",9,5,"11"],["Strings, lists and indexing","Positions in a basket",9,4,"5 2"],["References, mutation and copying","Two labels, one basket",7,4,"[5, 4] [5, 4, 9]"]]){
+ for(const [title,expected,scenes,frames,output] of [["Loops and accumulation","A basket can contain many prices",12,5,"11"],["Strings, lists and indexing","Positions in a basket",18,4,"5 2"],["References, mutation and copying","Two labels, one basket",7,4,"[5, 4] [5, 4, 9]"]]){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
   const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="w3"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
   await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
   if(title==="Strings, lists and indexing"){await page.getByRole("button",{name:"Index 3",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/IndexError/);}
-  for(let i=1;i<scenes;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Trace →",exact:true}).click();
+  const expectCollection=async s=>assert.equal(await page.locator("#checkout-collection-expected").textContent(),s);
+  for(let i=1;i<scenes;i++){
+   await page.getByRole("button",{name:"Next →",exact:true}).click();
+   if(title==="Loops and accumulation"&&i===9){await page.getByRole("button",{name:"5 to 0 by −2",exact:true}).click();await expectCollection("Expected console: [5, 3, 1]");}
+   if(title==="Loops and accumulation"&&i===10){await page.getByRole("button",{name:"Visit next cell",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/1 of 6 visits/);}
+   if(title==="Loops and accumulation"&&i===11){await page.getByRole("button",{name:"Start at 1",exact:true}).click();await expectCollection("Expected console: [[1, 5], [2, 4], [3, 2]]");}
+   if(title==="Strings, lists and indexing"&&i===9){await page.getByRole("button",{name:"Reverse",exact:true}).click();await expectCollection("Expected console: [4, 8, 2, 4, 5]");}
+   if(title==="Strings, lists and indexing"&&i===10){await page.getByRole("button",{name:"Extend",exact:true}).click();await expectCollection("Expected console: [5, 4, 4, 8, 9]\nNone");}
+   if(title==="Strings, lists and indexing"&&i===11){await page.getByRole("button",{name:"Filter ≥ 4",exact:true}).click();await expectCollection("Expected console: [10, 8, 16]");}
+   if(title==="Strings, lists and indexing"&&i===12){await page.getByRole("button",{name:"Missing quantity",exact:true}).click();await expectCollection("Expected console: [[5, 2], [4, 1]]");}
+   if(title==="Strings, lists and indexing"&&i===13){await page.getByRole("button",{name:"Get default",exact:true}).click();await expectCollection("Expected console: 0");}
+   if(title==="Strings, lists and indexing"&&i===14){await page.getByRole("button",{name:"List key",exact:true}).click();await expectCollection("Expected error: TypeError");}
+   if(title==="Strings, lists and indexing"&&i===15){await page.getByRole("button",{name:"Intersection &",exact:true}).click();await expectCollection("Expected console: ['MILK']");}
+   if(title==="Strings, lists and indexing"&&i===16){await page.getByRole("button",{name:"Clean and join",exact:true}).click();await expectCollection("Expected console: EGG | MILK");}
+   if(title==="Strings, lists and indexing"&&i===17){await page.getByRole("button",{name:"Append inside list",exact:true}).click();await expectCollection("Expected console: ('EGG', [5, 4, 8])");}
+  }
+  await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=1;i<frames;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);
   if(title==="References, mutation and copying"){await page.getByRole("button",{name:"Use shared reference",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"[5, 4, 9] [5, 4, 9]");}
   await page.getByRole("button",{name:"← Back",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"Not displayed yet");await page.getByRole("button",{name:"Exit trial"}).click();
