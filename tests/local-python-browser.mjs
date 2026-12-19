@@ -8,9 +8,17 @@ try{
  const [data]=await once(server.stdout,"data");const url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url,String(data));
  browser=await chromium.launch();
  const context=await browser.newContext({viewport:{width:390,height:844}});
+ const pageErrors=[];
+ // Race each initial boot against a page exception, and check all later exceptions.
+ async function ready(page){
+  let fail;
+  const error=new Promise((_,reject)=>{fail=e=>reject(new Error("Classroom page error: "+e.message));page.once("pageerror",fail);});
+  try{await Promise.race([page.goto(url).then(()=>page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"))),error]);}
+  finally{page.off("pageerror",fail);}
+ }
+ context.on("page",page=>page.on("pageerror",e=>pageErrors.push(e.message)));
  async function open(page,fromLesson=false){
-  await page.goto(url);
-  await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+  await ready(page);
   if(fromLesson){
    if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
    const month=page.locator('#sprint-map details[data-map-key="m0"]');
@@ -42,8 +50,8 @@ try{
   await page.waitForFunction(()=>!document.querySelector("#local-python-lab button:nth-of-type(2)").disabled,{},{timeout:45000});
   assert.match(await page.locator("#local-python-output").textContent(),expected);
  }
- const page=await context.newPage();page.on("pageerror",e=>console.log("pageerror:",e.message));
- await page.goto(url);await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+ const page=await context.newPage();
+ await ready(page);
  await page.getByRole("button",{name:"Start next lesson"}).click();
  assert.match(await page.locator(".sprint-lesson-head").textContent(),/How does a checkout know what to charge/);
  await page.getByRole("button",{name:"Average price",exact:true}).click();await page.getByRole("button",{name:"Calculate bill"}).click();assert.match(await page.locator("#checkout-output").textContent(),/Goal not met/);
@@ -106,5 +114,6 @@ try{
  await run(offline,"return max(low, min(x, high))",/Passed 3\/3 visible tests/);
  assert.equal(await offline.locator("#coding-passed").count(),0,"Trial must not allow saving a score");
  console.log("PASS: connected function-call trace, return vs print, rewind, lesson-to-challenge transfer, genuine integrated Python visible tests, incorrect/correct solution feedback, offline cold reload, non-recording trial");
+ assert.deepEqual(pageErrors,[],"Unexpected browser page errors");
  await context.close();
 }finally{if(browser)await browser.close();server.kill();}

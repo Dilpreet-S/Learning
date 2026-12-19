@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {spawnSync} from "node:child_process";
 import {deflateSync} from "node:zlib";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -12,7 +13,15 @@ const js=["src/learning-engine/core.mjs","src/learning-engine/study.mjs","src/le
 if(/<\/script/i.test(js))throw new Error("Unsafe inline script");
 const css=read("src/classroom/styles.css");if(/<\/style/i.test(css))throw new Error("Unsafe inline CSS");
 function render(pwa){return read("src/classroom/shell.html").replace("<!--PWA_LINKS-->",()=>pwa?'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">':"").replace("/*INLINE_CSS*/",()=>css).replace("/*INLINE_CATALOG*/",()=>JSON.stringify(catalog).replace(/</g,"\\u003c")).replace("/*INLINE_JS*/",()=>js);}
-mkdirSync(out,{recursive:true});const standalone=render(false),index=render(true);
+const standalone=render(false),index=render(true);
+// Validate the exact emitted module in both build variants before writing new artifacts.
+for(const [name,html] of [["standalone",standalone],["PWA",index]]){
+ const script=html.match(/<script type="module">([\s\S]*?)<\/script>/);
+ if(!script)throw new Error("Missing emitted module: "+name);
+ const parsed=spawnSync(process.execPath,["--input-type=module","--check"],{input:script[1],encoding:"utf8",maxBuffer:4*1024*1024});
+ if(parsed.error||parsed.status!==0)throw new Error("Invalid emitted "+name+" module: "+(parsed.error?.message??parsed.stderr));
+}
+mkdirSync(out,{recursive:true});
 const manifest=JSON.stringify({id:"./",name:"Learning Classroom Preview",short_name:"Learning",start_url:"./",scope:"./",display:"standalone",background_color:"#172b38",theme_color:"#172b38",icons:[{src:"./icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"./icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"}]},null,2);
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#172b38"/><path d="M128 144v224h256" fill="none" stroke="#8ce3d5" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="176" r="48" fill="#8ce3d5"/></svg>';
 // Deterministic, dependency-free RGB PNG icons, with mask-safe centered artwork.
