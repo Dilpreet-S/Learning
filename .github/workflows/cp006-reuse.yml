@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg pkg-config
@@ -22,7 +22,7 @@ jobs:
           test -s "$video"
           ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of json "$video"
           cp "$video" binary-carry.mp4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: original-binary-carry
           path: experiments/cp006-reuse/binary-carry.mp4
@@ -31,8 +31,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - working-directory: experiments/cp006-reuse
@@ -47,7 +47,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8770/slope.html >/dev/null && break; sleep 1; done
           node slope.test.mjs
           wc -c node_modules/jsxgraph/distrib/jsxgraphcore.js node_modules/jsxgraph/distrib/jsxgraph.css
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: jsxgraph-mobile-proof
           path: experiments/cp006-reuse/slope-mobile.png
@@ -56,8 +56,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: quarto-dev/quarto-actions/setup@v2
@@ -77,11 +77,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: original-binary-carry
           path: experiments/cp006-reuse
