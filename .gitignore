@@ -21,3 +21,11 @@ node_modules/
 Thumbs.db
 
 /dist-local-python/
+
+/experiments/cp006-reuse/media/
+/experiments/cp006-reuse/binary-carry.mp4
+/experiments/cp006-reuse/functions.html
+/experiments/cp006-reuse/functions_files/
+/experiments/cp006-reuse/_extensions/
+/experiments/cp006-reuse/slope-mobile.png
+/experiments/cp006-reuse/server.log

@@ -72,3 +72,24 @@ jobs:
           wc -c functions.html
           grep -q 'fee-practice' functions.html
           echo 'PASS: authored Quarto Live document compiled. Browser execution and grading still require a live check.'
+  classroom:
+    needs: [manim, jsxgraph]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: original-binary-carry
+          path: experiments/cp006-reuse
+      - run: npm install --no-save --ignore-scripts --prefix experiments/cp006-reuse jsxgraph@1.14.3
+      - run: npm install --no-save --ignore-scripts --prefix experiments/offline-python pyodide@0.29.3
+      - run: node experiments/offline-python/prepare.mjs experiments/offline-python/node_modules/pyodide
+      - run: node scripts/build.mjs --local-python --reuse-proof
+      - run: npm install --no-save --ignore-scripts playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/local-python-browser.mjs
+      - run: node tests/reuse-classroom-browser.mjs
