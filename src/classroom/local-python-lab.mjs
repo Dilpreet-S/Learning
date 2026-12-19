@@ -1,11 +1,12 @@
 // Local-only CP-003B formative pilot. Bootstrap/frame implementation copied from the
 // validated CP-003A proof at d64e2c4d4306b205403b3ab0dacfe21f9fe46bf3; consolidate after pilot acceptance.
 let localPythonLabCleanup=()=>{};
-function localPythonChallengeSupported(task){return task.id==="ch13"||task.id==="checkout-script"||(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&CODING_CHALLENGES.some(t=>t.id===task.id)&&!["ch41","ch42"].includes(task.id));}
+function localPythonChallengeSupported(task){return task.id==="ch13"||task.id==="checkout-script"||(typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF&&CODING_CHALLENGES.some(t=>t.id===task.id));}
 function mountLocalPythonLab(root,editor,task){
  localPythonLabCleanup();
  if(!localPythonChallengeSupported(task))return;
  const raw=task.id==="checkout-script";
+ const sql=["ch41","ch42"].includes(task.id);
  const dialog=document.getElementById("coding-challenge-dialog");
  const box=sprintEl("section");box.id="local-python-lab";box.className="sprint-panel";
  box.append(sprintEl("h3","Local Python lab (experimental)"));
@@ -40,6 +41,7 @@ function mountLocalPythonLab(root,editor,task){
  ]
 };
 
+ if(sql)EXPECTED["sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl"]=[566301,"aab7214b987a3803fca283a8221e4b9d3274abc05d0cf506ea1a2ae7e09e3bf0"];
  const files=Object.keys(EXPECTED);
  let assets=null,pending=null,frame=null,preparing=false,disposed=false;
  function buttons(){install.disabled=disposed||preparing||!!pending||!!assets;runButton.disabled=disposed||preparing||!!pending||!assets;stop.disabled=!pending;}
@@ -60,7 +62,7 @@ function mountLocalPythonLab(root,editor,task){
     if(download)await cache.put(url,response);
     out[name]=bytes;
    }
-   if(!disposed){assets=out;status.textContent="Python ready · 11.7 MiB verified · 128 MiB WASM heap ceiling.";}
+   if(!disposed){assets=out;status.textContent="Python ready · "+(sql?"12.3 MiB verified with SQLite":"11.7 MiB verified")+" · 128 MiB WASM heap ceiling.";}
   }catch(e){assets=null;if(!disposed)status.textContent="Preparation failed: "+e.message;}
   finally{preparing=false;buttons();}
  }
@@ -68,7 +70,7 @@ function mountLocalPythonLab(root,editor,task){
  const send=self.postMessage.bind(self);
  const nativeImport=self.importScripts.bind(self);
  const root="https://runtime.invalid/";
- const mime={"pyodide.asm.wasm":"application/wasm","python_stdlib.zip":"application/zip","pyodide-lock.json":"application/json"};
+ const mime={"pyodide.asm.wasm":"application/wasm","python_stdlib.zip":"application/zip","pyodide-lock.json":"application/json","sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl":"application/zip"};
  self.onmessage=async ev=>{
   self.onmessage=null;
   const {id,assets,code}=ev.data;
@@ -114,6 +116,7 @@ function mountLocalPythonLab(root,editor,task){
      try{nativeImport(url);}finally{URL.revokeObjectURL(url);}
     }
     py=await loadPyodide({indexURL:root,packageBaseUrl:root,lockFileContents:new TextDecoder().decode(assets["pyodide-lock.json"]),stdout:append,stderr:append,stdin:()=>null,fullStdLib:false,enableRunUntilComplete:false});
+    if(Object.hasOwn(assets,"sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl"))await py.loadPackage("sqlite3");
     const module=py._module;
     // Do not run learner code unless the actual interpreter uses the capped memory.
     if(created.length!==1||!(module?.wasmMemory===created[0]||module?.HEAPU8?.buffer===created[0].buffer||module?.HEAP8?.buffer===created[0].buffer))throw Error("Cannot verify capped interpreter memory");

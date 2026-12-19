@@ -88,6 +88,7 @@ jobs:
       - run: npm install --no-save --ignore-scripts --prefix experiments/cp006-reuse jsxgraph@1.14.3 cytoscape@3.35.1
       - run: npm install --no-save --ignore-scripts --prefix experiments/offline-python pyodide@0.29.3
       - run: node experiments/offline-python/prepare.mjs experiments/offline-python/node_modules/pyodide
+      - run: node experiments/cp006-reuse/prepare-sqlite.mjs
       - run: node scripts/build.mjs --local-python --reuse-proof
       - run: npm install --no-save --ignore-scripts playwright@1.57.0
       - run: npx playwright install --with-deps chromium

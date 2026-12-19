@@ -16,7 +16,11 @@ if(/<\/script/i.test(js))throw new Error("Unsafe inline script");
 const css=read("src/classroom/styles.css");if(/<\/style/i.test(css))throw new Error("Unsafe inline CSS");
 function render(pwa){return read("src/classroom/shell.html").replace("<!--PWA_LINKS-->",()=>pwa?'<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">':"").replace("/*INLINE_CSS*/",()=>css).replace("/*INLINE_CATALOG*/",()=>JSON.stringify(catalog).replace(/</g,"\\u003c")).replace("/*INLINE_JS*/",()=>js);}
 const reuseAssets=["binary-carry.mp4","slope.html","node_modules/jsxgraph/distrib/jsxgraphcore.js","node_modules/jsxgraph/distrib/jsxgraph.css","graph.html","node_modules/cytoscape/dist/cytoscape.min.js"];
-if(reuseProof)for(const asset of reuseAssets)readFileSync(resolve(root,"experiments/cp006-reuse",asset));
+if(reuseProof){
+ for(const asset of reuseAssets)readFileSync(resolve(root,"experiments/cp006-reuse",asset));
+ const sqlite=readFileSync(resolve(root,"experiments/offline-python/runtime/sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl"));
+ if(sqlite.length!==566301||createHash("sha256").update(sqlite).digest("hex")!=="aab7214b987a3803fca283a8221e4b9d3274abc05d0cf506ea1a2ae7e09e3bf0")throw Error("SQLite wheel integrity mismatch");
+}
 const standalone=render(false),index=render(true);
 // Validate the exact emitted module in both build variants before writing new artifacts.
 for(const [name,html] of [["standalone",standalone],["PWA",index]]){
@@ -77,7 +81,7 @@ if(reuseProof){
  console.log("LOCAL REUSE PROOF: no public redistribution.");
 }
 if(localPython){
- const files=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"];
+ const files=["pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json",...(reuseProof?["sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl"]:[])];
  mkdirSync(resolve(out,"runtime"),{recursive:true});
  for(const f of files)copyFileSync(resolve(root,"experiments/offline-python/runtime",f),resolve(out,"runtime",f));
  console.log("LOCAL ONLY: dist-local-python. Do not publish or upload.");
