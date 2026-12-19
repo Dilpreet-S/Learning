@@ -1,0 +1,44 @@
+---
+title: "Why returning is different from printing"
+format: live-html
+engine: jupyter
+---
+
+A checkout helper needs to send its calculation back to the caller, not only display it.
+
+**Predict:** if the helper doubles 4 and the caller adds 1, what is the final result?
+
+```{pyodide}
+def double(amount):
+    return amount * 2
+print(double(4) + 1)
+```
+
+Now replace `return` with `print` and run again. The console and the returned value are different channels: `print` returns `None`.
+
+## Practice · different calculation
+
+Return the amount after adding a fee of 3. Check both zero and a positive amount. The final tuple represents the returned values, not console output.
+
+```{pyodide}
+#| exercise: fee-practice
+def add_fee(amount):
+    return ______
+(add_fee(0), add_fee(7))
+```
+
+::: {.hint exercise="fee-practice"}
+Think about what the caller needs to receive, not what the console needs to display.
+:::
+
+::: {.hint exercise="fee-practice"}
+The returned value should be the input amount plus 3.
+:::
+
+```{pyodide}
+#| exercise: fee-practice
+#| check: true
+{"correct": result == (3, 10), "message": "Both returned values match." if result == (3, 10) else "Check the two returned values."}
+```
+
+This is formative practice, not an independent assessment. The browser-delivered checks are visible. No learner data or score is written by this prototype.

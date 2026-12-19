@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning • slope experiment</title>
+<link rel="stylesheet" href="./node_modules/jsxgraph/distrib/jsxgraph.css">
+<style>body{font:16px system-ui;background:#101a2a;color:#e3edf6;margin:0 auto;max-width:780px;padding:20px;box-sizing:border-box}h1{font-size:1.45rem}p{line-height:1.6}label{display:block;margin:16px 0}input{width:100%;accent-color:#159b89}#board{width:100%;height:clamp(280px,60vw,480px);background:white;border:1px solid #53738f;border-radius:12px;box-sizing:border-box}output{display:block;padding:12px;border:1px solid #53738f;border-radius:8px}small{color:#a9bed2}</style>
+<h1>How steep is a curve at one point?</h1>
+<p>Measure the rise divided by the run between two points on y = x². Move the second point closer to the first. Predict the slope before checking.</p>
+<div id="board" class="jxgbox" role="img" aria-label="Curve y equals x squared, two selected points, secant and tangent lines"></div>
+<label>First point x: <span id="xval">1</span><input id="x" aria-label="First point x" type="range" min="-2" max="2" step="0.25" value="1"></label>
+<label>Distance h: <span id="hval">1</span><input id="h" aria-label="Distance h" type="range" min="0.25" max="2" step="0.25" value="1"></label>
+<output id="numbers" aria-live="polite"></output><small>Teal = secant; purple = tangent. Numeric controls work without dragging. The derivative is the limiting slope, not the slope of every secant.</small>
+<script src="./node_modules/jsxgraph/distrib/jsxgraphcore.js"></script>
+<script>
+const x=document.querySelector('#x'),h=document.querySelector('#h'),num=document.querySelector('#numbers');
+const X=()=>Number(x.value),H=()=>Number(h.value),slope=()=>2*X()+H();
+function numbers(){document.querySelector('#xval').textContent=X();document.querySelector('#hval').textContent=H();num.textContent='Secant slope: '+slope().toFixed(2)+' | Tangent slope: '+(2*X()).toFixed(2)+' | Gap: '+H().toFixed(2);}
+numbers();
+try{
+const board=JXG.JSXGraph.initBoard('board',{boundingbox:[-4,10,5,-2],axis:true,showCopyright:false,showNavigation:false,pan:{enabled:false},zoom:{enabled:false}});
+board.create('functiongraph',[t=>t*t,-3,3],{strokeColor:'#456180',strokeWidth:3});
+const a=board.create('point',[X,()=>X()**2],{name:'A',fixed:true,size:4,strokeColor:'#147d72',fillColor:'#147d72'});
+const b=board.create('point',[()=>X()+H(),()=> (X()+H())**2],{name:'B',fixed:true,size:4,strokeColor:'#147d72',fillColor:'#147d72'});
+board.create('line',[a,b],{strokeColor:'#147d72',strokeWidth:3});
+board.create('functiongraph',[t=>2*X()*(t-X())+X()**2,-4,5],{strokeColor:'#805ad5',strokeWidth:2,dash:2});
+function update(){board.update();numbers();}
+x.addEventListener('input',update);h.addEventListener('input',update);
+window.proof=()=>({a:[a.X(),a.Y()],b:[b.X(),b.Y()],slope:slope()});document.body.dataset.ready='true';
+}catch(error){document.querySelector('#board').textContent='Graph unavailable. Use the numerical experiment below.';x.addEventListener('input',numbers);h.addEventListener('input',numbers);console.error(error);}
+</script></html>

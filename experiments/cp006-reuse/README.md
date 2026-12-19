@@ -1,0 +1,10 @@
+# CP-006 bounded reuse proof
+Three concrete candidates from the independent review; original lesson examples, no production assets, no private learner data or platform-wide dependencies.
+
+- Manim CE 0.19.0: original binary-carry explanation. Compare the rendered clip and transcript against the existing representation scene. Transcript: 0011 represents 2 + 1; adding one makes two ones, then two groups of two; regroup as one four, producing 0100. Visual review and retention comparison remain separate.
+- JSXGraph 1.14.3: native controls and actual dynamic geometry for a secant approaching a tangent on y=x². Browser test compares coordinate and numeric results, checks a narrow viewport; not a physical device or accessibility audit.
+- Quarto Live v0.2.0 / Quarto 1.8.27: author the same return-versus-print concept using executable cells and progressive hints/feedback. Render check only; live execution/feedback, safe host integration, offline and author-cost comparison remain pending. This is not an independent judge.
+
+Sources: https://docs.manim.community/en/stable/ and https://github.com/ManimCommunity/manim (MIT engine); https://jsxgraph.org/home/start/gettingstarted/ and https://github.com/jsxgraph/jsxgraph (MIT/LGPL choice); https://r-wasm.github.io/quarto-live/exercises/grading.html and https://github.com/r-wasm/quarto-live (MIT extension). Top-level licenses do not establish bundled dependency, font or runtime redistribution rights. Install only in temporary CI; no dependency files or generated third-party bundles committed or deployed. Versions are experiment pins, not production choices; all transitive dependencies are not locked. No claims about relative learning outcomes until personal comparison.
+
+The existing stable pilot remains on cp003b-local-classroom. This isolated branch tests candidates rather than committing them into its shell. Reuse decisions depend on fidelity, visual quality, accessibility, authoring effort, load size, fallback behavior and licensing. Curriculum depth and stable IDs remain unchanged.

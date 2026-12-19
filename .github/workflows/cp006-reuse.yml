@@ -1,0 +1,74 @@
+name: CP-006 reuse experiments
+on:
+  push:
+    branches: [cp006-reuse-proof]
+permissions:
+  contents: read
+jobs:
+  manim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg pkg-config
+      - run: pip install manim==0.19.0
+      - working-directory: experiments/cp006-reuse
+        run: |
+          manim -qm --disable_caching binary_carry.py BinaryCarry
+          video=$(find media -name BinaryCarry.mp4 | head -1)
+          test -s "$video"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of json "$video"
+          cp "$video" binary-carry.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-binary-carry
+          path: experiments/cp006-reuse/binary-carry.mp4
+          retention-days: 7
+  jsxgraph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: experiments/cp006-reuse
+        run: npm install --no-save --ignore-scripts jsxgraph@1.14.3 playwright@1.57.0
+      - working-directory: experiments/cp006-reuse
+        run: npx playwright install --with-deps chromium
+      - working-directory: experiments/cp006-reuse
+        run: |
+          python3 -m http.server 8770 --bind 127.0.0.1 > server.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8770/slope.html >/dev/null && break; sleep 1; done
+          node slope.test.mjs
+          wc -c node_modules/jsxgraph/distrib/jsxgraphcore.js node_modules/jsxgraph/distrib/jsxgraph.css
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jsxgraph-mobile-proof
+          path: experiments/cp006-reuse/slope-mobile.png
+          retention-days: 7
+  quarto:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: '1.8.27'
+      - run: pip install jupyter
+      - working-directory: experiments/cp006-reuse
+        run: |
+          quarto add r-wasm/quarto-live@v0.2.0 --no-prompt
+          quarto render functions.qmd
+          test -s functions.html
+          wc -c functions.html
+          grep -q 'fee-practice' functions.html
+          echo 'PASS: authored Quarto Live document compiled. Browser execution and grading still require a live check.'
