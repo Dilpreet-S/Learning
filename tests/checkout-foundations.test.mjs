@@ -12,6 +12,6 @@ test("CP-007 core examples: all choices and representative boundaries agree with
  for(const [kind,variants] of Object.entries(kinds))for(let v=0;v<variants;v++)for(const n of [0,4,5,10,15])for(const member of ["p-truthtable","p-conditional"].includes(kind)?[false,true]:[true]){
   const m=checkoutCoreExample(kind,n,member,v),p=spawnSync("python3",["-c",m.code],{encoding:"utf8",timeout:3000});
   if(m.error){assert.notEqual(p.status,0,kind);assert.match(p.stderr,new RegExp(m.error));}
-  else{assert.equal(p.status,0,kind+" "+p.stderr);if(kind==="p-guard"&&m.number!==null)assert.equal(Number(p.stdout.trim()),m.number);else assert.equal(p.stdout.trim(),m.output,kind+" "+n+" "+v);}
+  else{assert.equal(p.status,0,kind+" "+p.stderr);assert.equal(p.stdout.trim(),m.output,kind+" "+n+" "+v);}
  }
 });

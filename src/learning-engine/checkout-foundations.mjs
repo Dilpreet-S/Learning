@@ -203,7 +203,7 @@ export function checkoutCoreExample(kind,n,member,variant=0){
  case "p-comparisons":{const i=variant%7,op=["==","!=","<","<=",">",">=","range"][i],ok=[n===5,n!==5,n<5,n<=5,n>5,n>=5,5<=n&&n<=10][i],expr=i===6?"5 <= "+n+" <= 10":n+" "+op+" 5";return {op,expr,ok,code:"print("+expr+")",output:pyBool(ok)};}
  case "p-truthtable":{const a=n>=5,b=member,and=a&&b,or=a||b,not=!a;return {a,b,and,or,not,code:"a, b = "+pyBool(a)+", "+pyBool(b)+"\nprint(a and b, a or b, not a)",output:[and,or,not].map(pyBool).join(" ")};}
  case "p-membership":{const query=variant%2===0?"EGG":"MILK",neg=variant%4>=2,has=query==="EGG",ok=neg?!has:has;return {query,neg,ok,code:"label = 'EGG-003'\nprint('"+query+"' "+(neg?"not in":"in")+" label)",output:pyBool(ok)};}
- case "p-guard":{const guarded=variant%2===0,zero=n===0,code="count = "+n+"\n"+(guarded?"if count == 0:\n    print('unavailable')\nelse:\n    print(20 / count)":"print(20 / count)");return {guarded,zero,code,output:zero?guarded?"unavailable":null:null,error:zero&&!guarded?"ZeroDivisionError":null,number:zero?null:20/n};}
+ case "p-guard":{const guarded=variant%2===0,zero=n===0,code="count = "+n+"\n"+(guarded?"if count == 0:\n    print('unavailable')\nelse:\n    print(20 / count)":"print(20 / count)");return {guarded,zero,code,output:zero?guarded?"unavailable":null:Number.isInteger(20/n)?(20/n).toFixed(1):String(20/n),error:zero&&!guarded?"ZeroDivisionError":null,number:zero?null:20/n};}
  case "p-conditional":{const eligible=n>=5&&member,selected=eligible?"DISCOUNT":"REGULAR";return {eligible,selected,code:"count = "+n+"\nmember = "+pyBool(member)+"\nlabel = 'DISCOUNT' if count >= 5 and member else 'REGULAR'\nprint(label)",output:selected};}
  default:throw Error("Unknown core scene");
  }

@@ -99,7 +99,7 @@ try{
    if(title==="Boolean logic"&&i===6){await page.getByRole("button",{name:"!=",exact:true}).click();await expectedCore("Expected console: False");}
    if(title==="Boolean logic"&&i===7)await expectedCore("Expected console: True True False");
    if(title==="Boolean logic"&&i===8){await page.getByRole("button",{name:"MILK not in",exact:true}).click();await expectedCore("Expected console: True");}
-   if(title==="Conditions and branching"&&i===6)await expectedCore("Expected console: 4");
+   if(title==="Conditions and branching"&&i===6)await expectedCore("Expected console: 4.0");
    if(title==="Conditions and branching"&&i===7)await expectedCore("Expected console: DISCOUNT");
   }
   await page.getByRole("button",{name:"Trace →",exact:true}).click();
