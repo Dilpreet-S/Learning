@@ -74,6 +74,16 @@ try{
   for(let i=1;i<last;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=0;i<(title==="Names and variables"?4:title==="Boolean logic"?2:3);i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: four sequential checkout foundation stops and reversible code traces");
+ for(const [title,expected,scenes,frames,output] of [["Loops and accumulation","A basket can contain many prices",9,5,"11"],["Strings, lists and indexing","Positions in a basket",9,4,"5 2"],["References, mutation and copying","Two labels, one basket",7,4,"[5, 4] [5, 4, 9]"]]){
+  if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+  const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="w3"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
+  await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
+  if(title==="Strings, lists and indexing"){await page.getByRole("button",{name:"Index 3",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/IndexError/);}
+  for(let i=1;i<scenes;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();await page.getByRole("button",{name:"Trace →",exact:true}).click();
+  for(let i=1;i<frames;i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);
+  if(title==="References, mutation and copying"){await page.getByRole("button",{name:"Use shared reference",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"[5, 4, 9] [5, 4, 9]");}
+  await page.getByRole("button",{name:"← Back",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),"Not displayed yet");await page.getByRole("button",{name:"Exit trial"}).click();
+ }console.log("PASS: loops, indexing, shared and copied list traces");
  await open(page,true);
  if(await page.getByRole("button",{name:"Prepare local Python"}).isEnabled())await page.getByRole("button",{name:"Prepare local Python"}).click();
  await page.waitForFunction(()=>document.querySelector("#local-python-status").textContent.startsWith("Python ready"),{},{timeout:90000});

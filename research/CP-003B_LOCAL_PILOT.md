@@ -18,3 +18,6 @@ Eleven sequential core scenes (tally, decimal grouping, binary grouping, place v
 
 ## CP-005 next Python slice
 Local opt-in rebuild of variables-04, operators-05, boolean-06, conditions-07 with 26 sequential scenes, topic-specific visual geometry, reversible traces, raw Python examples and existing guided script practice, scene-specific questions and optional reference. Preserved stable group/assessment IDs and evidence. Existing practice bank and restricted checker remain; independent expanded assessments and remaining M1 depth are not complete. Numeric representation precision introduced in operators, further detail still planned. New semantic model and browser tests pending. No production change.
+
+## CP-005 Week 3 extension
+25 new core scenes across loops-08, collections-09, references-10. Inline list introduction before iteration preserves existing dependency IDs; then full sequence access, types and mutation. Reversible traces, local real Python examples, contextual questions, optional reference, semantic object diagrams. Existing guided transfer and assessment bank preserved. Additional nesting/comprehension, comprehensive independent tasks and acceptance are still pending; automated tests authored, not yet confirmed. No public deployment.
