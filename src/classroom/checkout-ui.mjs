@@ -74,7 +74,7 @@ function checkoutContractPanel(root,v){
  panel.append(sprintEl("h3","What must always be true?"));
  sprintText(panel,"The first bill assumed one of each item. A real rule must handle zero, one or several units. Price is cents per item; quantity is a count. The output is cents, before fees.");
  if(!Number.isInteger(v.contractQuantity)||v.contractQuantity<0||v.contractQuantity>5)v.contractQuantity=2;
- if(!Number.isInteger(v.contractPrice)||v.contractPrice<0||v.contractPrice>999)v.contractPrice=250;
+ if(![0,125,250].includes(v.contractPrice))v.contractPrice=250;
  const controls=sprintEl("div",undefined,"sprint-actions"),canvas=sprintEl("div",undefined,"vw-canvas"),result=sprintEl("p","","foundation-output");result.id="checkout-contract-result";result.setAttribute("role","status");
  const price=sprintEl("select");price.setAttribute("aria-label","Price per item for contract");for(const n of [0,125,250]){const opt=sprintEl("option",n+" cents");opt.value=String(n);price.append(opt);}price.value=String(v.contractPrice);
  const quantity=sprintEl("input");quantity.type="range";quantity.min="0";quantity.max="5";quantity.step="1";quantity.value=String(v.contractQuantity);quantity.setAttribute("aria-label","Quantity for contract");
