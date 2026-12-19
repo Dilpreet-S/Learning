@@ -39,6 +39,7 @@ try{
    }
    await page.getByRole("button",{name:"Open script transfer",exact:true}).click();
    assert.match(await page.locator("#coding-challenge-content").textContent(),/TRIAL · no credit/);
+   if(t.child==="modules-13.integration")assert.equal(await page.getByText("Save a first attempt for your mentor").count(),0);
    await ensureLocalPythonReady(page);
    const run=async(source,expected)=>{
     await page.locator("#m1-transfer-source").fill(source);

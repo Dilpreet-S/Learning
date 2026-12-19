@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "source": "CP-004 Python curriculum blueprint",
+  "status": "Design and auditable authored coverage; not educational or release acceptance.",
+  "concepts": [
+    {
+      "id": "computation-01.goal",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [],
+      "objective": "Human goal, input, output, rule, algorithm; distinguish a correct computation from the right computation; explicit assumptions",
+      "mechanism": "Receipt items and two competing rules (sum vs average); show mismatch"
+    },
+    {
+      "id": "computation-01.contract",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "computation-01.goal"
+      ],
+      "objective": "Units, constraints, boundary examples, expected result and manual verification",
+      "mechanism": "One item / zero items / multiple quantities; predicted receipt"
+    },
+    {
+      "id": "execution-02.statement",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "computation-01.contract"
+      ],
+      "objective": "Source text, statements vs expressions, sequence, evaluation and output, comments, indentation basics, syntax vs runtime vs logic errors",
+      "mechanism": "Active source line and expression reduction; show output only when printed"
+    },
+    {
+      "id": "execution-02.machine",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "execution-02.statement"
+      ],
+      "objective": "Interpreter vs source, compilation to bytecode conceptually, OS/process/CPU/memory abstraction; distinguish Python language from CPython implementation",
+      "mechanism": "Optional expandable source → conceptual VM → machine diagram; no fabricated CPU mapping"
+    },
+    {
+      "id": "representation-03.number",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "execution-02.statement"
+      ],
+      "objective": "int, bool preview, float approximation, sign, binary place value, arbitrary-size integers; use integer cents for initial receipts",
+      "mechanism": "Bit/place value explorer; compare integer cents to approximate float"
+    },
+    {
+      "id": "representation-03.text",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "representation-03.number"
+      ],
+      "objective": "str, Unicode characters vs encoded bytes, literals, escape sequences, conversions, type inspection, leading zero identifiers",
+      "mechanism": "Scanned product code vs quantity; string concatenation vs integer addition"
+    },
+    {
+      "id": "representation-03.precision",
+      "scope": "M1",
+      "priority": "P1",
+      "prerequisites": [
+        "representation-03.number",
+        "representation-03.text",
+        "operators-05.arithmetic"
+      ],
+      "objective": "Decimal created from strings, rounding policy, decimal vs binary representation; formatting vs stored value",
+      "mechanism": "Receipt rounding counterexamples; toy pricing not legal tax guidance"
+    },
+    {
+      "id": "variables-04.bind",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "representation-03.number",
+        "representation-03.text"
+      ],
+      "objective": "Names bind objects, assignment RHS first, reassignment, identifier rules, naming conventions, dynamic typing",
+      "mechanism": "Separate names and object values; animate assignment arrows"
+    },
+    {
+      "id": "variables-04.state",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "variables-04.bind",
+        "operators-05.arithmetic"
+      ],
+      "objective": "Read/update values, multiple assignment/unpacking preview, augmented assignment vs normal assignment, invariant and state trace",
+      "mechanism": "Quantity and subtotal across scans"
+    },
+    {
+      "id": "operators-05.arithmetic",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "variables-04.bind"
+      ],
+      "objective": "+ - * / // % **, precedence, parentheses, operand types, negative floor/remainder, division by zero; basic algebra and unit checking",
+      "mechanism": "Expression tree with evaluate → simplify → bind; unit price times quantity"
+    },
+    {
+      "id": "operators-05.format",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "operators-05.arithmetic",
+        "representation-03.text"
+      ],
+      "objective": "f-strings, concatenation, conversion, formatting numbers and units; avoid confusing display and computation",
+      "mechanism": "Construct receipt line"
+    },
+    {
+      "id": "operators-05.math",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "operators-05.arithmetic"
+      ],
+      "objective": "Fractions, ratios, percentages, functions as input/output mathematical mappings, integer bounds, ceil via division/remainder; exponent/log bridge later",
+      "mechanism": "Discount bars, package counts, threshold graph"
+    },
+    {
+      "id": "boolean-06.compare",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "variables-04.bind",
+        "operators-05.arithmetic"
+      ],
+      "objective": "== != < <= > >=, chained comparison, equality vs identity preview, membership after sequences",
+      "mechanism": "Compare amount against coupon threshold, include equal boundary"
+    },
+    {
+      "id": "boolean-06.logic",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "boolean-06.compare"
+      ],
+      "objective": "and/or/not, truth tables, short circuit, truthiness and operand-return behavior of and/or",
+      "mechanism": "Coupon requires minimum spend and eligibility; skipped operand visible"
+    },
+    {
+      "id": "conditions-07.branch",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "boolean-06.logic"
+      ],
+      "objective": "if/elif/else, indentation, mutually exclusive paths, nesting, guard clauses, conditional expression",
+      "mechanism": "Trace eligible discount, invalid item, regular price"
+    },
+    {
+      "id": "collections-09.sequence",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "variables-04.bind",
+        "operators-05.arithmetic"
+      ],
+      "objective": "Lists and strings, zero-based indexing, len, order, bounds, negative indices, slice start/stop/step",
+      "mechanism": "Basket row and index ruler; introduce before full loops"
+    },
+    {
+      "id": "loops-08.for",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "collections-09.sequence",
+        "conditions-07.branch"
+      ],
+      "objective": "for over sequence, range(start,stop,step), item vs index, accumulation, counter, invariant, empty input",
+      "mechanism": "Conveyor-like sequence of actual basket scans; cursor and running subtotal"
+    },
+    {
+      "id": "loops-08.while",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "loops-08.for",
+        "boolean-06.logic"
+      ],
+      "objective": "while condition, update, termination, break/continue, nested loops, loop else as later extension",
+      "mechanism": "Scan until user finishes; stale condition and infinite-loop demonstration in bounded sandbox"
+    },
+    {
+      "id": "collections-09.list",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "collections-09.sequence",
+        "loops-08.for"
+      ],
+      "objective": "append/extend/insert/pop/remove, indexing assignment, slicing/copying, list comprehensions after for, enumerate/zip",
+      "mechanism": "Add/remove/edit item and replay receipt"
+    },
+    {
+      "id": "collections-09.tuple",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "collections-09.sequence",
+        "variables-04.bind"
+      ],
+      "objective": "Tuple packing/unpacking, immutable container vs nested mutable elements, fixed records",
+      "mechanism": "Item identifier, price, quantity record"
+    },
+    {
+      "id": "collections-09.map",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "collections-09.tuple",
+        "loops-08.for",
+        "boolean-06.compare"
+      ],
+      "objective": "dict keys/values, lookup/update, membership, get/default, iteration, hashability intro; set uniqueness, union/intersection/difference",
+      "mechanism": "Product lookup, duplicate receipt IDs; hash mechanics revisited in M2"
+    },
+    {
+      "id": "collections-09.text",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "collections-09.sequence",
+        "representation-03.text",
+        "loops-08.for"
+      ],
+      "objective": "String methods, split/join/strip, immutable string operations, simple parsing",
+      "mechanism": "Parse receipt rows without assuming format is valid"
+    },
+    {
+      "id": "references-10.identity",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "collections-09.list",
+        "collections-09.tuple",
+        "collections-09.map"
+      ],
+      "objective": "Object identity/type/value, is vs ==, aliasing, mutation vs rebinding, immutable vs mutable objects",
+      "mechanism": "Name arrows to shared basket; compare alias with separate copy"
+    },
+    {
+      "id": "references-10.copy",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "references-10.identity"
+      ],
+      "objective": "Shallow vs nested copy, deep copy purpose and limitations, mutation through alias; object graph rather than physical RAM address claim",
+      "mechanism": "Saved receipt snapshot vs live editable basket"
+    },
+    {
+      "id": "functions-11.call",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "references-10.identity",
+        "conditions-07.branch"
+      ],
+      "objective": "def vs invocation, function object, parameters/arguments, local call frame, return/None vs print, early returns, tuple returns",
+      "mechanism": "Reusable subtotal/discount function, call → evaluate → return"
+    },
+    {
+      "id": "functions-11.bind",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "functions-11.call",
+        "references-10.copy",
+        "collections-09.map"
+      ],
+      "objective": "Positional and keyword arguments, defaults evaluated at definition, mutable default pitfall, positional-only / keyword-only recognition, *args/**kwargs and unpacking",
+      "mechanism": "Match call arguments to parameter slots; show persistent default object"
+    },
+    {
+      "id": "functions-11.scope",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "functions-11.call",
+        "variables-04.state"
+      ],
+      "objective": "Local/enclosing/global/built-in lookup for ordinary function code, shadowing, UnboundLocalError, global/nonlocal, separate calls",
+      "mechanism": "Two receipts use same names in separate frames; scope chain"
+    },
+    {
+      "id": "functions-11.contract",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "functions-11.bind",
+        "functions-11.scope",
+        "references-10.copy"
+      ],
+      "objective": "Pure functions vs side effects, pre/postconditions, test boundaries, docstrings and basic type hints, types not generally enforced at runtime",
+      "mechanism": "Price rule shouldn't alter basket; test multiple inputs"
+    },
+    {
+      "id": "functions-11.higher",
+      "scope": "M1",
+      "priority": "P1",
+      "prerequisites": [
+        "functions-11.scope",
+        "collections-09.list"
+      ],
+      "objective": "First-class functions, higher-order functions, callback, lambda, sort key, nested functions, closures and late binding",
+      "mechanism": "Sort transactions by selected field; capture filter threshold"
+    },
+    {
+      "id": "functions-11.recursion",
+      "scope": "M2",
+      "priority": "P0",
+      "prerequisites": [
+        "functions-11.call",
+        "conditions-07.branch",
+        "loops-08.while"
+      ],
+      "objective": "Base/recursive case, progress, call stack and return unwinding, depth limits, iterative alternative",
+      "mechanism": "Nested categories or folders; bridge to trees and recursion-20"
+    },
+    {
+      "id": "functions-11.wrap",
+      "scope": "M1",
+      "priority": "P1",
+      "prerequisites": [
+        "functions-11.higher"
+      ],
+      "objective": "Decorator as callable transformation, wrapper, closure and functools.wraps; composition",
+      "mechanism": "Add timing/logging around receipt calculations without rewriting them"
+    },
+    {
+      "id": "exceptions-12.trace",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "functions-11.call",
+        "collections-09.map"
+      ],
+      "objective": "Tracebacks, syntax vs exceptions, NameError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError; inspect input/state",
+      "mechanism": "Invalid scanned quantity / absent product code; traceback and frame path"
+    },
+    {
+      "id": "exceptions-12.handle",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "exceptions-12.trace",
+        "functions-11.contract"
+      ],
+      "objective": "try/except specific types/else/finally, raise, propagation, avoid swallowing errors, assertions vs input validation",
+      "mechanism": "Malformed receipt row; prevent partial incorrect state"
+    },
+    {
+      "id": "exceptions-12.test",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "exceptions-12.handle",
+        "functions-11.contract"
+      ],
+      "objective": "Reproduction, expected/actual, equivalence and boundary cases, test isolation, regression tests, print/trace vs debugger",
+      "mechanism": "Verify subtotal with changed quantities and empty basket"
+    },
+    {
+      "id": "modules-13.import",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "functions-11.scope",
+        "exceptions-12.test"
+      ],
+      "objective": "Module namespace, import forms, standard library, __name__ and main guard, packages, dependency direction, environments conceptually",
+      "mechanism": "Split receipt parsing, pricing, validation and reporting"
+    },
+    {
+      "id": "modules-13.files",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "modules-13.import",
+        "collections-09.text",
+        "exceptions-12.handle"
+      ],
+      "objective": "Text/binary file distinction, paths, with/open, encoding, CSV/JSON, structured records, file errors, safe handling of synthetic data",
+      "mechanism": "Save and reopen a receipt; mock file in isolated browser"
+    },
+    {
+      "id": "modules-13.oop",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "references-10.identity",
+        "functions-11.call",
+        "modules-13.import"
+      ],
+      "objective": "Class/instance, self, __init__, attributes vs methods, class vs instance state, composition, basic inheritance and overriding, dataclass intro",
+      "mechanism": "Model receipt/item object; compare dict approach with class"
+    },
+    {
+      "id": "modules-13.iter",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "loops-08.for",
+        "functions-11.call",
+        "exceptions-12.handle"
+      ],
+      "objective": "Iterable vs iterator, iter/next/StopIteration, generator function and yield, generator expression vs list, one-shot consumption, lazy evaluation",
+      "mechanism": "Stream many receipt rows; consume one at a time vs materialize list"
+    },
+    {
+      "id": "modules-13.integration",
+      "scope": "M1",
+      "priority": "P0",
+      "prerequisites": [
+        "modules-13.files",
+        "exceptions-12.test",
+        "functions-11.contract",
+        "collections-09.map"
+      ],
+      "objective": "Independent small program, input contract, tests, failure recovery, decomposition, documentation, honest complexity intuition",
+      "mechanism": "Build local synthetic receipt summarizer without copied solution"
+    },
+    {
+      "id": "modules-13.objectprotocol",
+      "scope": "M1",
+      "priority": "P1",
+      "prerequisites": [
+        "modules-13.oop",
+        "modules-13.iter",
+        "functions-11.contract"
+      ],
+      "objective": "__repr__, __str__, __eq__, __hash__, protocol/duck typing, properties, composition trade-offs, MRO basics, context-manager protocol",
+      "mechanism": "Compare object and collection design, teach resource lifetime"
+    },
+    {
+      "id": "modules-13.internals",
+      "scope": "M1",
+      "priority": "P1",
+      "prerequisites": [
+        "execution-02.machine",
+        "references-10.identity",
+        "modules-13.iter"
+      ],
+      "objective": "CPython bytecode via dis, reference counting and cyclic GC concepts, object size/overhead, amortization, list/dict implementation basics, profiling",
+      "mechanism": "Optional depth via measured tiny examples; revisit in M2 with complexity"
+    },
+    {
+      "id": "modules-13.async",
+      "scope": "later",
+      "priority": "P2",
+      "prerequisites": [
+        "modules-13.iter",
+        "exceptions-12.handle"
+      ],
+      "objective": "Threads/processes, GIL/build caveats, concurrency vs parallelism, async/await, event loop, tasks, cancellation, race conditions",
+      "mechanism": "Concurrent receipt/file requests model; also requires later networking instruction before network concurrency"
+    },
+    {
+      "id": "modules-13.advanced",
+      "scope": "later",
+      "priority": "P2",
+      "prerequisites": [
+        "modules-13.objectprotocol",
+        "modules-13.internals"
+      ],
+      "objective": "Advanced typing/generics/protocols, descriptors, metaclasses, import internals, packaging/build, testing/mocking depth, profiling and optimization",
+      "mechanism": "Engineering trade-offs in actual later projects"
+    }
+  ]
+}

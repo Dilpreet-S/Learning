@@ -40,10 +40,37 @@ function openM1Transfer(task,d,draft){
  root.append(sprintEl("h3",task.title));sprintText(root,task.prompt);
  sprintText(root,"Write the complete Python script. Each test supplies named inputs as variables. Print the requested output. No automatic function wrapper or hidden judge.","muted");
  const e=sprintEl("textarea");e.id="m1-transfer-source";e.rows=9;e.maxLength=5000;e.spellcheck=false;e.className="sprint-code";e.setAttribute("aria-label","Your complete Python script");e.value=draft.source;e.oninput=()=>{draft.source=e.value;sprintPersist();};root.append(e);
- mountLocalPythonLab(root,e,task);
+ const capstone=task.id==="m1-modules-13.integration";
+ if(capstone&&!d.preview)m1CapstoneReview(root,draft,e);
+ mountLocalPythonLab(root,e,task,capstone&&!d.preview?{onStart:()=>{draft.ranChecks=true;sprintPersist();}}:{});
+
  const tests=sprintEl("details");tests.append(sprintEl("summary","Public inputs and expected outputs"));for(const [input,expected] of task.tests){sprintCode(tests,JSON.stringify(input)+" → "+JSON.stringify(expected));}tests.ontoggle=()=>{if(tests.open){draft.assisted=true;sprintPersist();}};root.append(tests);
  const reference=sprintEl("details");reference.append(sprintEl("summary","Reference after your own attempt"),sprintEl("pre",task.solution,"sprint-code"),sprintEl("p",task.why));reference.ontoggle=()=>{if(reference.open){draft.assisted=true;sprintPersist();}};root.append(reference);
  root.append(sprintButton("Download script and visible tests",()=>{const url=URL.createObjectURL(new Blob([m1TransferScript(task,e.value)],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download=task.id+".py";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
  sprintText(root,"Output checks alone cannot establish the required mechanism, independence or delayed recall. Explain your implementation in the private lesson journal; do not claim unseen mastery from these fixtures.","muted");
  if(!$("coding-challenge-dialog").open)$("coding-challenge-dialog").showModal();
+}
+
+// Snapshot the first saved attempt before feedback when possible. Private
+// journal/export shares no event with the runner and never awards credit.
+function m1CapstoneReview(root,draft,editor){
+ const box=sprintEl("details",undefined,"sprint-panel");
+ box.append(sprintEl("summary","Save a first attempt for your mentor"));
+ sprintText(box,"Before running checks, explain your input rule, one boundary case and why you split the program as you did. This public exercise is practice, not an unseen assessment.");
+ const reason=sprintEl("textarea");reason.rows=3;reason.maxLength=1000;reason.setAttribute("aria-label","Capstone reasoning");reason.value=draft.capstoneReason??"";
+ reason.oninput=()=>{draft.capstoneReason=reason.value;sprintPersist();};
+ const confidence=sprintEl("select");confidence.setAttribute("aria-label","Capstone confidence");
+ for(const [value,label] of [["","Confidence before feedback"],["1","C1 · guessing"],["2","C2"],["3","C3"],["4","C4"],["5","C5 · certain"]]){const o=sprintEl("option",label);o.value=value;confidence.append(o);}
+ confidence.value=draft.capstoneConfidence??"";confidence.onchange=()=>{draft.capstoneConfidence=confidence.value;sprintPersist();};
+ const status=sprintEl("p");status.setAttribute("role","status");
+ const saved=()=>sprintProgress(state.events).journal.some(j=>j.mode==="m1-capstone"&&j.build?.taskId==="m1-modules-13.integration");
+ const marker=()=>{const locked=saved();if(locked){status.textContent="First snapshot saved in your private journal. Later edits won’t replace it.";reason.disabled=confidence.disabled=save.disabled=true;}return locked;};
+ const save=sprintButton("Save first capstone snapshot",async()=>{
+  if(marker())return;
+  try{
+   const entry=m1CapstoneSnapshot({source:editor.value,reasoning:reason.value,confidence:Number(confidence.value),assisted:draft.assisted,ranChecks:draft.ranChecks});
+   save.disabled=true;await add("note","python-foundations",JSON.stringify(entry));marker();
+  }catch(error){status.textContent=error.message;save.disabled=false;}
+ });
+ box.append(reason,confidence,save,status);root.append(box);marker();
 }

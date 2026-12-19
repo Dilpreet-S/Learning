@@ -3430,3 +3430,16 @@ export function m1TransferScript(task,source=""){
  const body=source.trim()?source:"raise NotImplementedError('Write your script here')";
  return "# Depth transfer: "+task.title+"\n# Public visible checks; no hidden assessment.\nimport json, io, contextlib, copy\nsource = "+JSON.stringify(body)+"\ntests = json.loads("+JSON.stringify(JSON.stringify(task.tests))+")\npassed = 0\nfor i, (inputs, expected) in enumerate(tests, 1):\n    env = {'__name__': '__main__', **copy.deepcopy(inputs)}\n    console = io.StringIO()\n    try:\n        with contextlib.redirect_stdout(console):\n            exec(compile(source, '<learner-script>', 'exec'), env)\n        actual = console.getvalue()\n        ok = actual == expected + '\\n'\n        if ok: passed += 1\n        print(('PASS' if ok else 'FAIL') + f' case {i}: expected {expected!r}, got {actual!r}')\n    except Exception as error:\n        print(f'FAIL case {i}: {type(error).__name__}: {error}')\nprint(f'Passed {passed}/{len(tests)} visible tests')\nraise SystemExit(0 if passed == len(tests) else 1)\n";
 }
+
+// Public-capstone evidence for private mentor review, never a mastery event.
+export function m1CapstoneSnapshot({source,reasoning,confidence,assisted=false,ranChecks=false}){
+ if(typeof source!=="string"||!source.trim()||source.length>5000||
+    typeof reasoning!=="string"||!reasoning.trim()||reasoning.length>1000||
+    ![1,2,3,4,5].includes(confidence))throw Error("Add your script, a short explanation and your confidence.");
+ const record={format:"sprint-journal-v1",stop:"modules-13",mode:"m1-capstone",
+  context:{mode:"m1-capstone",stage:3,topic:"M1 capstone first snapshot"},
+  body:reasoning.trim(),build:{source,confidence,assisted:!!assisted,ranChecks:!!ranChecks,
+   taskId:"m1-modules-13.integration",evidence:"public-formative-ungraded"}};
+ if(JSON.stringify(record).length>12000)throw Error("This entry is too long to save. Shorten the script or explanation.");
+ return record;
+}

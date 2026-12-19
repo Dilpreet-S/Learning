@@ -18,3 +18,4 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 - **CP-009A:** opted-in actual Python object-reference replay in the M1 copy lesson. See [test scope, remaining gates and mentor review](research/CP-009A_REFERENCE_REPLAY.md). Experimental only; no deployment or learner acceptance.
 - **CP-009B:** teach sequence positions and empty/out-of-range access before the first loop while retaining the full collections lesson. [Scope and review path](research/CP-009B_SEQUENCE_TO_LOOPS.md). Experimental only.
 - **CP-009C:** clarify the signed weight and editable UTF-8 model without replacing the existing representation lesson. [Scope and review path](research/CP-009C_REPRESENTATION.md). Experimental only.
+- **CP-010:** codified the M1 prerequisite map and added non-credit mentorship evidence for the public capstone. [Whole-M1 release gates](research/CP-010_M1_CLOSURE.md) remain open.

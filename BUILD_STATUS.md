@@ -81,3 +81,7 @@ Next: verify F2 slice and preserve existing PWA storage on update. Teach actual 
 ## CP-009C — experimental, not deployed
 - M1 shows the signed and unsigned calculations for the same four-bit pattern. The UTF-8 visual shows up to four bytes, editable single-code-point examples, marker versus payload bits and an executable Python comparison.
 - See [CP-009C](research/CP-009C_REPRESENTATION.md) for the review path and limitations. No learner state, hosting or scope changes.
+
+## CP-010 — whole-M1 closure work, not deployed
+- [Closure map and release gates](research/CP-010_M1_CLOSURE.md) track 40 M1 concepts, 35 core questions, and separate candidate, device and educational evidence.
+- The M1 capstone preserves a private first snapshot of code and reasoning, with confidence and test/help provenance, without granting credit. No production or runtime asset changes.

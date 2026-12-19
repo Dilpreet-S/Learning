@@ -157,6 +157,7 @@ function frameMain(workerSource,parentOrigin){
   if(!raw&&!source.endsWith(ending)){status.textContent="Unexpected test harness.";return;}
   const code=raw?source:source.slice(0,-ending.length)+"assert passed == len(tests), \'Visible tests failed\'\n";
   if(code.length>16000){status.textContent="Code exceeds execution limit.";return;}
+  options.onStart?.();
   output.textContent="";status.textContent="Starting isolated Python…";
   const id=crypto.randomUUID();
   frame=document.createElement("iframe");frame.hidden=true;frame.setAttribute("sandbox","allow-scripts");frame.title="Isolated local Python execution";
