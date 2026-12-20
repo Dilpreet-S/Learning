@@ -6,7 +6,9 @@ import {readFile, readdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 
-const legacy=resolve("dist"),candidate=resolve("dist-m1-candidate");
+// Optional byte-for-byte snapshot of the live public shell, served only on loopback.
+const legacy=resolve(process.env.LEARNING_BASELINE_DIR??"dist"),candidate=resolve("dist-m1-candidate");
+assert.notEqual(legacy,candidate,"Upgrade rehearsal needs a separate baseline");
 const can=await readFile(resolve(candidate,"index.html"),"utf8");
 assert.match(can,/function localRepresentationWorld/);
 assert.match(can,/function m1CapstoneReview/);

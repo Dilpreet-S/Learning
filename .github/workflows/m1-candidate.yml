@@ -1,0 +1,37 @@
+name: M1 local candidate checks
+on:
+  push:
+    branches: [cp006-reuse-proof]
+    paths:
+      - '.github/workflows/m1-candidate.yml'
+      - 'scripts/**'
+      - 'public/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'experiments/offline-python/prepare.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m1-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  m1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      LEARNING_LOCAL_VARIANT: m1-candidate
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --prefix experiments/offline-python pyodide@0.29.3
+      - run: node experiments/offline-python/prepare.mjs experiments/offline-python/node_modules/pyodide
+      - run: node scripts/build.mjs
+      - run: node scripts/build.mjs --m1-candidate
+      - run: npm install --no-save --ignore-scripts playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/m1-candidate-browser.mjs
+      - run: node tests/local-python-browser.mjs
+      - run: node tests/m1-transfer-browser.mjs
