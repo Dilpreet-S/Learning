@@ -1,0 +1,49 @@
+name: M1 runtime source proof
+on:
+  push:
+    branches: [cp006-reuse-proof]
+    paths:
+      - '.github/workflows/m1-runtime-source-proof.yml'
+      - 'experiments/offline-python/source-proof/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m1-runtime-source-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      EMSDK_NUM_CORES: 3
+      EMCC_CORES: 3
+      PYODIDE_JOBS: 3
+      CCACHE_DIR: /tmp/ccache
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13.18'
+      - name: Build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y build-essential git xxd f2c swig ccache cmake texinfo autoconf automake libtool wget
+      - name: Exact source and patch rebase
+        run: |
+          git clone --branch 0.29.5 --depth 1 --recurse-submodules https://github.com/pyodide/pyodide /tmp/m1-pyodide
+          curl -fLsS --retry 2 https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tgz -o /tmp/Python-3.13.18.tgz
+          python experiments/offline-python/source-proof/prepare-cpython.py /tmp/m1-pyodide /tmp/Python-3.13.18.tgz
+      - name: Build toolchain and interpreter
+        working-directory: /tmp/m1-pyodide
+        run: |
+          python -m pip install -r requirements.txt
+          make -C emsdk
+          make -C cpython
+      - name: Build core runtime only
+        working-directory: /tmp/m1-pyodide
+        run: PYODIDE_PACKAGES=tag:core make
+      - name: Verify exact runtime and physical memory cap (Node)
+        run: node experiments/offline-python/source-proof/verify-runtime.mjs /tmp/m1-pyodide/dist
+      # No upload, publication, deployment, secret, or paid runner.

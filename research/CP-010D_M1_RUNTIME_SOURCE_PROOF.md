@@ -1,0 +1,7 @@
+# CP-010D — bounded 3.13 source proof (2026-12-20)
+
+A lower-change alternative to 314.0.8 is the stable 0.29.5 loader with CPython's maintained 3.13 security branch; it retains the older packaging and imported memory convention. This is a source-build feasibility study, not an official upstream release or a new approved production runtime.
+
+The exact [Python 3.13.18 source](https://www.python.org/downloads/release/python-31318/) matched the published SHA-256. Pyodide 0.29.5 tag commit is 05804b32e55628ad2269655f3c5a097fb4a966ee. Seven of its ten CPython patches applied without fuzz. The other three needed tightly scoped context rebases: preserve the launcher symbol, preserve the new zoneinfo directory-error fix while retaining Pyodide's helpful missing-package diagnostic, and insert the existing JS module weak hook/call into the revised import implementation. The preparation script passed locally from verified source. It sets the physical linear memory maximum to 128 MiB in both existing link configurations. It does not remove any classroom guard.
+
+A one-job, standard Linux CI workflow attempts the build and a Python version/Unicode/basic execution/memory-cap smoke test. It publishes no runtime assets, uses no learner data and performs no hosting action. A successful build still needs an actual binary inventory, applicable security review, full matching license notices and source availability, integrated M1 browser and Android regression before promotion. No M2 or live classroom changes.
