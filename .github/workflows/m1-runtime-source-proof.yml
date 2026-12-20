@@ -43,10 +43,81 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           make -C emsdk
+      - name: Pin updated compression ports before compiling CPython
+        working-directory: /tmp/m1-pyodide
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          ports = Path("emsdk/emsdk/upstream/emscripten/tools/ports")
+          def edit(name, old, new):
+              p = ports / name
+              s = p.read_text()
+              assert s.count(old) == 1, (name, old)
+              p.write_text(s.replace(old, new))
+          # Same zlib source and hash as the current upstream Emscripten recipe.
+          edit("zlib.py", "VERSION = '1.3.1'", "VERSION = '1.4'")
+          edit("zlib.py", "8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088", "67f3ce120210a69aa05cece6f76d5f45b50d947c095169f0d699732d0182d7d04aec1af56a3fc6bbcc2af91a57e099cd73980b17f7d96ad90aeabbeaafbf1cbc")
+          # Use the maintained upstream 1.0.8 source with the original port build recipe.
+          edit("bzip2.py", "VERSION = '1.0.6'", "VERSION = '1.0.8'")
+          edit("bzip2.py", "512cbfde5144067f677496452f3335e9368fd5d7564899cb49e77847b9ae7dca598218276637cbf5ec524523be1e8ace4ad36a148ef7f4badf3f6d5a002a4bb2", "083f5e675d73f3233c7930ebe20425a533feedeaaa9d8cc86831312a6581cefbe6ed0d08d2fa89be81082f2a5abdabca8b3c080bf97218a1bd59dc118a30b9f3")
+          edit("bzip2.py", "https://github.com/emscripten-ports/bzip2/archive/{VERSION}.zip", "https://sourceware.org/pub/bzip2/bzip2-{VERSION}.tar.gz")
+          PY
           make -C cpython
       - name: Build core runtime only
         working-directory: /tmp/m1-pyodide
         run: PYODIDE_PACKAGES=tag:core make
       - name: Verify exact runtime and physical memory cap (Node)
         run: node experiments/offline-python/source-proof/verify-runtime.mjs /tmp/m1-pyodide/dist
+      - name: Verify compression runtime and inspect linked files
+        working-directory: /tmp/m1-pyodide/dist
+        run: |
+          node --input-type=module <<'JS'
+          import {loadPyodide} from "./pyodide.mjs";
+          import assert from "node:assert/strict";
+          const py = await loadPyodide({indexURL:process.cwd()+"/",fullStdLib:false,enableRunUntilComplete:false});
+          assert.equal(py.runPython("import zlib; zlib.ZLIB_RUNTIME_VERSION"),"1.4");
+          assert.equal(py.runPython("import bz2; bz2.decompress(bz2.compress(b'learning')) == b'learning'"),true);
+          assert.equal(py.runPython("import zlib; zlib.decompress(zlib.compress(b'learning')) == b'learning'"),true);
+          console.log("Verified zlib 1.4 and bzip2 compression round trips.");
+          JS
+          grep -aobm1 '1.0.8, 13-Jul-2019' pyodide.asm.wasm | cut -c1-100
+          find ../emsdk/emsdk/upstream/emscripten/cache -name 'libbz2.a' -o -name 'libz.a'
+      - name: Prepare exact local-only integration fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json,shutil
+          files = ("pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json")
+          source = Path("/tmp/m1-pyodide/dist")
+          runtime = Path("experiments/offline-python/runtime")
+          runtime.mkdir(parents=True,exist_ok=True)
+          pins = {}
+          for name in files:
+              data = (source/name).read_bytes()
+              assert 0 < len(data) < 25*1024*1024
+              pins[name] = [len(data),hashlib.sha256(data).hexdigest()]
+              shutil.copyfile(source/name,runtime/name)
+          # Run-local fixture only. No final release pins are committed or published.
+          # Preserve the existing localhost gate, worker restrictions and memory guard.
+          p = Path("src/classroom/local-python-lab.mjs")
+          s = p.read_text()
+          start = s.index(" const EXPECTED={")
+          end = s.index("\n};",start)+3
+          assert s.count(" const EXPECTED={") == 1
+          s = s[:start]+" const EXPECTED="+json.dumps(pins,indent=1)+";"+s[end:]
+          s = s.replace('VERSION="0.29.3"','VERSION="0.29.5"').replace("learning-python-local-lab-0.29.3-heap128-v1","learning-python-source-proof-0.29.5-heap128-"+pins["pyodide.asm.wasm"][1][:16])
+          p.write_text(s)
+          print(json.dumps(pins,indent=2))
+          PY
+      - name: Local M1 candidate and browser checks
+        env:
+          LEARNING_LOCAL_VARIANT: m1-candidate
+        run: |
+          node scripts/build.mjs
+          node scripts/build.mjs --m1-candidate
+          npm install --no-save --ignore-scripts playwright@1.57.0
+          npx playwright install --with-deps chromium
+          node tests/m1-candidate-browser.mjs
+          node tests/local-python-browser.mjs
+          node tests/m1-transfer-browser.mjs
       # No upload, publication, deployment, secret, or paid runner.
