@@ -221,7 +221,7 @@ export const M2_SCENES={
     ]
   ]
 };
-for(const [id,scenes] of Object.entries({"search-sort-19":[["merge-sort","Split, sort and merge","Split until runs have at most one element; merge sorted children. Ties choose the left run. Each level merges at most n elements, and there are logarithmically many levels. This implementation uses O(n) peak auxiliary array space."],["quick-sort","Partition around a pivot","Group smaller, equal and larger values, then recursively sort smaller and larger groups. Balanced partitions give O(n log n) work; unbalanced partitions can give O(n²). This version uses extra lists."]],"trees-21":[["trie","Shared prefixes","Follow one edge per character. A terminal marker distinguishes a stored word from a mere prefix; lookup is proportional to word length with efficient child lookup."],["union-find","Connect disjoint sets","Find follows parent links to a root. Union by size joins smaller root to larger; path compression shortens future searches. Connectivity is not shortest-path routing."]],"graphs-22":[["path","Recover a shortest route","Record a predecessor at first BFS discovery. Follow links backward from the destination, then reverse. A destination never discovered is unreachable. Neighbor order resolves ties."]]}))M2_SCENES[id].push(...scenes);
+for(const [id,scenes] of Object.entries({"search-sort-19":[["merge-sort","Split, sort and merge","Split until runs have at most one element; merge sorted children. Sort delivery tickets by priority only; equal priorities keep arrival order. Case A shows recursion with numbers; Case B exposes ties using tagged records. Each level merges at most n elements, across O(log n) levels. Peak auxiliary array space is O(n)."],["quick-sort","Partition around a pivot","Group smaller, equal and larger values, then recursively sort smaller and larger groups. Balanced partitions give O(n log n) work; unbalanced partitions can give O(n²). This version uses extra lists."]],"trees-21":[["trie","Shared prefixes","Follow one edge per character. A terminal marker distinguishes a stored word from a mere prefix; lookup is proportional to word length with efficient child lookup."],["union-find","Connect disjoint sets","Find follows parent links to a root. Union by size joins smaller root to larger; path compression shortens future searches. Connectivity is not shortest-path routing."]],"graphs-22":[["path","Recover a shortest route","Record a predecessor at first BFS discovery. Follow links backward from the destination, then reverse. A destination never discovered is unreachable. Neighbor order resolves ties."]]}))M2_SCENES[id].push(...scenes);
 export function m2Experiment(topic,kind,variant=0,custom=null){
  if(!M2_SCENES[topic]?.some(s=>s[0]===kind)||!Number.isInteger(variant)||variant<0||variant>1)throw Error("Invalid M2 experiment");
  if(["merge-sort","quick-sort","path","trie","union-find"].includes(kind))return m2ClosureExperiment(kind,variant,custom);
@@ -277,8 +277,11 @@ export function m2ClosureExperiment(kind,v,custom=null){
  const repr=x=>Array.isArray(x)?"["+x.map(repr).join(", ")+"]":x===null?"None":typeof x==="string"?"'"+x+"'":typeof x==="boolean"?x?"True":"False":String(x);
  let code,output;
  if(kind==="merge-sort"||kind==="quick-sort"){
-  const input=custom===null?(v?[4,4,1,3,0]:[8,3,5,1]):custom;
-  if(!Array.isArray(input)||input.length>8||!input.every(x=>Number.isInteger(x)&&Math.abs(x)<=99))throw Error("Use up to eight integers between -99 and 99.");
+  const input=custom===null?(kind==="merge-sort"&&v?[[2,"Z"],[1,"A"],[2,"B"],[1,"Y"]]:v?[4,4,1,3,0]:[8,3,5,1]):custom;
+  const integer=x=>Number.isInteger(x)&&Math.abs(x)<=99;
+  const tagged=kind==="merge-sort"&&Array.isArray(input)&&input.length>0&&input.length<=4&&input.every(x=>Array.isArray(x)&&x.length===2&&integer(x[0])&&typeof x[1]==="string"&&/^[A-Z]$/.test(x[1]))&&new Set(input.map(x=>x[1])).size===input.length;
+  if(!Array.isArray(input)||(!tagged&&(input.length>8||!input.every(integer))))throw Error(kind==="merge-sort"?"Use up to eight integers (-99 to 99), or up to four [priority, unique uppercase label] records.":"Use up to eight integers between -99 and 99.");
+  const key=x=>tagged?x[0]:x, label=x=>tagged?x[0]+"·"+x[1]:String(x);
   const nodes=[],edges=[];
   const draw=(id,caption,extra,line)=>snap(caption,{type:"sort-tree",nodes,edges,active:[id],extra},line);
   function sort(a,depth=0,parent=null){
@@ -290,7 +293,14 @@ export function m2ClosureExperiment(kind,v,custom=null){
     const mid=Math.floor(a.length/2);draw(id,"Split at index "+mid+".",repr(a.slice(0,mid))+" | "+repr(a.slice(mid)),2);
     const left=sort(a.slice(0,mid),depth+1,id),right=sort(a.slice(mid),depth+1,id);
     result=[];let i=0,j=0;node.status="merging";node.values=[];
-    while(i<left.length||j<right.length){const l=j===right.length||(i<left.length&&left[i]<=right[j]);result.push(l?left[i++]:right[j++]);node.values=[...result];draw(id,"Take "+result.at(-1)+" from "+(l?"left":"right")+" run.","left "+repr(left.slice(i))+" · right "+repr(right.slice(j)),7);}
+    while(i<left.length||j<right.length){
+     const tie=i<left.length&&j<right.length&&key(left[i])===key(right[j]);
+     const l=j===right.length||(i<left.length&&key(left[i])<=key(right[j]));
+     if(tagged)snap(tie?"Equal priorities: predict which ticket should go first.":i===left.length||j===right.length?"One run is empty; take from the remaining run.":"Compare the first unconsumed priorities.",{type:"merge-runs",left:left.slice(i),right:right.slice(j),output:[...result],chosen:null,extra:"Compare priority only; labels identify arrival order."},6);
+     result.push(l?left[i++]:right[j++]);node.values=[...result];
+     if(tagged)snap("Take "+label(result.at(-1))+" from "+(l?"left":"right")+(tie?"; left-first keeps earlier arrival.":" run."),{type:"merge-runs",left:left.slice(i),right:right.slice(j),output:[...result],chosen:result.at(-1)[1],extra:"Merged prefix: sorted; equal priorities retain input order."},l?7:9);
+     else draw(id,"Take "+label(result.at(-1))+" from "+(l?"left":"right")+" run.","left "+repr(left.slice(i))+" · right "+repr(right.slice(j)),l?7:9);
+    }
    }else{
     const pivot=a[Math.floor(a.length/2)],lo=[],eq=[],hi=[];
     for(const x of a){(x<pivot?lo:x===pivot?eq:hi).push(x);draw(id,"Compare "+x+" to pivot "+pivot+".","< "+repr(lo)+" = "+repr(eq)+" > "+repr(hi),3);}
@@ -299,7 +309,7 @@ export function m2ClosureExperiment(kind,v,custom=null){
    node.status="sorted";node.values=result;draw(id,"Return sorted run "+repr(result)+".","unwind",kind==="merge-sort"?10:6);return result;
   }
   output=repr(sort(input));
-  code="def sort(a):\n    if len(a) <= 1: return a[:]\n"+(kind==="merge-sort"?"    mid = len(a)//2\n    left, right = sort(a[:mid]), sort(a[mid:])\n    i = j = 0\n    out = []\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else: out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]":"    pivot = a[len(a)//2]\n    lo = [x for x in a if x < pivot]\n    eq = [x for x in a if x == pivot]\n    hi = [x for x in a if x > pivot]\n    return sort(lo) + eq + sort(hi)")+"\nprint(sort("+repr(input)+"))";
+  code="def sort(a):\n    if len(a) <= 1: return a[:]\n"+(kind==="merge-sort"?"    mid = len(a)//2\n    left, right = sort(a[:mid]), sort(a[mid:])\n    i = j = 0\n    out = []\n    while i < len(left) or j < len(right):\n        if j == len(right) or (i < len(left) and "+(tagged?"left[i][0] <= right[j][0]":"left[i] <= right[j]")+ "):\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    return out":"    pivot = a[len(a)//2]\n    lo = [x for x in a if x < pivot]\n    eq = [x for x in a if x == pivot]\n    hi = [x for x in a if x > pivot]\n    return sort(lo) + eq + sort(hi)")+"\nprint(sort("+repr(input)+"))";
  }else if(kind==="path"){
   const nodes=["A","B","C","D","E"],options=[["A","B"],["A","C"],["B","D"],["C","D"],["D","E"],["B","E"]],ids=custom===null?(v?[0,1,2,3]:[0,1,2,3,4]):custom;
   if(!Array.isArray(ids)||ids.some(i=>!Number.isInteger(i)||i<0||i>=options.length)||new Set(ids).size!==ids.length)throw Error("Choose distinct edge IDs 0–5.");

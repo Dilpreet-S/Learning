@@ -85,3 +85,9 @@ Next: verify F2 slice and preserve existing PWA storage on update. Teach actual 
 ## CP-010 — whole-M1 closure work, not deployed
 - [Closure map and release gates](research/CP-010_M1_CLOSURE.md) track 40 M1 concepts, 35 core questions, and separate candidate, device and educational evidence.
 - The M1 capstone preserves a private first snapshot of code and reasoning, with confidence and test/help provenance, without granting credit. No production or runtime asset changes.
+
+## CP-010F — M1 production release
+- Exact CP-010F candidate from run 50683159329 is live on the existing canonical classroom. Deployment 5dd4e1d9-d3f6-4f00-8a85-2989a3212141 succeeded. Live browser opened, prepared the verified runtime, ran CPython 3.13.18 and returned 42; offline cache installed and anonymous sync refused access. Android airplane-mode verification explicitly deferred, not passed. Prior synthetic offline/upgrade checks passed. M2 remains separate.
+
+## CP-011 — M2 stability (development only)
+- See [CP-011](research/CP-011_M2_STABILITY.md): tagged records reveal stable ordering, visual compare/emit frames, real Python and mutation tests. Existing M1 deployment unchanged. Remaining M2 educational/engineering gates listed there.

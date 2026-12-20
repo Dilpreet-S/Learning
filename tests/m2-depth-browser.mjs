@@ -18,8 +18,19 @@ try{
     const rewind=page.getByRole("button",{name:"Rewind",exact:true});if(await rewind.isEnabled())await rewind.click();
    }
    if(["merge-sort","quick-sort","path","trie","union-find"].includes(kind)){
-    const custom={"merge-sort":[9,1,9,-1],"quick-sort":[3,3,3],"path":[0,5],"trie":"dog","union-find":[[0,1],[1,2]]}[kind];
-    await page.getByText("Change the input",{exact:true}).click();await page.locator("#m2-custom-input").fill(kind==="trie"?custom:JSON.stringify(custom));await page.getByRole("button",{name:"Apply custom input",exact:true}).click();await page.getByRole("button",{name:"Last step",exact:true}).click();assert.equal(await page.locator("#m2-expected").textContent(),"Expected console: "+m2Experiment(topic,kind,0,custom).output);
+    const custom={"merge-sort":[[3,"Z"],[1,"A"],[3,"B"],[1,"Y"]],"quick-sort":[3,3,3],"path":[0,5],"trie":"dog","union-find":[[0,1],[1,2]]}[kind];
+    await page.getByText("Change the input",{exact:true}).click();await page.locator("#m2-custom-input").fill(kind==="trie"?custom:JSON.stringify(custom));await page.getByRole("button",{name:"Apply custom input",exact:true}).click();
+    if(kind==="merge-sort"){
+     const experiment=m2Experiment(topic,kind,0,custom),tie=experiment.frames.findIndex(f=>f.caption.startsWith("Equal priorities"));
+     for(let step=0;step<tie;step++)await page.getByRole("button",{name:"Next step",exact:true}).click();
+     assert.match(await page.locator("#m2-step-caption").textContent(),/Equal priorities/);
+     assert.match(await page.locator(".representation-scene svg").getAttribute("aria-label"),/Left remaining:.*Right remaining:/);
+     await page.getByRole("button",{name:"Next step",exact:true}).click();
+     assert.match(await page.locator("#m2-step-caption").textContent(),/left-first keeps earlier arrival/);
+     await page.getByRole("button",{name:"Previous step",exact:true}).click();
+     assert.match(await page.locator("#m2-step-caption").textContent(),/Equal priorities/);
+    }
+    await page.getByRole("button",{name:"Last step",exact:true}).click();assert.equal(await page.locator("#m2-expected").textContent(),"Expected console: "+m2Experiment(topic,kind,0,custom).output);
    }
    if(i<scenes.length-1)await page.getByRole("button",{name:"Next concept →",exact:true}).click();
   }

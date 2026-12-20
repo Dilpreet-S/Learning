@@ -8,3 +8,18 @@ test("M2 closure mechanisms verify custom arrays, topology, trie and unions agai
  const m=m2Experiment("search-sort-19","merge-sort",0,[8,3,5,1]);assert.equal(m.output,"[1, 3, 5, 8]");assert.ok(m.frames.some(f=>f.caption.startsWith("Split")));assert.ok(m.frames.some(f=>f.caption.startsWith("Take")));assert.equal(m.frames.at(-1).view.nodes.length,7);
  const path=m2Experiment("graphs-22","path",0,[0,5]);assert.equal(path.output,"['A', 'B', 'E']");assert.deepEqual(path.frames.at(-1).view.path,["A","B","E"]);
 });
+
+test("stable merge exposes identity, key-only comparison and left-first ties",()=>{
+ const input=[[2,"Z"],[1,"A"],[2,"B"],[1,"Y"]], m=m2Experiment("search-sort-19","merge-sort",1,input);
+ assert.equal(m.output,"[[1, 'A'], [1, 'Y'], [2, 'Z'], [2, 'B']]");
+ assert.ok(m.frames.some(f=>f.view.type==="merge-runs"&&f.caption.startsWith("Equal priorities")));
+ const tie=m.frames.findIndex(f=>f.view.type==="merge-runs"&&f.caption.startsWith("Equal priorities"));
+ assert.equal(m.frames[tie].view.chosen,null);assert.equal(m.frames[tie+1].view.chosen,m.frames[tie].view.left[0][1]);
+ assert.match(m.frames[tie+1].caption,/left-first keeps earlier arrival/);
+ const p=spawnSync("python3",["-c",m.code],{encoding:"utf8",timeout:5000});
+ assert.equal(p.status,0,p.stderr);assert.equal(p.stdout.trim(),m.output);
+ const allEqual=m2Experiment("search-sort-19","merge-sort",0,[[0,"Z"],[0,"A"],[0,"Q"]]);
+ assert.equal(allEqual.output,"[[0, 'Z'], [0, 'A'], [0, 'Q']]");
+ for(const invalid of [[[2,"Z"],[1,"Z"]],[[1,"a"]],[1,[2,"A"]],[[1,"bad"]],[[100,"A"]]])assert.throws(()=>m2Experiment("search-sort-19","merge-sort",0,invalid));
+ assert.throws(()=>m2Experiment("search-sort-19","quick-sort",0,input));
+});

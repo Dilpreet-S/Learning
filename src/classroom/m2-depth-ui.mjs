@@ -17,8 +17,8 @@ function m2World(root,s,d,discover){
   if(["merge-sort","quick-sort","path","trie","union-find"].includes(kind)){
    const details=sprintEl("details");details.append(sprintEl("summary","Change the input"));
    const input=sprintEl("input");input.type="text";input.maxLength=100;input.id="m2-custom-input";input.setAttribute("aria-label","Custom experiment input");
-   input.value=v.custom==null?({"merge-sort":"[8,3,5,1]","quick-sort":"[8,3,5,1]","path":"[0,1,2,3,4]","trie":"car","union-find":"[[0,1],[2,3],[0,2]]"}[kind]):kind==="trie"?v.custom:JSON.stringify(v.custom);
-   sprintText(details,kind==="path"?"Choose undirected edge IDs: 0 A-B, 1 A-C, 2 B-D, 3 C-D, 4 D-E, 5 B-E. Enter a JSON list.":kind==="union-find"?"Enter a JSON list of pairs with node IDs 0–5.":kind==="trie"?"Enter a lowercase word or prefix.":"Enter a JSON array of at most eight integers (-99 to 99).","muted");
+   input.value=v.custom==null?({"merge-sort":v.variant?'[[2,"Z"],[1,"A"],[2,"B"],[1,"Y"]]':"[8,3,5,1]","quick-sort":"[8,3,5,1]","path":"[0,1,2,3,4]","trie":"car","union-find":"[[0,1],[2,3],[0,2]]"}[kind]):kind==="trie"?v.custom:JSON.stringify(v.custom);
+   sprintText(details,kind==="path"?"Choose undirected edge IDs: 0 A-B, 1 A-C, 2 B-D, 3 C-D, 4 D-E, 5 B-E. Enter a JSON list.":kind==="union-find"?"Enter a JSON list of pairs with node IDs 0–5.":kind==="trie"?"Enter a lowercase word or prefix.":kind==="merge-sort"?"Enter up to eight integers (-99 to 99), or up to four [priority, unique uppercase label] records. Example: [[2,\"Z\"],[1,\"A\"],[2,\"B\"],[1,\"Y\"]].":"Enter a JSON array of at most eight integers (-99 to 99).","muted");
    const msg=sprintEl("p");msg.setAttribute("role","status");
    details.append(input,sprintButton("Apply custom input",()=>{try{const value=kind==="trie"?input.value:JSON.parse(input.value);m2Experiment(s.id,kind,v.variant,value);v.custom=value;v.frame=0;sprintPersist();draw();}catch(e){msg.textContent=e.message;}}),msg);body.append(details);
   }
@@ -40,7 +40,17 @@ function m2Draw(root,view,title){
  if(view.type==="sort-tree"){
   const pos={};for(const depth of [...new Set(view.nodes.map(n=>n.depth))]){const group=view.nodes.filter(n=>n.depth===depth);group.forEach((n,i)=>pos[n.id]=[(i+.5)*360/group.length,10+depth*58,Math.min(155,340/group.length)]);}
   for(const [a,b] of view.edges){const p=pos[a],q=pos[b];line(p[0],p[1]+42,q[0],q[1],active.includes(a)||active.includes(b));}
-  view.nodes.forEach(n=>{const [x,y,w]=pos[n.id];box(x-w/2,y,w,42,n.status,n.values.join(",")||"∅",active.includes(n.id));});
+  view.nodes.forEach(n=>{const [x,y,w]=pos[n.id];box(x-w/2,y,w,42,n.status,n.values.map(x=>Array.isArray(x)?x[0]+"·"+x[1]:x).join(",")||"∅",active.includes(n.id));});
+ }else if(view.type==="merge-runs"){
+  const rows=[["Left remaining",view.left],["Right remaining",view.right],["Merged output",view.output]];
+  rows.forEach(([name,records],i)=>{
+   const y=8+i*65;text(180,y+11,name);
+   if(!records.length)text(180,y+40,"∅");
+   records.forEach(([key,label],j)=>box(36+j*74,y+18,67,40,"Ticket "+label,key,i===2?label===view.chosen:j===0&&view.chosen===null));
+  });
+  // Text equivalent remains outside SVG, and the caption states why a tie selects left.
+  const summary=rows.map(([name,records])=>name+": "+(records.map(([key,label])=>key+"·"+label).join(", ")||"empty")).join("; ");
+  svg.setAttribute("aria-label",title+". "+summary);
  }else if(view.type==="array"){
   const cols=Math.min(8,Math.max(1,items.length)),w=336/cols;
   if(!items.length)text(180,70,"Empty");

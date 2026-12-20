@@ -3193,19 +3193,31 @@ M2_TRANSFER_TASKS.push(...[
     "child": "search-sort-19.merge-sort",
     "topic": "search-sort-19",
     "title": "Sort records with a stable recursive merge",
-    "prompt": "Given integer items, implement recursive merge sort without calling sorted or sort. Print the sorted list. Explain the splitting and merging costs.",
-    "solution": "def sort(a):\n    if len(a) <= 1: return a[:]\n    m = len(a)//2\n    left, right = sort(a[:m]), sort(a[m:])\n    i = j = 0\n    out = []\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]\nprint(sort(items))",
+    "prompt": "Given items as [priority, ticket_label] records in arrival order, implement recursive merge sort without sorted or sort. Compare priority only; equal priorities must retain arrival order. Print the sorted records. Justify the sorted-prefix invariant, why ties choose left, time and auxiliary space.",
+    "solution": "def sort(a):\n    if len(a) <= 1: return a[:]\n    m = len(a)//2\n    left, right = sort(a[:m]), sort(a[m:])\n    i = j = 0\n    out = []\n    while i < len(left) and j < len(right):\n        if left[i][0] <= right[j][0]:\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]\nprint(sort(items))",
     "tests": [
       [
         {
           "items": [
-            7,
-            -1,
-            3,
-            3
+            [
+              2,
+              "Z"
+            ],
+            [
+              1,
+              "A"
+            ],
+            [
+              2,
+              "B"
+            ],
+            [
+              1,
+              "Y"
+            ]
           ]
         },
-        "[-1, 3, 3, 7]"
+        "[[1, 'A'], [1, 'Y'], [2, 'Z'], [2, 'B']]"
       ],
       [
         {
@@ -3216,18 +3228,25 @@ M2_TRANSFER_TASKS.push(...[
       [
         {
           "items": [
-            5,
-            4,
-            3,
-            2,
-            1
+            [
+              -1,
+              "Q"
+            ],
+            [
+              -1,
+              "P"
+            ],
+            [
+              -1,
+              "M"
+            ]
           ]
         },
-        "[1, 2, 3, 4, 5]"
+        "[[-1, 'Q'], [-1, 'P'], [-1, 'M']]"
       ]
     ],
-    "trap": "Merge two halves without sorting either half.",
-    "why": "Merge requires sorted runs, so recursively solve both halves before combining.",
+    "trap": "Compare full records or pick the right run first on equal priorities.",
+    "why": "Sorting records lexicographically may rearrange equal priorities by label. Left-first ties preserve the input order because the left run came from the earlier half. Recursively sort both runs; each merge emits the smallest remaining key while preserving equal-key order.",
     "priority": "P0"
   },
   {
