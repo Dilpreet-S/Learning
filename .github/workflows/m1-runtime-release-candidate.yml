@@ -1,0 +1,285 @@
+name: M1 release candidate packaging
+on:
+  push:
+    branches: [cp006-reuse-proof]
+    paths:
+      - '.github/workflows/m1-runtime-release-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m1-runtime-release-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      EMSDK_NUM_CORES: 3
+      EMCC_CORES: 3
+      PYODIDE_JOBS: 3
+      CCACHE_DIR: /tmp/ccache
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13.18'
+      - name: Build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git xxd f2c swig ccache cmake texinfo autoconf automake libtool libltdl-dev wget
+          grep -q 'LT_SYS_SYMBOL_USCORE' /usr/share/aclocal/ltdl.m4
+      - name: Exact source and patch rebase
+        run: |
+          git clone --branch 0.29.5 --depth 1 --recurse-submodules https://github.com/pyodide/pyodide /tmp/m1-pyodide
+          curl -fLsS --retry 2 https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tgz -o /tmp/Python-3.13.18.tgz
+          python experiments/offline-python/source-proof/prepare-cpython.py /tmp/m1-pyodide /tmp/Python-3.13.18.tgz
+      - name: Build toolchain and interpreter
+        working-directory: /tmp/m1-pyodide
+        run: |
+          python -m pip install -r requirements.txt
+          make -C emsdk
+      - name: Pin updated compression ports before compiling CPython
+        working-directory: /tmp/m1-pyodide
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          ports = Path("emsdk/emsdk/upstream/emscripten/tools/ports")
+          def edit(name, old, new):
+              p = ports / name
+              s = p.read_text()
+              assert s.count(old) == 1, (name, old)
+              p.write_text(s.replace(old, new))
+          # Same zlib source and hash as the current upstream Emscripten recipe.
+          edit("zlib.py", "VERSION = '1.3.1'", "VERSION = '1.4'")
+          edit("zlib.py", "8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088", "67f3ce120210a69aa05cece6f76d5f45b50d947c095169f0d699732d0182d7d04aec1af56a3fc6bbcc2af91a57e099cd73980b17f7d96ad90aeabbeaafbf1cbc")
+          # Use the maintained upstream 1.0.8 source with the original port build recipe.
+          edit("bzip2.py", "VERSION = '1.0.6'", "VERSION = '1.0.8'")
+          edit("bzip2.py", "512cbfde5144067f677496452f3335e9368fd5d7564899cb49e77847b9ae7dca598218276637cbf5ec524523be1e8ace4ad36a148ef7f4badf3f6d5a002a4bb2", "083f5e675d73f3233c7930ebe20425a533feedeaaa9d8cc86831312a6581cefbe6ed0d08d2fa89be81082f2a5abdabca8b3c080bf97218a1bd59dc118a30b9f3")
+          edit("bzip2.py", "https://github.com/emscripten-ports/bzip2/archive/{VERSION}.zip", "https://sourceware.org/pub/bzip2/bzip2-{VERSION}.tar.gz")
+          PY
+          make -C cpython
+      - name: Build core runtime only
+        working-directory: /tmp/m1-pyodide
+        run: PYODIDE_PACKAGES=tag:core make
+      - name: Verify exact runtime and physical memory cap (Node)
+        run: node experiments/offline-python/source-proof/verify-runtime.mjs /tmp/m1-pyodide/dist
+      - name: Verify compression runtime and inspect linked files
+        working-directory: /tmp/m1-pyodide/dist
+        run: |
+          node --input-type=module <<'JS'
+          import {loadPyodide} from "./pyodide.mjs";
+          import assert from "node:assert/strict";
+          const py = await loadPyodide({indexURL:process.cwd()+"/",fullStdLib:false,enableRunUntilComplete:false});
+          assert.equal(py.runPython("import zlib; zlib.ZLIB_RUNTIME_VERSION"),"1.4");
+          assert.equal(py.runPython("import bz2; bz2.decompress(bz2.compress(b'learning')) == b'learning'"),true);
+          assert.equal(py.runPython("import zlib; zlib.decompress(zlib.compress(b'learning')) == b'learning'"),true);
+          console.log("Verified zlib 1.4 and bzip2 compression round trips.");
+          JS
+          grep -aobm1 '1.0.8, 13-Jul-2019' pyodide.asm.wasm | cut -c1-100
+          find ../emsdk/emsdk/upstream/emscripten/cache -name 'libbz2.a' -o -name 'libz.a'
+      - name: Pin exact candidate bytes and canonical origin
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json,shutil
+          files = ("pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json")
+          source = Path("/tmp/m1-pyodide/dist")
+          runtime = Path("experiments/offline-python/runtime")
+          runtime.mkdir(parents=True,exist_ok=True)
+          pins = {}
+          for name in files:
+              data = (source/name).read_bytes()
+              assert 0 < len(data) < 25*1024*1024
+              pins[name] = [len(data),hashlib.sha256(data).hexdigest()]
+              shutil.copyfile(source/name,runtime/name)
+          # Pin this exact build into the shell that will be tested and packaged.
+          # Keep the worker restrictions and memory guard unchanged.
+          p = Path("src/classroom/local-python-lab.mjs")
+          s = p.read_text()
+          start = s.index(" const EXPECTED={")
+          end = s.index("\n};",start)+3
+          assert s.count(" const EXPECTED={") == 1
+          s = s[:start]+" const EXPECTED="+json.dumps(pins,indent=1)+";"+s[end:]
+          s = s.replace('VERSION="0.29.3"','VERSION="0.29.5"').replace("learning-python-local-lab-0.29.3-heap128-v1","learning-python-source-proof-0.29.5-heap128-"+pins["pyodide.asm.wasm"][1][:16])
+          old = 'if(!globalThis.isSecureContext||!["localhost","127.0.0.1","[::1]"].includes(location.hostname)||location.protocol!=="http:")throw Error("This local-only pilot requires HTTP localhost.");'
+          new = 'if(!globalThis.isSecureContext||!((location.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(location.hostname))||location.origin==="https://learning-classroom-preview.pages.dev"))throw Error("Python requires the canonical secure classroom or localhost.");'
+          assert s.count(old) == 1
+          s = s.replace(old,new)
+          old_label = 'box.append(sprintEl("h3","Local Python lab (experimental)"));'
+          assert s.count(old_label) == 1
+          s = s.replace(old_label,'box.append(sprintEl("h3","Local Python lab"));const noticeLink=sprintEl("a","Python runtime notices and source");noticeLink.href="./runtime-notices.txt";noticeLink.target="_blank";noticeLink.rel="noopener";box.append(noticeLink);')
+          p.write_text(s)
+          print(json.dumps(pins,indent=2))
+          PY
+      - name: Local M1 candidate and browser checks
+        env:
+          LEARNING_LOCAL_VARIANT: m1-candidate
+        run: |
+          node scripts/build.mjs
+          node scripts/build.mjs --m1-candidate
+          npm install --no-save --ignore-scripts playwright@1.57.0
+          npx playwright install --with-deps chromium
+          node tests/m1-candidate-browser.mjs
+          node tests/local-python-browser.mjs
+          node tests/m1-transfer-browser.mjs
+      - name: Collect exact built-source notices and source recipe
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,re,subprocess,zipfile
+          from pathlib import Path
+          from datetime import datetime,timezone
+          root=Path("/tmp/m1-pyodide")
+          em=root/"emsdk/emsdk/upstream/emscripten"
+          cp=root/"cpython/build/Python-3.13.18"
+          ff=root/"cpython/build/libffi"
+          hi=root/"cpython/build/hiwire"
+          out=Path("dist-m1-candidate")
+          gitrev=lambda p:subprocess.check_output(["git","-C",str(p),"rev-parse","HEAD"],text=True).strip()
+          assert gitrev(root)=="05804b32e55628ad2269655f3c5a097fb4a966ee"
+          assert gitrev(ff)=="f08493d249d2067c8b3207ba46693dd858f95db3"
+          assert gitrev(hi)=="6a1e67280a15d929ebeceee54a6358c9c8d5f697"
+          ports=em/"cache/ports"
+          bz=ports/"bzip2/bzip2-1.0.8"
+          zl=ports/"zlib/zlib-1.4"
+          # Source and notices from the exact checked-out/verified build inputs.
+          notices=[
+            ("Pyodide MPL-2.0",root/"LICENSE"),
+            ("Pyodide vendored stackframe",root/"src/js/vendor/stackframe/LICENSE"),
+            ("CPython",cp/"LICENSE"),
+            ("Expat",cp/"Modules/expat/COPYING"),
+            ("libffi",ff/"LICENSE"),
+            ("Hiwire MPL-2.0",hi/"LICENSE"),
+            ("Emscripten",em/"LICENSE"),
+            ("musl libc",em/"system/lib/libc/musl/COPYRIGHT"),
+            ("LLVM libc++",em/"system/lib/libcxx/LICENSE.TXT"),
+            ("LLVM libc++abi",em/"system/lib/libcxxabi/LICENSE.TXT"),
+            ("LLVM compiler-rt",em/"system/lib/compiler-rt/LICENSE.TXT"),
+            ("LLVM libunwind",em/"system/lib/libunwind/LICENSE.TXT"),
+            ("bzip2 1.0.8",bz/"LICENSE"),
+            ("zlib 1.4",zl/"LICENSE")
+          ]
+          content=[]
+          for label,p in notices:
+              raw=p.read_text(encoding="utf-8",errors="strict")
+              assert len(raw)>100,(label,p)
+              content.append((label,raw))
+          for label,p in [("mpdecimal",cp/"Modules/_decimal/libmpdec/mpdecimal.h"),("HACL*",cp/"Modules/_hacl/Hacl_Hash_SHA2.c"),("MiniLZ4",em/"third_party/mini-lz4.js")]:
+              raw=p.read_text(encoding="utf-8")
+              a=raw.index("/*");b=raw.index("*/",a)+2
+              header=raw[a:b]
+              assert "Copyright" in header and ("Permission" in header or "Redistribution" in header or "Redistributions" in header)
+              content.append((label,header))
+          # Preserve the license/notice files present in shipped CPython library source.
+          for p in sorted((cp/"Lib").rglob("*")):
+              if p.is_file() and re.match(r"^(LICENSE|COPYING|NOTICE|COPYRIGHT)(\..*)?$",p.name,re.I):
+                  content.append(("CPython "+str(p.relative_to(cp)),p.read_text(encoding="utf-8",errors="replace")))
+          recipe=out/"runtime-source-recipe.zip"
+          with zipfile.ZipFile(recipe,"w",compression=zipfile.ZIP_DEFLATED) as z:
+              z.write("experiments/offline-python/source-proof/prepare-cpython.py","prepare-cpython.py")
+              z.write(".github/workflows/m1-runtime-release-candidate.yml","m1-runtime-release-candidate.yml")
+              z.write(root/"Makefile.envs","modified-pyodide-Makefile.envs")
+              z.write(em/"tools/ports/bzip2.py","modified-emscripten-bzip2.py")
+              z.write(em/"tools/ports/zlib.py","modified-emscripten-zlib.py")
+              z.write(em/"tools/ports/zlib/zconf.h","emscripten-zlib-zconf.h")
+              z.writestr("pyodide-config.patch",subprocess.check_output(["git","-C",str(root),"diff","--","Makefile.envs"],text=True))
+              for p in sorted((root/"cpython/patches").glob("*.patch")):z.write(p,"cpython-patches/"+p.name)
+              for p in sorted((root/"emsdk/patches").glob("*.patch")):z.write(p,"emsdk-patches/"+p.name)
+          sha=os.environ["GITHUB_SHA"]
+          run=os.environ["GITHUB_RUN_ID"]
+          provenance=f"""Learning M1 Python runtime — candidate, not a production deployment
+          Source Code Form and redistribution notices
+          Pyodide 0.29.5 (MPL-2.0): https://github.com/pyodide/pyodide/tree/05804b32e55628ad2269655f3c5a097fb4a966ee
+          HiWire (MPL-2.0): https://github.com/pyodide/hiwire/tree/6a1e67280a15d929ebeceee54a6358c9c8d5f697
+          CPython 3.13.18: https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tgz
+          Exact CPython SHA256: 99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a
+          Emscripten 4.0.9: https://github.com/emscripten-core/emscripten/tree/4.0.9
+          libffi: https://github.com/libffi/libffi/tree/f08493d249d2067c8b3207ba46693dd858f95db3
+          bzip2 1.0.8: https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+          zlib 1.4: https://github.com/madler/zlib/tree/v1.4
+          Exact modification/build recipe: https://github.com/Dilpreet-S/Learning/tree/{sha}
+          Build evidence: https://github.com/Dilpreet-S/Learning/actions/runs/{run}
+          A local copy of the build instructions and modifications is included as runtime-source-recipe.zip. The MPL-covered source is available under MPL-2.0 at the linked exact revisions, with changes in the supplied recipe. Summary of modifications: rebuild Pyodide 0.29.5 against CPython 3.13.18, rebase upstream CPython patches, enforce 128 MiB main WebAssembly linear-memory maximum, update Emscripten bzip2 and zlib ports. No optional wheels are distributed. Other components are licensed as specified below.
+          Security boundary: client-side formative execution only. Arbitrary learner-owned code runs in an isolated disposable browser worker without private application state or external network access. 128 MiB is a main WASM heap cap, not a browser-wide allocation quota. The worker may still be crashed by code; underlying libffi/Expat versions have known worker-local defects, and the JavaScript bridge remains reachable. Do not use as a multi-tenant server, execute untrusted third-party snippets or treat visible tests as adversarial grading. This is not a warranty of complete sandbox security.
+          """
+          notice=out/"runtime-notices.txt"
+          notice.write_text(provenance+"\n\n"+"\n\n".join("===== "+label+" =====\n"+raw for label,raw in content),encoding="utf-8")
+          assert notice.stat().st_size>50000
+          # Record the exact final asset digests, including notices and source recipe.
+          hashes={str(p.relative_to(out)):{"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(out.rglob("*")) if p.is_file()}
+          assert {p for p in hashes if p.startswith("runtime/")}=={"runtime/"+n for n in ("pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json")}
+          (out/"release-manifest.json").write_text(json.dumps({"source_commit":sha,"workflow_run":run,"files":hashes},indent=2)+"\n")
+          print("Collected exact component notices and source recipe;",len(hashes),"files hashed.")
+          PY
+      - name: Verify final candidate at simulated canonical HTTPS origin
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import {readFile} from "node:fs/promises";
+          import {resolve} from "node:path";
+          import {createHash} from "node:crypto";
+          import {chromium} from "playwright";
+          import {ensureLocalPythonReady} from "./tests/local-python-ready.mjs";
+          const folder=resolve("dist-m1-candidate"),origin="https://learning-classroom-preview.pages.dev";
+          const manifest=JSON.parse(await readFile(resolve(folder,"release-manifest.json"),"utf8"));
+          for(const [name,metadata] of Object.entries(manifest.files)){
+            const b=await readFile(resolve(folder,name));
+            assert.equal(b.length,metadata.bytes);
+            assert.equal(createHash("sha256").update(b).digest("hex"),metadata.sha256);
+          }
+          const browser=await chromium.launch();
+          try{
+            const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
+            let unexpected=0;
+            await context.route("**/*",async route=>{
+              const u=new URL(route.request().url());
+              if(u.origin!==origin){unexpected++;return route.abort();}
+              const name=u.pathname==="/"?"index.html":u.pathname.slice(1);
+              if(!Object.hasOwn(manifest.files,name)){return route.fulfill({status:404,body:"not found"});}
+              const ext=name.split(".").at(-1);
+              const types={html:"text/html",js:"text/javascript",wasm:"application/wasm",json:"application/json",webmanifest:"application/manifest+json",zip:"application/zip",txt:"text/plain",svg:"image/svg+xml",png:"image/png"};
+              await route.fulfill({contentType:types[ext]??"application/octet-stream",body:await readFile(resolve(folder,name))});
+            });
+            const page=await context.newPage();
+            await page.goto(origin+"/");
+            await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+            assert.equal(await page.evaluate(()=>isSecureContext),true);
+            if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
+            await page.getByRole("button",{name:/How a program follows instructions/}).click();
+            await page.getByRole("button",{name:"Compare in real Python"}).click();
+            await ensureLocalPythonReady(page);
+            await page.getByRole("link",{name:"Python runtime notices and source"}).waitFor();
+            async function run(code){
+              await page.locator("#checkout-script-editor").fill(code);
+              await page.getByRole("button",{name:"Run Python",exact:true}).click();
+              await page.waitForFunction(()=>!document.querySelector("#local-python-lab button:nth-of-type(2)").disabled,{},{timeout:45000});
+              return {status:await page.locator("#local-python-status").textContent(),output:await page.locator("#local-python-output").textContent()};
+            }
+            assert.match((await run("import sys; print(sys.version.split()[0])")).output,/3\.13\.18/);
+            const isolated=await run("import js\nprint(js.self.origin)\ntry:\n    await js.fetch('https://example.invalid/learning-synthetic-probe')\n    print('unexpected network')\nexcept Exception:\n    print('network refused')\ntry:\n    js.indexedDB.open('learning-test')\n    print('unexpected storage')\nexcept Exception:\n    print('storage refused')");
+            assert.match(isolated.output,/null/);
+            assert.match(isolated.output,/network refused/);
+            assert.match(isolated.output,/storage refused/);
+            const xhr=await run("import js\ntry:\n    req=js.XMLHttpRequest.new()\n    req.open('GET','https://example.invalid/learning-synthetic-probe',False)\n    req.send()\n    print('unexpected XHR')\nexcept Exception:\n    print('XHR refused')");
+            assert.match(xhr.output,/XHR refused/);
+            assert.equal(unexpected,0);
+            const loop=await run("while True:\n    pass");
+            assert.match(loop.status,/Execution stopped after 3 seconds/);
+            const flood=await run("print('x'*20000)");
+            assert.match(flood.output,/Output truncated/);
+            assert.ok(flood.output.length<=16030);
+            assert.match((await run("print(17+25)")).output,/42/);
+            console.log("PASS: canonical HTTPS origin (synthetic route), runtime pin integrity, opaque worker network/storage denial, timeout, output cap, recovery.");
+          }finally{await browser.close();}
+          JS
+      - name: Upload verified test-only M1 candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-m1-android-candidate
+          path: dist-m1-candidate/
+          if-no-files-found: error
+          retention-days: 7
+      # Candidate artifact includes source access and notices. No hosting change or production deployment.
