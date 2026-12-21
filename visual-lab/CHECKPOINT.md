@@ -14,7 +14,7 @@ This is the canonical current-state record for the fresh project, not the histor
 
 | Field | Verified or recorded state |
 |---|---|
-| Current checkpoint | VLL-008 — R03 cumulative Month 1 review preview deployed; browser SQLite and remaining validation open |
+| Current checkpoint | VLL-009 — R03 SQL visual laboratory refinement approved; runtime acquisition and implementation pending |
 | Roadmap | 5 months, 3 cumulative development rounds each |
 | Learner progression acceptance | R01 and R02: 2 of 15 authorized for progression; outstanding technical/physical/offline checks not waived |
 | Preview-deployed rounds | 3 of 15 (R01/R02/R03; Cloudflare API deployment success, full live behavior not independently verified) |
@@ -33,7 +33,7 @@ This is the canonical current-state record for the fresh project, not the histor
 | Still unverified | Hosted browser runtime/SQL (matching SQLite WASM wheel unavailable), physical mobile, offline reload and origin persistence, full final cumulative regression/runtime isolation, educational coverage and R03 acceptance; mastery/retention separate |
 | Cost | Existing static Pages preview only; no new services or billing changes; account-wide billing/quota not independently audited |
 
-## Active candidate and next action — VLL-008
+## Active candidate and next action — VLL-009
 
 - Learner requested Development 3 after positive R02 hosted response. Record authorization to progress from R02, not completion of outstanding tests. R02 source and preview remain recoverable.
 - R03 exact source `da36705350f39f3857af988d159f1c5a48695af8`, branch `visual-lab-r03`, path `visual-lab/releases/r03/index.html`; Git blob `86de4a647557ccb1fa12536a3e43d4bd03212cf8`, SHA-256 `b8c1f6072fd80ef5cbbf545d7873c62b57f41ed3381e848fc9f73bcfd3a5dc8d`, 274127 bytes. Source/tests/asset manifest and native project committed. [Local evidence](https://github.com/Dilpreet-S/Learning/blob/da36705350f39f3857af988d159f1c5a48695af8/visual-lab/evidence/R03-LOCAL-CANDIDATE.md). Preserve R02 rollback source `3cfcbf579d31e1251e1d97374edbfe3a9f789198` and preview https://4a641652.learning-classroom-preview.pages.dev/.
@@ -41,7 +41,8 @@ This is the canonical current-state record for the fresh project, not the histor
 - All 18 new starter browser Python executions passed before final UI refinement; final first nine and checkout reruns passed, combined rerun timed out before complete second group. Native 11 tests with subcases passed, real local SQLite read queries, denied ATTACH and cross-origin HTTP, parameterized commit/rollback passed. Browser local navigation blocked by environment; not full final regression, actual local browser SQL UI, PWA/offline reload or origin storage verification. Hosted browser SQLite unavailable because exact pinned matching wheel not recovered; Python SQL scenes explicitly models, actual SQLite in native project/loopback server. Do not claim M1 complete. Optional offline shell/service worker implemented, not proven installable/offline. Same workspace key; import R02 export across origins. No encrypted sync/private Git records.
 - Deployment existing Pages project `learning-classroom-preview`: `https://visual-lab-r03.learning-classroom-preview.pages.dev/`, immutable https://28e96c7f.learning-classroom-preview.pages.dev/, ID `28e96c7f-d264-4719-8aa4-fc2d56a91831`, API deploy success 2026-12-21 21:11:13 UTC, exact source recorded. Four new static assets and seven reused pinned assets. Production main ID unchanged `5dd4e1d9-d3f6-4f00-8a85-2989a3212141`, no new billed resource. [Deployment evidence](https://github.com/Dilpreet-S/Learning/blob/5fa6f4d1041c1885a94512235b4cbc5acbf72ed6/visual-lab/evidence/R03-PREVIEW-DEPLOYMENT.md).
 - Reproduce with source README: recover exact R02 kit runtime/notices/source recipe, run python build.py; local classroom kit python server.py at http://127.0.0.1:8766/. Actual native project: python -m unittest discover -s project -v, then cd project and python checkout_app.py, python sql_lab.py. Keep kit/runtime locally; do not assume a historical workflow artifact is retained indefinitely.
-- Next: learner reviews chapters 6–8, class ownership, invalid inputs, generator, receipt export and real local SQL. Close compatible browser SQLite, remaining cumulative/runtime/physical/offline/storage and educational coverage gates; obtain explicit R03 acceptance before R04. No production promotion or new cost.
+- VFB-015: approved sql.js-first browser SQL refinement and explicit SQL curriculum progression. Blueprint and prompts R03/R06/R08 updated: logical query processing in R03; comprehensive windows/subqueries/nonrecursive CTEs in R06; recursive CTEs and optimizer/physical plans in R08. The existing native project remains usable. Candidate npm package sql.js 1.13.0 retrieval failed (DNS EAI_AGAIN); registry metadata/archive web retrieval also inaccessible. No sql.js asset was acquired or validated, no new classroom code or deployment. Choose verified official pinned distribution once available, review license and hashes, implement bounded worker and real query/transaction visual lab; official SQLite WASM fallback only after compatibility checks.
+- Next: implement and validate browser SQL per revised Prompt 03, retain cumulative lessons and native project, finish remaining runtime/physical/offline/storage/educational gates, isolated preview and explicit R03 acceptance before R04. No production promotion or new cost.
 
 ## Historical R02 deployment and review evidence — VLL-007
 
@@ -131,3 +132,5 @@ State transitions: planned → implementing → technical validation → preview
 - VLL-007, 2026-12-21: portable load failure reported; split-asset R02 preview deployed with exact source and existing runtime, verified API success; live browser review remains pending.
 
 - VLL-008, 2026-12-21: R02 progression authorized by explicit Development 3 command, 53-step R03 cumulative candidate and native project archived and isolated preview deployed with verified API success. Browser SQLite and actual full regression/mobile/offline/persistence/isolation/educational review remain open. No R04 work.
+
+- VLL-009, 2026-12-21: recorded VFB-015 approved SQL engine preference and curriculum refinement; updated governing blueprint and stage prompts. Official package acquisition blocked, implementation and tests outstanding. R03 preview and source unchanged.
