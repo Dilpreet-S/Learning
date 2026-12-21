@@ -1,0 +1,80 @@
+ function workerMain(){
+ const send=self.postMessage.bind(self);
+ const nativeImport=self.importScripts.bind(self);
+ const root="https://runtime.invalid/";
+ const mime={"pyodide.asm.wasm":"application/wasm","python_stdlib.zip":"application/zip","pyodide-lock.json":"application/json","sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl":"application/zip"};
+ self.onmessage=async ev=>{
+  self.onmessage=null;
+  const {id,assets,code}=ev.data;
+  let output="",truncated=false;
+  const append=s=>{if(output.length>=16000){truncated=true;return;}const line=String(s)+"\n";const remaining=16000-output.length;output+=line.slice(0,remaining);if(line.length>remaining)truncated=true;};
+  try{
+   // Return only exact preverified files. Actual fetch is never called.
+   self.fetch=async input=>{
+    const url=typeof input==="string"?input:input.url??String(input);
+    const name=url.startsWith(root)?url.slice(root.length):"";
+    if(!Object.hasOwn(mime,name)||!Object.hasOwn(assets,name))throw Error("Network disabled in Python proof");
+    return new Response(assets[name],{headers:{"Content-Type":mime[name]}});
+   };
+   // The actual pinned module imports its memory. Create that memory with
+   // a smaller engine-enforced maximum before either loader script runs.
+   const NativeMemory=WebAssembly.Memory, created=[];
+   const maximumPages=128*16;
+   const LimitedMemory=new Proxy(NativeMemory,{construct(target,args){
+    const d=args[0];
+    // Normalize the descriptor the same way WebAssembly accepts numeric values;
+    // some generated loaders use strings or the newer minimum field.
+    const initial=Number(d?.initial??d?.minimum);
+    const requestedMax=d?.maximum===undefined?maximumPages:Number(d.maximum);
+    const diagnostic="initial="+String(d?.initial)+" minimum="+String(d?.minimum)+" maximum="+String(d?.maximum)+" shared="+String(d?.shared)+" address="+String(d?.address);
+    // Emscripten/browser feature detection may create a fixed one-page
+    // shared memory. Allow only that bounded probe, not a shared Python heap.
+    if(d?.shared===true&&initial===1&&requestedMax===1&&(d.address===undefined||d.address==="i32")){
+     return Reflect.construct(target,[{initial:1,maximum:1,shared:true}],target);
+    }
+    if(!d||d.shared||!Number.isSafeInteger(initial)||initial<0||initial>maximumPages||(d.address!==undefined&&d.address!=="i32"))throw Error("Unsupported WASM memory request: "+diagnostic);
+    const maximum=Math.min(requestedMax,maximumPages);
+    if(!Number.isSafeInteger(maximum)||maximum<initial)throw Error("Invalid WASM memory request: "+diagnostic);
+    const memory=Reflect.construct(target,[{initial,maximum}],target);
+    created.push(memory);
+    return memory;
+   }});
+   let py;
+   WebAssembly.Memory=LimitedMemory;
+   try{
+    if(WebAssembly.Memory!==LimitedMemory)throw Error("Cannot enforce WASM memory constructor limit");
+    for(const name of ["pyodide.asm.js","pyodide.js"]){
+     const url=URL.createObjectURL(new Blob([assets[name]],{type:"text/javascript"}));
+     try{nativeImport(url);}finally{URL.revokeObjectURL(url);}
+    }
+    py=await loadPyodide({indexURL:root,packageBaseUrl:root,lockFileContents:new TextDecoder().decode(assets["pyodide-lock.json"]),stdout:append,stderr:append,stdin:()=>null,fullStdLib:false,enableRunUntilComplete:false});
+    if(Object.hasOwn(assets,"sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl"))await py.loadPackage("sqlite3");
+    const module=py._module;
+    // Do not run learner code unless the actual interpreter uses the capped memory.
+    if(created.length!==1||!(module?.wasmMemory===created[0]||module?.HEAPU8?.buffer===created[0].buffer||module?.HEAP8?.buffer===created[0].buffer))throw Error("Cannot verify capped interpreter memory");
+   }finally{WebAssembly.Memory=NativeMemory;}
+   send({id,kind:"ready"});
+   const value=await py.runPythonAsync(code);
+   if(value!==undefined&&value!==null){append(String(value));if(typeof value.destroy==="function")value.destroy();}
+   send({id,kind:"done",output, truncated});
+  }catch(e){send({id,kind:"error",output:(output+String(e)).slice(0,16000),truncated});}
+ };
+}
+function frameMain(workerSource,parentOrigin){
+ const parentWindow=parent;
+ let current=null;
+ addEventListener("message",e=>{
+  if(e.source!==parentWindow||e.origin!==parentOrigin||current||e.data?.kind!=="run")return;
+  const {id,assets,code}=e.data;
+  if(typeof id!=="string"||typeof code!=="string"||code.length>16000)return;
+  try{
+   const workerURL=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
+   const worker=new Worker(workerURL);current=worker;URL.revokeObjectURL(workerURL);
+   const relay=m=>{if(m?.id!==id||!["ready","done","error"].includes(m.kind))return;parentWindow.postMessage({id,kind:m.kind,output:typeof m.output==="string"?m.output.slice(0,16000):"",truncated:m.truncated===true},parentOrigin);if(m.kind!=="ready")worker.terminate();};
+   worker.onmessage=e=>relay(e.data);
+   worker.onerror=e=>relay({id,kind:"error",output:"Worker error: "+e.message});
+   worker.postMessage({id,assets,code},Object.values(assets));
+  }catch(e){parentWindow.postMessage({id,kind:"error",output:String(e)},parentOrigin);}
+ });
+}
+

@@ -1,0 +1,68 @@
+{
+  "/index.html": {
+    "key": "b86b61610ad978d0060dc9871d6e73ef",
+    "bytes": 274127,
+    "sha256": "b8c1f6072fd80ef5cbbf545d7873c62b57f41ed3381e848fc9f73bcfd3a5dc8d",
+    "git_blob": "86de4a647557ccb1fa12536a3e43d4bd03212cf8"
+  },
+  "/sw.js": {
+    "key": "068eef0908d669d284ce55bc9f224df2",
+    "bytes": 1786,
+    "sha256": "311373e5d6b1ee4733a7a2cddeb60125ac5e8f0c0a74357416e907cb30ba158c",
+    "git_blob": "937d6b2c05a888a428fdb6d73bd4d882ebc63e22"
+  },
+  "/manifest.webmanifest": {
+    "key": "7b3059556bfa59c7ec023236d4afeabb",
+    "bytes": 266,
+    "sha256": "29ab40802b81e238f658df0dfd3e623c6533c2b830c57f0e7f8af7eb3e020fc1",
+    "git_blob": "87a9724302a7a769f562e447d3f822eacf342ac9"
+  },
+  "/icon.svg": {
+    "key": "7b5923665d5658f50f87496b55ad8a07",
+    "bytes": 432,
+    "sha256": "a1059296f9cba663509fe7f600c95ed2523beb8dd7c044c155cbcfe2f17767cc",
+    "git_blob": "471f1099fa6c3bf0a476d6b98f3c3f0b0a3aa9a6"
+  },
+  "/runtime-notices.txt": {
+    "key": "f0cefd35c489463499b5f9cc9a0b3dc8",
+    "bytes": 137911,
+    "sha256": "27ba917df485705a18078c36f4fccd15f8b4bd809b86b4e15b293c7234f2acdf",
+    "git_blob": "81624e95cb04c97a0b9a5d5d2afcd8942cd52d6e"
+  },
+  "/runtime-source-recipe.zip": {
+    "key": "c68e2130230d341b1328d1082f175a75",
+    "bytes": 36481,
+    "sha256": "ff0928badd4d2d7039d5802300361dc8921a273d4f10a788b13b0e9736d0d716",
+    "git_blob": "856a3ed63803a468c5ceac448eee2b3d674df325"
+  },
+  "/runtime/pyodide-lock.json": {
+    "key": "743221a1b1b795ee00665bc7082823d7",
+    "bytes": 9441,
+    "sha256": "5440ab14136ea768c1758469938cacf294c33899b51893903301edb67185e46c",
+    "git_blob": "b9852537caec065452dfe762a35c13d0883c75fe"
+  },
+  "/runtime/pyodide.asm.js": {
+    "key": "a7b4ac32c24a5fa74c42329eb48b3199",
+    "bytes": 1058205,
+    "sha256": "0b9c7c7c39dda56936c87debd73984bead542396cc8456dfc316b1a1aac89d26",
+    "git_blob": "062540dfc8ad535fdcd67b60de4ec9085cfa91e5"
+  },
+  "/runtime/pyodide.asm.wasm": {
+    "key": "34009a4e04b1901cd6e81d91c2f4c456",
+    "bytes": 8718629,
+    "sha256": "b2ddd8fc9c944933ceb2483edd5d525347a6bd577a08312cd2feb261063a98c2",
+    "git_blob": "bb3198baeda3921ef233e5f59e6104a925a27d6e"
+  },
+  "/runtime/pyodide.js": {
+    "key": "08e333a55783ce594e5769604034033c",
+    "bytes": 18597,
+    "sha256": "e077e7f79dab9b53db5b7ad846c157cd67fb8f95ef756fa87d56871b1ccdf632",
+    "git_blob": "f1d2a929f3076cf63611d8b368dad31d4a51b815"
+  },
+  "/runtime/python_stdlib.zip": {
+    "key": "23b65e7825164f011f4026b698b40896",
+    "bytes": 2463028,
+    "sha256": "4c6190542bad6bee00ff54c5fc376a94a13e2fd37ddc001011e0b1b7f1904b50",
+    "git_blob": "100ebfef48d174cf0ec85a04859f71a82d562e8c"
+  }
+}
