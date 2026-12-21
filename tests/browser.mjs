@@ -6,6 +6,7 @@ import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 import {SPRINT_CHECKPOINT,SPRINT_CHECKPOINT_PREVIEW,SPRINT_QUESTIONS,FOUNDATION_CHECKPOINT} from "../src/learning-engine/sprint.mjs";
 import {FOUNDATION_UNITS} from "../src/learning-engine/foundation.mjs";
+await import("./vll-r03-sql-browser.mjs");
 execFileSync(process.execPath,["scripts/build.mjs"]);
 const allowed={"index.html":"text/html","course_sandbox.html":"text/html","recovery.html":"text/html","sw.js":"text/javascript","manifest.webmanifest":"application/manifest+json","icon.svg":"image/svg+xml","icon-192.png":"image/png","icon-512.png":"image/png"};
 let syncRevision=0,syncPayload=null;
