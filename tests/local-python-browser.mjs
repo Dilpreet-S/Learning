@@ -139,7 +139,7 @@ try{
   await page.getByRole("button",{name:"Trace →",exact:true}).click();
   for(let i=0;i<(title==="Names and variables"?4:title==="Boolean logic"?2:3);i++)await page.getByRole("button",{name:"Next →",exact:true}).click();assert.equal(await page.locator("#checkout-foundation-output").textContent(),output);await page.getByRole("button",{name:"Exit trial"}).click();
  }console.log("PASS: four sequential checkout foundation stops and reversible code traces");
- for(const [title,expected,scenes,frames,output] of [["Loops and accumulation","A basket can contain many prices",12,5,"11"],["Strings, lists and indexing","Positions in a basket",18,4,"5 2"],["References, mutation and copying","Two labels, one basket",7,4,"[5, 4] [5, 4, 9]"]]){
+ for(const [title,expected,scenes,frames,output] of [["Loops and accumulation","A new shopper arrives",12,5,"11"],["Strings, lists and indexing","Positions in a basket",18,4,"5 2"],["References, mutation and copying","Two labels, one basket",7,4,"[5, 4] [5, 4, 9]"]]){
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
   const month=page.locator('#sprint-map details[data-map-key="m0"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();const week=page.locator('#sprint-map details[data-map-key="w3"]');if(!(await week.evaluate(e=>e.open)))await week.locator(":scope > summary").click();
   await week.getByRole("button",{name:new RegExp(title)}).click();assert.ok((await page.locator(".representation-scene").textContent()).includes(expected));
@@ -152,7 +152,8 @@ try{
    assert.doesNotMatch(await scene.locator(".foundation-code").textContent(),/for price/);
    await scene.getByLabel("Index to read").selectOption("2");
    await scene.getByRole("button",{name:"Check index"}).click();
-   assert.match(await result.textContent(),/Index 2 holds price 2/);
+   assert.match(await result.textContent(),/Index 2 selects apples, price \$2/);
+   assert.match(await scene.locator("svg").getAttribute("aria-label"),/Apples, index 2, \$2.*Index 2 returns 2/);
    await scene.getByLabel("Index to read").selectOption("3");
    assert.match(await result.textContent(),/Will this index/);
    await scene.getByRole("button",{name:"Check index"}).click();
@@ -166,6 +167,7 @@ try{
    await page.getByRole("button",{name:"Run Python",exact:true}).click();
    await page.waitForFunction(()=>document.querySelector("#local-python-output").textContent.includes("IndexError"),{},{timeout:45000});
    await page.locator('[data-close="coding-challenge-dialog"]').click();
+   await scene.getByLabel("Basket size").selectOption("3");
    await page.setViewportSize({width:390,height:844});
   }
   for(let i=1;i<scenes;i++){
@@ -173,8 +175,9 @@ try{
    if(title==="Loops and accumulation"&&i===1){
     const scene=page.locator(".representation-scene");
     assert.match(await scene.locator(".foundation-code").textContent(),/for price in prices/);
-    await scene.getByRole("button",{name:"Visit next item"}).click();
+    await scene.getByRole("button",{name:"Scan next grocery"}).click();
     assert.match(await scene.textContent(),/index 0, price 5/);
+    assert.match(await scene.locator("svg").getAttribute("aria-label"),/Bread \$5.*1 item\(s\) scanned. Total 5/);
     console.log("PASS: interactive list bounds precede the first loop, genuine Python empty-list error, distinct index and value");
    }
    if(title==="Loops and accumulation"&&i===9){await page.getByRole("button",{name:"5 to 0 by −2",exact:true}).click();await expectCollection("Expected console: [5, 3, 1]");}

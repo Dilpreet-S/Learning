@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt aliases and copies</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<style>body{font:15px system-ui;color:#e3edf6;background:#101a2a;margin:0;padding:12px}h2{font-size:1.15rem;margin:0 0 8px}p{line-height:1.4;margin:8px 0}#graph{height:230px;background:#172b42;border-radius:12px}button{min-height:44px;padding:6px 10px;background:#264958;border:1px solid #82b7c2;border-radius:7px;color:white}button[aria-pressed="true"]{background:#147d72}.buttons{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}output{display:block;line-height:1.5;color:#a9ffda}pre{white-space:pre-wrap;background:#0d1a26;padding:8px}</style>
+<h2>Can we edit a test receipt safely?</h2><p>Assign the live receipt to work, or copy it. Predict which list changes when you append $9.</p>
+<div id="graph" role="img" aria-label="Receipt variable names and list identities"></div>
+<div class="buttons"><button aria-pressed="true" id="alias">Use alias</button><button aria-pressed="false" id="copy">Use copy</button><button id="append">Append $9</button><button id="reset">Reset</button></div>
+<output id="result" aria-live="polite"></output><pre id="code"></pre>
+<p>This is a semantic object graph, not physical CPython addresses. The main classroom also replays actual Python events.</p>
+<script src="./cytoscape.min.js"></script>
+<script>
+let copy=false,edited=false,cy=null;
+function state(){const a=edited&&!copy?[5,4,9]:[5,4],b=edited?[5,4,9]:[5,4];return {a,b,copy,edited};}
+function render(){
+ const s=state();document.querySelector("#alias").setAttribute("aria-pressed",String(!copy));document.querySelector("#copy").setAttribute("aria-pressed",String(copy));document.querySelector("#append").disabled=edited;
+ document.querySelector("#result").textContent="raw → ["+s.a.join(", ")+"]; work → ["+s.b.join(", ")+"]. "+(copy?"Two separate outer lists.":"Two names, one shared list.");
+ document.querySelector("#code").textContent="raw = [5, 4]\nwork = raw"+(copy?".copy()":"")+(edited?"\nwork.append(9)":"")+"\nprint(raw, work)";
+ if(!cy)return;
+ const nodes=[{data:{id:"raw",label:"raw"},position:{x:65,y:55}},{data:{id:"work",label:"work"},position:{x:65,y:165}},{data:{id:"a",label:"List A\n["+s.a.join(", ")+"]"},position:{x:247,y:copy?55:110}}];
+ if(copy)nodes.push({data:{id:"b",label:"List B\n["+s.b.join(", ")+"]"},position:{x:247,y:165}});
+ const edges=[{data:{id:"r",source:"raw",target:"a"}},{data:{id:"w",source:"work",target:copy?"b":"a"}}];
+ cy.batch(()=>{cy.elements().remove();cy.add([...nodes,...edges]);cy.layout({name:"preset",fit:true,padding:26}).run();});
+ document.querySelector("#graph").setAttribute("aria-label",document.querySelector("#result").textContent);
+}
+try{cy=cytoscape({container:document.querySelector("#graph"),elements:[],layout:{name:"preset"},userZoomingEnabled:false,userPanningEnabled:false,autoungrabify:true,style:[
+ {selector:"node",style:{shape:"round-rectangle",width:90,height:42,label:"data(label)",color:"#e3edf6","text-wrap":"wrap","text-valign":"center","font-size":13,"background-color":"#456180","border-width":1,"border-color":"#82b7c2"}},
+ {selector:"node[id = 'a'], node[id = 'b']",style:{width:115,height:64,"background-color":"#244d47","border-color":"#83e3b8"}},
+ {selector:"edge",style:{width:3,"line-color":"#83e3b8","target-arrow-color":"#83e3b8","target-arrow-shape":"triangle","curve-style":"bezier"}}
+]});document.body.dataset.ready="true";}catch{document.querySelector("#graph").textContent="Graph unavailable. The text and code still show the relationships.";}
+document.querySelector("#alias").onclick=()=>{copy=false;edited=false;render();};document.querySelector("#copy").onclick=()=>{copy=true;edited=false;render();};document.querySelector("#append").onclick=()=>{edited=true;render();};document.querySelector("#reset").onclick=()=>{edited=false;render();};render();
+window.proof=()=>({state:state(),edges:cy?cy.edges().map(e=>[e.source().id(),e.target().id()]):[]});
+</script></html>

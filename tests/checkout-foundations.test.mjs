@@ -40,3 +40,13 @@ test("Lists and bounds come before visiting items; the editable bridge matches C
  }
  assert.throws(()=>checkoutSequenceBridge(5,4,0),/Invalid/);
 });
+
+test("checkout story basket size carries through the trace and actual Python",()=>{
+ for(const count of [0,1,2,3]){
+  const frames=Array.from({length:count+2},(_,i)=>checkoutFoundationTrace("loops-08",5,true,i,count));
+  assert.equal(frames[0].items.length,count);assert.equal(frames[0].total,0);
+  const end=frames.at(-1);assert.equal(end.output,String([5,4,2].slice(0,count).reduce((a,b)=>a+b,0)));
+  const p=spawnSync("python3",["-c",end.lines.join("\n")],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(p.stdout.trim(),end.output);
+  assert.throws(()=>checkoutFoundationTrace("loops-08",5,true,count+2,count));
+ }
+});

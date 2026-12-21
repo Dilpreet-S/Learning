@@ -1,0 +1,96 @@
+name: Whole M1 educational review candidate
+on:
+  push:
+    branches: [cp012-m1-visual-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: m1-educational-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify frozen release runtime without rebuilding or downgrading
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17390165877/zip" > /tmp/cp010f.zip
+          python scripts/prepare-m1-visual-review.py /tmp/cp010f.zip
+          python -m zipfile -e /tmp/cp010f.zip /tmp/learning-cp010f
+      - name: Render original binary carry animation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg pkg-config fonts-dejavu-core
+          python -m pip install 'manim==0.19.0'
+          manim -qm --disable_caching --media_dir /tmp/cp012-manim --output_file binary-carry.mp4 experiments/cp012-visuals/binary_carry.py BinaryCarryReview
+          mkdir -p experiments/cp012-visuals/rendered
+          find /tmp/cp012-manim -name binary-carry.mp4 -type f -exec cp {} experiments/cp012-visuals/rendered/binary-carry.mp4 \;
+          python scripts/record-m1-carry-render.py
+          mkdir -p /tmp/cp012-evidence
+          ffmpeg -v error -i experiments/cp012-visuals/rendered/binary-carry.mp4 -vf 'fps=1,scale=320:180,tile=3x5' -frames:v 1 /tmp/cp012-evidence/binary-carry-contact.png
+      - name: Prepare exact visual libraries and standard browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.57.0 jsxgraph@1.14.3 cytoscape@3.35.1
+          npx playwright install --with-deps chromium
+          mkdir -p experiments/cp012-visuals/vendor
+          cp node_modules/jsxgraph/distrib/jsxgraphcore.js node_modules/jsxgraph/distrib/jsxgraph.css experiments/cp012-visuals/vendor/
+          cp node_modules/cytoscape/dist/cytoscape.min.js experiments/cp012-visuals/vendor/
+          cp node_modules/jsxgraph/LICENSE.MIT experiments/cp012-visuals/vendor/JSXGraph-LICENSE.txt
+          cp node_modules/cytoscape/LICENSE experiments/cp012-visuals/vendor/Cytoscape-LICENSE.txt
+      - name: Baseline and whole enhanced review build
+        run: |
+          node --test tests/*.test.mjs
+          node scripts/build.mjs
+          node scripts/build.mjs --m1-candidate --m1-enhanced-review --m1-authored-carry
+      - name: Exact source and current production migration
+        env:
+          LEARNING_BASELINE_DIR: /tmp/learning-cp010f
+          LEARNING_LOCAL_VARIANT: m1-candidate
+        run: |
+          node tests/m1-candidate-browser.mjs
+          node tests/m1-visual-canonical-browser.mjs
+          node tests/local-python-browser.mjs
+          node tests/m1-transfer-browser.mjs
+          node tests/m1-visual-review-browser.mjs
+          node tests/m1-visual-geometry-browser.mjs
+      - name: Walk every M1 discovery scene and trace at five widths
+        run: |
+          for width in 320 360 390 430 1280; do
+            M1_AUDIT_WIDTH="$width" M1_AUDIT_DIR="/tmp/cp012-evidence/${width}" node tests/m1-whole-visual-audit-browser.mjs
+          done
+      - name: Record exact candidate assets, original runtime provenance and review evidence
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          out=pathlib.Path("dist-m1-candidate")
+          files={str(p.relative_to(out)):{"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(out.rglob("*")) if p.is_file()}
+          assert len([p for p in files if p.startswith("runtime/")])==5
+          manifest={"source_commit":os.environ["GITHUB_SHA"],"workflow_run":os.environ["GITHUB_RUN_ID"],"runtime_source_commit":"dba7d308e6fab9242200e0e2ef36aa117b989cfc","runtime_workflow_run":"50683159329","status":"review-only; no production deployment or learner acceptance","files":files}
+          (out/"release-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learning-m1-whole-educational-review
+          path: dist-m1-candidate/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Save rendered review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m1-educational-review-evidence
+          path: /tmp/cp012-evidence/
+          retention-days: 14
+          if-no-files-found: warn
+      # No Cloudflare credentials, deployment, private learner records or release action.

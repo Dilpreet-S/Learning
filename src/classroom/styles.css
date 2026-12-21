@@ -200,3 +200,43 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
 .checkout-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:12px}.checkout-inputs input{min-width:0;width:100%}.checkout-inputs label{font-size:.85rem}
 
 .representation-scene{max-width:640px;margin:0 auto}.representation-scene .vw-canvas{max-width:460px;margin:12px auto}.representation-scene .sprint-actions{justify-content:center;flex-wrap:wrap}.representation-scene h3{margin:.4rem 0}.representation-scene p{line-height:1.5}.representation-scene svg{width:100%;height:auto}
+
+/* Checkout story pilot: control and picture belong to the same readable scene. */
+.checkout-story-controls{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;margin:8px 0}
+.checkout-story-controls label{display:grid;gap:3px;font-size:.86rem}
+.checkout-story-controls select{min-height:44px;width:100%}
+.checkout-story-controls button{grid-column:1/-1;min-height:44px}
+@media(max-width:500px){
+ .grocery-story-panel{padding:10px}
+ .grocery-story-panel>h2{font-size:1rem;margin:0 0 4px}
+ .grocery-story-panel .representation-scene h3{font-size:1.07rem;line-height:1.25}
+ .grocery-story-panel .representation-scene p{font-size:.92rem;line-height:1.38;margin:.4rem 0}
+ .grocery-story-panel .vw-canvas{margin:6px auto;padding:1px}
+ main:has(.grocery-story-panel) .sprint-lesson-head h1{font-size:1.35rem}
+ main:has(.grocery-story-panel) .sprint-lesson-head p{font-size:1rem;line-height:1.35}
+}
+.grocery-scan-beam{animation:grocery-scan 600ms ease-out both}
+@keyframes grocery-scan{0%{transform:translateY(-18px);opacity:0}25%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.grocery-scan-beam{animation:none;opacity:0}}
+/* CP-012 compact controls and semantic stage diagrams, no forced playback. */
+.m1-near-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
+.m1-near-controls label{margin:0;font-size:.88rem}.m1-near-controls input[type=range]{flex:1 1 130px;min-width:90px;margin:0;min-height:44px;accent-color:var(--accent)}
+.m1-near-controls button{flex:0 1 auto;min-height:44px;padding:6px 10px;font-size:.88rem;line-height:1.25}
+.m1-semantic-diagram{max-height:none}
+.m1-story-bridge{border-top:1px solid var(--line);padding-top:8px;color:var(--muted);font-size:.88rem;line-height:1.4}
+/* Long expected-console strings are data, not horizontally scrolling prose. */
+.representation-scene,.representation-scene>*{min-width:0;max-width:100%}
+.representation-scene .foundation-output{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:500px){
+ #classroom-top .sprint-header{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:5px;padding:4px 6px;min-height:48px}
+ #classroom-top .sprint-brand{min-width:62px;flex:1 1 auto}
+ #classroom-top .sprint-brand strong{font-size:.92rem}
+ #classroom-top .sprint-brand small{font-size:.62rem;line-height:1.1}
+ #classroom-top .sprint-top-actions{flex-wrap:nowrap;gap:3px;flex:none}
+ #classroom-top .sprint-top-actions button{font-size:.72rem;padding:4px 6px;min-height:44px}
+ #classroom-top #sprint-map-toggle{font-size:0;min-width:44px}
+ #classroom-top #sprint-map-toggle::after{content:"Map";font-size:.75rem}
+ #classroom-top #quiet-status{max-width:103px;min-width:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.66rem;line-height:1.2}
+ #classroom-top .sprint-nav{padding:3px 6px;gap:4px;min-height:48px}
+ #classroom-top .sprint-nav button{font-size:.72rem;padding:4px 8px;min-height:44px}
+}

@@ -30,10 +30,7 @@ function localCheckoutWorld(root,s,d,discover){
    const result=checkoutGoal(v.a,v.b,discover?v.rule:"sum"),ready=discover?v.ran:step>0,visible=discover?v.ran:step===2;
    [...modes.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===(v.rule==="sum"?0:1))));
    const svg=visualCanvas(canvas,"Bread and milk prices feed a calculation and receipt.",230);
-   visualBox(svg,12,8,156,58,"Bread",v.a+" cents",step===0);visualBox(svg,192,8,156,58,"Milk",v.b+" cents",step===0);
-   visualLine(svg,90,66,145,92,ready);visualLine(svg,270,66,215,92,ready);
-   visualBox(svg,85,92,190,58,result.rule==="sum"?"Add prices":"Add, then divide by 2",ready?(result.rule==="sum"?v.a+" + "+v.b:"("+v.a+" + "+v.b+") / 2"):"Waiting",ready);
-   visualLine(svg,180,150,180,174,visible);visualBox(svg,85,174,190,50,result.rule==="sum"?"Bill total":"Mean item price",visible?result.value+" cents":"Not reported",visible&&result.correct);
+   groceryCheckoutStory(svg,{items:[v.a,v.b],k:ready?2:0,total:result.value,mode:"goal",unit:"cents",rule:result.rule,ready,visible});
    caption.textContent=discover?(ready?(result.correct?"Both scanned prices belong in the bill.":"The average answers a different question, even when the arithmetic is correct."):"The shopper wants the total cost, not the typical item price."):["Read the item prices as inputs.","Add the prices using the requested rule.","Report the bill in cents."][step];
    out.textContent=visible?(result.correct?"Goal met · ":"Goal not met · ")+result.value+" cents":"No bill displayed yet";
    out.className="foundation-output"+(visible?(result.correct?" good":" bad"):"");
@@ -42,11 +39,7 @@ function localCheckoutWorld(root,s,d,discover){
    const m=checkoutTrace(v.a,v.b,step);code.replaceChildren();
    m.code.forEach((line,i)=>{const e=sprintEl("div",undefined,"foundation-line"+(m.line===i?" active":""));e.append(sprintEl("small",String(i+1)),sprintEl("span",line));code.append(e);});
    const svg=visualCanvas(canvas,m.phase+": "+m.caption,230);
-   visualBox(svg,18,8,324,53,"Active instruction",m.code[m.line],true);
-   visualLine(svg,180,61,180,88,step===1||step===3);
-   visualBox(svg,18,88,324,58,"Argument / expression",m.expression,step===1||step===3);
-   visualLine(svg,180,146,180,174,step===2||step===4);
-   visualBox(svg,18,174,324,50,"Console",m.output.length?m.output.join(" · "):"No output yet",step===2||step===4);
+   checkoutExecutionStory(svg,m,step);
    caption.textContent=m.caption;out.textContent=m.output.length?"Console output: "+m.output.join(" then "):"Console output: not displayed yet";
   }
  }
@@ -83,9 +76,7 @@ function checkoutContractPanel(root,v){
  function draw(){
   const m=checkoutContract(v.contractPrice,v.contractQuantity);
   canvas.replaceChildren();const svg=visualCanvas(canvas,"Quantity of identical items at selected unit price",160);
-  if(m.quantity===0)visualText(svg,180,57,"Empty basket: no units");
-  for(let i=0;i<m.quantity;i++){const x=20+i*65;svg.append(visualSVG("rect",{x,y:12,width:52,height:55,rx:6,class:"vw-node vw-active"}));visualText(svg,x+26,35,"item "+(i+1));visualText(svg,x+26,54,m.price,"vw-code");}
-  visualLine(svg,180,73,180,92,true);visualBox(svg,72,92,216,55,"quantity × unit price",m.quantity+" × "+m.price+" = "+m.total,true);
+  m1ProductQuantity(svg,m.quantity,m.price);
   result.textContent=m.quantity+" items × "+m.price+" cents/item = "+m.total+" cents";
  }
  price.onchange=()=>{v.contractPrice=Number(price.value);sprintPersist();draw();};quantity.oninput=()=>{v.contractQuantity=Number(quantity.value);sprintPersist();draw();};
@@ -101,8 +92,50 @@ function checkoutExecutionPanel(root,v){
  panel.append(row,code,output,sprintButton("Compare in real Python",()=>openCheckoutScriptLab("# A script discards an unused expression\n2 + 3\nprint(2 + 3)\n")));draw();
  const mechanism=sprintEl("section",undefined,"sprint-panel");root.append(mechanism);mechanism.append(sprintEl("h3","What runs the instruction?"));
  sprintText(mechanism,"Source code is text. CPython compiles it into bytecode for its interpreter. The operating system runs the Python process; the CPU executes machine instructions belonging to the interpreter and other native code.");
- const canvas=sprintEl("div",undefined,"vw-canvas");mechanism.append(canvas);const svg=visualCanvas(canvas,"Conceptual layers, not an exact machine instruction mapping",200);
- visualBox(svg,20,5,320,40,"Source","print(2 + 3)",true);visualLine(svg,180,45,180,56,true);visualBox(svg,20,56,320,40,"CPython compiler","bytecode",true);visualLine(svg,180,96,180,107,true);visualBox(svg,20,107,320,40,"Interpreter in a process","executes bytecode",true);visualLine(svg,180,147,180,158,true);visualBox(svg,20,158,320,40,"CPU / memory","native instructions and data",true);
+ const canvas=sprintEl("div",undefined,"vw-canvas");
+ let machineStep=Number.isInteger(v.machineStep)?Math.max(0,Math.min(3,v.machineStep)):0;
+ const stages=sprintEl("div",undefined,"sprint-actions m1-near-controls"),back=sprintButton("Previous layer",()=>{machineStep--;machineDraw();}),forward=sprintButton("Next layer",()=>{machineStep=machineStep===3?0:machineStep+1;machineDraw();});stages.append(back,forward);mechanism.append(stages,canvas);
+ const descriptions=["The input is source text; no CPU instruction is implied by a Python line.","CPython compiles source into its own bytecode. The exact bytecode depends on version and optimizations.","The OS hosts a Python process. CPython dispatches operations and maintains objects in memory.","The CPU executes the interpreter's native machine instructions. In this browser, WebAssembly also participates; the model is not a physical CPU trace."];
+ function machineDraw(){v.machineStep=machineStep;sprintPersist();canvas.replaceChildren();const svg=visualCanvas(canvas,descriptions[machineStep],250);m1MachineLayers(svg,machineStep);back.disabled=machineStep===0;forward.textContent=machineStep===3?"Replay layers":"Next layer";}
+ machineDraw();
  sprintText(mechanism,"Python defines behavior; CPython is one implementation. Bytecode can differ by version and optimizations can fold constant expressions. The diagram is an abstraction, not a hardware trace.");
  mechanism.append(sprintButton("Inspect actual CPython bytecode",()=>openCheckoutScriptLab("import dis\n# Compile source without running it.\ncode = compile('print(2 + 3)', '<receipt>', 'exec')\ndis.dis(code)\n# Now execute it.\nexec(code)")));
+}
+
+
+// Show how the register's source instructions evaluate and write to a console.
+// Language-level model; recorded CPython events are separately available.
+function checkoutExecutionStory(svg,m,step){
+ svg.setAttribute("viewBox","0 0 360 245");
+ svg.setAttribute("aria-label",m.phase+": "+m.caption+" Console: "+(m.output.join(", ")||"empty"));
+ const draw=(tag,a,t)=>{const n=visualSVG(tag,a,t);svg.append(n);return n;};
+ const box=(x,y,w,h,fill,stroke,rx=8)=>draw("rect",{x,y,width:w,height:h,rx,fill,stroke,"stroke-width":1.5});
+ const text=(x,y,value,fill="#dbeaf0",size=12,weight=400,anchor="start")=>{const n=draw("text",{x,y,"text-anchor":anchor},value);n.style.cssText="fill:"+fill+";font-size:"+size+"px;font-family:system-ui,sans-serif;font-weight:"+weight;};
+ const arrow=(d,on)=>draw("path",{d,fill:"none",stroke:on?"#8aefbf":"#587885","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"});
+ box(3,3,354,238,"#102432","#456876",14);
+ text(16,21,"CHECKOUT PROGRAM","#a6c9d6",12,800);
+ box(14,31,332,65,"#0a1c25","#456876");
+ for(let i=0;i<2;i++){
+  if(m.line===i)box(19,36+i*25,322,23,"#244d47","#83e3b8",4);
+  text(26,53+i*25,String(i+1),"#a6c9d6",11,400);
+  text(48,53+i*25,m.code[i],m.line===i?"#a9ffda":"#a6bfc9",14,700);
+ }
+ arrow("M180 96 V112 M175 107 L180 112 L185 107",step>0);
+ box(14,113,332,51,"#1c3945","#527482");
+ text(25,130,step===0?"EXPRESSION (NOT YET EVALUATED)":"EVALUATED ARGUMENT","#a6c9d6",10,800);
+ text(330,150,m.expression,step===0?"#b9cbd2":"#a9ffda",20,800,"end");
+ arrow("M180 164 V176 M175 171 L180 176 L185 171",step===2||step===4);
+ box(14,177,332,53,"#eef5ef","#a9c0b7",5);
+ text(25,192,"CONSOLE (PRINT OUTPUT)","#24493f",10,800);
+ if(!m.output.length)text(25,214,"Nothing printed yet","#55786b",13);
+ else m.output.forEach((val,i)=>text(25,207+i*15,String(val),"#24493f",13,700));
+}
+function m1MachineLayers(svg,step){
+ const {c,rect,txt,draw,arrow,title}=m1Diagram(svg,"Conceptual source, CPython bytecode, OS-hosted interpreter process, native CPU execution. Layer "+(step+1)+".",260);
+ title("SOURCE CODE IS NOT MACHINE CODE");
+ // Distinct document, bytecode representation, process frame and chip shapes.
+ rect(16,31,328,42,step===0?"#244d47":c.panel,step===0?c.mint:c.line,5);txt(26,45,"SOURCE TEXT",10,c.muted,800,"start");txt(254,59,"print(2 + 3)",14,c.ink,700);arrow(180,73,180,85,step>=1);
+ rect(16,85,328,45,step===1?"#244d47":c.panel,step===1?c.mint:c.line,5);txt(26,100,"COMPILE → BYTECODE",10,c.muted,800,"start");txt(250,117,step>=1?"CPython instructions":"Not compiled",12,step>=1?c.mint:c.muted,700);arrow(180,130,180,142,step>=2);
+ rect(16,142,328,56,step===2?"#244d47":c.panel,step===2?c.mint:c.line,5);txt(26,157,"OS PROCESS / BROWSER SANDBOX",10,c.muted,800,"start");rect(28,166,148,24,c.bg,c.line,3);txt(102,182,"Interpreter",11,c.ink,700);rect(192,166,140,24,c.bg,c.line,3);txt(262,182,"Objects / memory",10,c.ink,700);arrow(176,178,192,178,step>=2);arrow(180,198,180,210,step>=3);
+ rect(115,210,130,39,step===3?"#244d47":c.panel,step===3?c.mint:c.line,5);for(let i=0;i<7;i++){draw("line",{x1:107,y1:215+4*i,x2:115,y2:215+4*i,stroke:c.line});draw("line",{x1:245,y1:215+4*i,x2:253,y2:215+4*i,stroke:c.line});}txt(180,223,"CPU",10,c.muted,800);txt(180,239,"Native work",12,step===3?c.mint:c.ink,700);
 }

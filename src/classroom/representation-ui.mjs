@@ -23,19 +23,19 @@ function localRepresentationWorld(root,s,d,discover){
   sprintPersist();draw();
  }
  function draw(){
-  frame.replaceChildren();if(!discover)d.trace=Math.max(0,Math.min(3,Number.isInteger(d.trace)?d.trace:0));
+  m1CarryMediaCleanup();frame.replaceChildren();if(!discover)d.trace=Math.max(0,Math.min(3,Number.isInteger(d.trace)?d.trace:0));
   const index=discover?v.scene:[3,8,10,10][Math.max(0,Math.min(3,Number.isInteger(d.trace)?d.trace:0))],item=REPRESENTATION_SCENES[index];
   frame.append(sprintEl("small",discover?"SCENE "+(index+1)+" / "+(last+1):"TRACE "+((d.trace||0)+1)+" / 4","sprint-eyebrow"),sprintEl("h3",item.title));
   sprintText(frame,item.text);
   const canvas=sprintEl("div",undefined,"vw-canvas");frame.append(canvas);
   const svg=visualCanvas(canvas,item.title,180);
   function bits(value,width,y){const xs=representationBits(value,width),w=Math.min(40,300/width),start=(360-width*w)/2;xs.forEach(({bit,weight},i)=>{const x=start+i*w;visualText(svg,x+w/2,y-9,weight,"vw-label");svg.append(visualSVG("rect",{x:x+2,y,width:w-4,height:34,rx:5,class:"vw-node"+(bit?" vw-active":"")}));visualText(svg,x+w/2,y+22,bit,"vw-code");});}
-  function actions(labels,fn){const row=sprintEl("div",undefined,"sprint-actions");for(const [label,key] of labels)row.append(sprintButton(label,()=>{fn(key);sprintPersist();draw();}));frame.append(row);}
+  function actions(labels,fn){const row=sprintEl("div",undefined,"sprint-actions m1-near-controls");for(const [label,key] of labels)row.append(sprintButton(label,()=>{fn(key);sprintPersist();draw();}));frame.insertBefore(row,canvas);}
   if(item.kind==="tally"){for(let i=0;i<5;i++){const x=55+i*62;svg.append(visualSVG("circle",{cx:x,cy:45,r:16,class:"vw-token"}));svg.append(visualSVG("line",{x1:x,y1:80,x2:x,y2:115,class:"vw-wire vw-live"}));}visualText(svg,180,150,"5 objects → 5 marks","vw-code");}
   if(item.kind==="decimal"){for(let g=0;g<2;g++){const x=10+g*115;svg.append(visualSVG("rect",{x,y:15,width:105,height:105,rx:9,class:"vw-node"}));for(let i=0;i<10;i++)svg.append(visualSVG("circle",{cx:x+13+(i%5)*19,cy:43+Math.floor(i/5)*32,r:7,class:"vw-token"}));visualText(svg,x+52,110,"10");}for(let i=0;i<3;i++)svg.append(visualSVG("circle",{cx:252+i*30,cy:64,r:9,class:"vw-token"}));visualText(svg,180,151,"2 tens + 3 ones = 23","vw-code");}
   if(item.kind==="group"){const g=Math.max(0,Math.min(2,v.group||0));for(let i=0;i<5;i++)svg.append(visualSVG("circle",{cx:50+i*64,cy:75,r:17,class:"vw-token"}));if(g>=1)for(let i=0;i<2;i++)svg.append(visualSVG("rect",{x:24+i*128,y:43,width:115,height:64,rx:8,fill:"none",stroke:"currentColor","stroke-width":1.3}));if(g===2)svg.append(visualSVG("rect",{x:14,y:32,width:263,height:86,rx:10,fill:"none",stroke:"currentColor","stroke-width":2}));visualText(svg,180,150,["Five loose objects","Two pairs and one leftover","One group of four + one"][g],"vw-code");actions([[g===2?"Replay grouping":"Group by two","group"]],()=>v.group=(g+1)%3);}
-  if(item.kind==="place"){bits(v.value,v.width,48);visualText(svg,180,116,representationBits(v.value,v.width).filter(x=>x.bit).map(x=>x.weight).join(" + ")||"0","vw-code");visualText(svg,180,150,"Value = "+v.value,"vw-code");const row=sprintEl("div",undefined,"sprint-actions");for(const {weight,bit} of representationBits(v.value,v.width)){const b=sprintButton(String(weight),()=>{v.value^=weight;sprintPersist();draw();});b.setAttribute("aria-label","Toggle bit "+weight);b.setAttribute("aria-pressed",String(!!bit));row.append(b);}frame.append(row);sprintText(frame,"Tap a place value to include or remove its group.","muted");}
-  if(item.kind==="carry"){const n=Math.max(0,Math.min(16,v.count||0));bits(n,n===16?5:4,48);visualText(svg,180,120,"Count = "+n,"vw-code");visualText(svg,180,150,n===16?"Carry creates a new position":n===15?"Next count needs a fifth bit":"Add one; watch the places change.");actions([[n===16?"Reset count":"Add one","count"]],()=>v.count=(n+1)%17);}
+  if(item.kind==="place"){m1BinaryPlaceDiagram(svg,v.value,v.width);const row=sprintEl("div",undefined,"sprint-actions");for(const {weight,bit} of representationBits(v.value,v.width)){const b=sprintButton(String(weight),()=>{v.value^=weight;sprintPersist();draw();});b.setAttribute("aria-label","Toggle bit "+weight);b.setAttribute("aria-pressed",String(!!bit));row.append(b);}row.classList.add("m1-near-controls");frame.insertBefore(row,canvas);sprintText(frame,"Tap a place value to include or remove its group.","muted");}
+  if(item.kind==="carry"){const n=Math.max(0,Math.min(16,v.count||0));m1BinaryCarryDiagram(svg,n);actions([[n===16?"Reset count":"Add one","count"]],()=>v.count=(n+1)%17);}
   if(item.kind==="patterns"){const n=Math.max(1,Math.min(3,v.patternWidth||1));for(let level=0;level<=n;level++){for(let i=0;i<2**level;i++){const x=360/2**level*(i+.5),y=14+level*43;if(level>0)svg.append(visualSVG("line",{x1:360/2**(level-1)*(Math.floor(i/2)+.5),y1:y-34,x2:x,y2:y-9,class:"vw-wire"}));visualText(svg,x,y,level?i.toString(2).padStart(level,"0"):"Start","vw-code");}}visualText(svg,180,169,2**n+" patterns","vw-code");actions([["1 bit",1],["2 bits",2],["3 bits",3]],n=>v.patternWidth=n);}
   if(item.kind==="signal"){const on=!!v.signal;visualBox(svg,12,36,104,74,"Switch",on?"ON":"OFF",on);visualLine(svg,116,73,180,73,on);visualBox(svg,180,36,168,74,"Interpreted bit",on?1:0,on);visualText(svg,180,145,on?"High signal → 1":"Low signal → 0","vw-code");actions([[on?"Switch off":"Switch on",0]],()=>v.signal=on?0:1);}
   if(item.kind==="width"){const w=[5,7,8,16,32,64].includes(v.demoWidth)?v.demoWidth:8;const blocks=w<=8?1:w/8;for(let i=0;i<blocks;i++){const x=12+i*336/blocks;svg.append(visualSVG("rect",{x,y:35,width:336/blocks-4,height:45,rx:4,class:"vw-node vw-active"}));visualText(svg,x+(336/blocks-4)/2,62,w<=8?w:"8","vw-code");}visualText(svg,180,112,w+" bits → "+(2n**BigInt(w)).toString()+" patterns","vw-code");visualText(svg,180,151,"Unsigned max: "+(2n**BigInt(w)-1n).toString(),"vw-code");actions([5,7,8,16,32,64].map(w=>[w+" bits",w]),w=>v.demoWidth=w);}
@@ -103,11 +103,71 @@ function localRepresentationWorld(root,s,d,discover){
    sprintText(frame,raw?"Four characters: A, backslash, n, B.":"Three characters: A, newline, B.");
    frame.append(sprintButton("Run and inspect repr",()=>openCheckoutScriptLab((raw?"s = r'A\\nB'":"s = 'A\\nB'")+"\nprint(s)\nprint(repr(s), len(s), type(s).__name__)")));
   }
-  if(discover&&item.kind==="carry"&&typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF)reuseCarryMedia(frame);
+  if(discover&&item.kind==="carry"&&typeof M1_ENHANCED_REVIEW!=="undefined"&&M1_ENHANCED_REVIEW)m1CarryMedia(frame);
+  else if(discover&&item.kind==="carry"&&typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF)reuseCarryMedia(frame);
   if(!discover&&d.trace===3){const check=sprintEl("div");sprintText(check,"Recall check: What is the unsigned numeric value of binary 0101?","sprint-prompt");const answer=sprintEl("input");answer.type="text";answer.inputMode="numeric";answer.setAttribute("aria-label","Binary recall answer");const feedback=sprintEl("p","");feedback.setAttribute("role","status");const button=sprintButton("Check recall",()=>{const ok=answer.value.trim()==="5";feedback.textContent=ok?"Correct: four plus one.":"Try adding only the positions containing 1.";feedback.className=ok?"good":"bad";if(ok)v.recall=true;sprintPersist();next.disabled=!v.recall;});check.append(answer,button,feedback);frame.append(check);}
+  if(!svg.dataset.semantic)svg.setAttribute("aria-label",[item.title,...Array.from(svg.querySelectorAll("text")).map(t=>t.textContent)].join(". "));
   prev.disabled=discover?v.scene===0:(d.trace||0)===0;
   next.textContent=discover?(v.scene===last?"Trace →":"Next →"):(d.trace===3?"Practice →":"Next →");
   next.disabled=!discover&&d.trace===3&&!v.recall;
  }
  draw();
+}
+
+// CP-012: integrate the original Manim comparison in an isolated whole-M1 review build.
+// Download explicitly; the interactive scene and accessible transcript always work.
+let m1CarryMediaUrl=null,m1CarryMediaEpoch=0;
+function m1CarryMediaCleanup(){m1CarryMediaEpoch++;if(m1CarryMediaUrl){URL.revokeObjectURL(m1CarryMediaUrl);m1CarryMediaUrl=null;}}
+function m1CarryMedia(root){
+ const {sha256:digest,bytes:size,duration}=M1_CARRY_CONFIG,url=new URL("./visuals/binary-carry.mp4",location.href).href;
+ const section=sprintEl("section",undefined,"sprint-panel");
+ section.append(sprintEl("h4","Why 0011 becomes 0100"));
+ sprintText(section,"Predict the next four bits. Watch how adding one moves value between positions, then try the counter above with another value.");
+ const status=sprintEl("p","Optional "+Math.round(duration)+"-second original Manim animation · "+Math.round(size/1024)+" KiB","muted");status.setAttribute("role","status");
+ const slot=sprintEl("div"),button=sprintButton("Load animation (save for travel)",async()=>{
+  button.disabled=true;status.textContent="Checking the animation…";const epoch=m1CarryMediaEpoch;
+  try{
+   let cache=null;try{cache=await caches.open("learning-visual-media-"+digest.slice(0,16));}catch{}
+   let response=cache?await cache.match(url):null;
+   if(!response)response=await fetch(url,{cache:"no-store",credentials:"omit"});
+   if(!response.ok)throw Error("Video unavailable");const bytes=await response.arrayBuffer();
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+   if(bytes.byteLength!==size||actual!==digest)throw Error("Video integrity check failed");
+   const blob=new Blob([bytes],{type:"video/mp4"});let saved=false;if(cache)try{await cache.put(url,new Response(blob,{headers:{"Content-Type":"video/mp4"}}));saved=true;}catch{}
+   if(epoch!==m1CarryMediaEpoch||!slot.isConnected)return;
+   if(m1CarryMediaUrl)URL.revokeObjectURL(m1CarryMediaUrl);m1CarryMediaUrl=URL.createObjectURL(blob);
+   const video=document.createElement("video");video.controls=true;video.preload="metadata";video.playsInline=true;video.setAttribute("aria-label","Binary carry original Manim animation");video.style.cssText="width:100%;border-radius:8px;display:block";video.src=m1CarryMediaUrl;
+   video.onerror=()=>{status.textContent="Playback is unsupported. Use the interactive counter and transcript.";};slot.replaceChildren(video);status.textContent=saved?"Animation verified and saved for travel.":"Animation verified; storage unavailable. Online playback only.";
+  }catch{status.textContent="Animation unavailable. The interactive counter and text explanation still work.";}
+  finally{if(button.isConnected)button.disabled=false;}
+ });
+ const transcript=sprintEl("details");transcript.append(sprintEl("summary","Read the same explanation"));sprintText(transcript,"0011 represents 2 + 1. Adding one makes two ones, which become one group of two. This yields two groups of two; move that value into the fours place. The result is 0100 = 4. Nothing is lost or created except the one you added.");
+ section.append(button,status,slot,transcript);root.append(section);
+}
+
+// Visualize the meaning of a place value with grouped physical counters;
+// the selected bit is a switch for the whole group, not another item.
+function m1BinaryPlaceDiagram(svg,n,width){
+ const parts=representationBits(n,width),{c,rect,txt,draw,title}=m1Diagram(svg,parts.map(p=>p.bit+" × "+p.weight).join(" + ")+" equals "+n+".",235);
+ title("PLACE VALUE · SELECT WHOLE GROUPS");
+ const w=330/parts.length;
+ parts.forEach(({weight,bit},i)=>{const x=15+w*i;txt(x+w/2,39,weight,parts.length>5?12:16,c.muted,800);
+  rect(x+3,47,w-6,105,bit?"#244d47":c.panel,bit?c.mint:c.line,6);
+  if(weight<=8){const cols=weight>1?2:1;for(let j=0;j<weight;j++){const cx=x+w/2+(j%cols-(cols-1)/2)*16,cy=66+Math.floor(j/cols)*17;draw("circle",{cx,cy,r:6,fill:bit?c.amber:"#182e39",stroke:bit?c.amber:c.line});}}
+  else txt(x+w/2,91,weight+"×",11,bit?c.amber:c.muted,700);
+  txt(x+w/2,142,bit,21,bit?c.mint:c.muted,800);
+ });
+ txt(180,180,parts.filter(p=>p.bit).map(p=>p.weight).join(" + ")||"0",parts.length>5?12:14,c.ink,700);
+ txt(180,216,"Value = "+n,20,c.mint,800);
+}
+function m1BinaryCarryDiagram(svg,n){
+ const width=n===16?5:4,after=n.toString(2).padStart(width,"0"),prev=Math.max(0,n-1).toString(2).padStart(width,"0"),{c,rect,txt,draw,arrow,title}=m1Diagram(svg,"Count = "+n+". "+(n?prev+" plus one becomes "+after:"Begin with zero")+"; each group has double the preceding weight.",248);
+ title("ADD ONE COUNTER · EXCHANGE PAIRS");
+ const w=324/width,x=i=>18+i*w;
+ for(let i=0;i<width;i++){txt(x(i)+w/2,36,2**(width-i-1),13,c.muted,800);rect(x(i)+3,45,w-6,37,c.panel,c.line,5);txt(x(i)+w/2,71,prev[i],20,c.ink,800);}
+ txt(180,99,n?"Previous count "+(n-1)+" + 1":"No counters yet",11,c.muted,700);
+ if(n>0){for(let i=width-1;i>=0;i--)if(prev[i]!==after[i])arrow(x(i)+w/2,83,x(i)+w/2,128,true);}
+ for(let i=0;i<width;i++){rect(x(i)+3,130,w-6,44,after[i]==="1"?"#244d47":c.panel,after[i]!==prev[i]?c.amber:c.line,5);txt(x(i)+w/2,160,after[i],22,after[i]==="1"?c.mint:c.muted,800);}
+ const carry=n>0&&n%2===0;txt(180,198,n===16?"Carry creates a new position":n===15?"Next count needs a fifth bit":carry?"Two groups exchange for one group twice as big.":n?"Ones place receives the new counter.":"Add one; watch the places change.",11,c.muted,700);
+ txt(180,232,"Count = "+n,20,c.mint,800);
 }

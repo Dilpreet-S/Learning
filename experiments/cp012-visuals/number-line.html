@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Refund and floor division</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="./jsxgraph.css"><style>body{font:15px system-ui;color:#e3edf6;background:#101a2a;margin:0;padding:12px}h2{font-size:1.15rem;margin:0 0 8px}p{line-height:1.4;margin:8px 0}#board{height:220px;width:100%;background:#eef5ef;border-radius:12px}label{display:block;margin:10px 0}input{width:100%;accent-color:#159b89;min-height:44px}output{display:block;line-height:1.5;color:#a9ffda}button{min-height:44px;background:#264958;color:#fff;border:1px solid #82b7c2;border-radius:6px;padding:0 8px}</style>
+<h2>Which multiple is below the refund?</h2>
+<p>Floor division chooses the lower multiple, even for a negative credit. Change the signed amount.</p>
+<div id="board" class="jxgbox" role="img" aria-label="Number line, signed amount and lower multiple of four"></div>
+<label>Signed credit <strong id="amount">−5</strong><input aria-label="Signed credit" id="credit" type="range" min="-15" max="15" step="1" value="-5"></label>
+<output id="result" aria-live="polite"></output>
+<p id="explanation">Teal: actual credit. Purple: lower multiple of four. The gap is the remainder.</p>
+<script src="./jsxgraphcore.js"></script>
+<script>
+const slider=document.querySelector("#credit"),value=()=>Number(slider.value),multiple=()=>4*Math.floor(value()/4);
+function updateText(){const n=value(),q=Math.floor(n/4),r=n-4*q;document.querySelector("#amount").textContent=n;document.querySelector("#result").textContent=n+" // 4 = "+q+"; "+n+" % 4 = "+r+". Check: "+q+" × 4 + "+r+" = "+n+".";}
+updateText();
+try{
+ const board=JXG.JSXGraph.initBoard("board",{boundingbox:[-17,3,17,-3],axis:false,showCopyright:false,showNavigation:false,pan:{enabled:false},zoom:{enabled:false}});
+ const a=board.create("point",[value,()=>0.85],{name:"credit",fixed:true,size:5,fillColor:"#147d72",strokeColor:"#147d72",label:{fontSize:12}});
+ const b=board.create("point",[multiple,()=>-0.8],{name:"floor multiple",fixed:true,size:5,fillColor:"#805ad5",strokeColor:"#805ad5",label:{fontSize:12}});
+ board.create("line",[[-16,0],[16,0]],{straightFirst:false,straightLast:false,strokeColor:"#365c51",strokeWidth:2,fixed:true});
+ for(let i=-16;i<=16;i+=4){board.create("segment",[[i,-.2],[i,.2]],{strokeColor:"#365c51",fixed:true});board.create("text",[i,-.45,String(i)],{anchorX:"middle",fontSize:11,fixed:true});}
+ board.create("segment",[a,[value,0]],{strokeColor:"#147d72",dash:2,strokeWidth:2});board.create("segment",[b,[multiple,0]],{strokeColor:"#805ad5",dash:2,strokeWidth:2});
+ board.create("segment",[[multiple,1.5],[value,1.5]],{strokeColor:"#c55c25",strokeWidth:4});
+ slider.oninput=()=>{board.update();updateText();};document.body.dataset.ready="true";
+ window.proof=()=>({credit:a.X(),floor:b.X(),remainder:value()-multiple()});
+}catch{document.querySelector("#board").textContent="Graph unavailable. Use the number controls and equation.";slider.oninput=updateText;}
+</script></html>
