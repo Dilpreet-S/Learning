@@ -14,12 +14,12 @@ This is the canonical current-state record for the fresh project, not the histor
 
 | Field | Verified or recorded state |
 |---|---|
-| Current checkpoint | VLL-003 — R01 encoding and explanatory depth refinement; local review, deployment and acceptance pending |
+| Current checkpoint | VLL-004 — R01 unified chapter navigation; local review, deployment and acceptance pending |
 | Roadmap | 5 months, 3 cumulative development rounds each |
 | Accepted/deployed rounds | 0 of 15 |
 | Active development round | M1 / R01 — cumulative candidate created, feedback refinements; complete validation and preview before proceeding to R02 |
 | Current accepted teaching reference | Lab 01, positively reviewed locally; not an accepted cumulative R01 release |
-| Current source | R01 branch `visual-lab-r01`, [exact revised candidate](https://github.com/Dilpreet-S/Learning/blob/515a247a9ed1f180af3df3ed67738e4f7ef626a2/visual-lab/releases/r01/index.html); [original Lab 01 reference](labs/lab-01.html) preserved |
+| Current source | R01 branch `visual-lab-r01`, [exact revised candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html); [original Lab 01 reference](labs/lab-01.html) preserved |
 | Exact prototype commit | `4eb4150c034efd41de23c5e67600113824f5ac70` |
 | Exact prototype Git blob | `3823c8cd2c89ea50ab5e0b9ec60d67cd839050ad` |
 | Prototype SHA-256 (raw bytes) | `2e9d1e660c03acc006a983dd220a1d879b17a82a8923a9e434d84b941039f985` |
@@ -32,13 +32,14 @@ This is the canonical current-state record for the fresh project, not the histor
 | Still unverified | Fresh hosted deployment, physical mobile use, accessibility beyond prototype checks, real Python/SQL, encrypted sync, independent mastery, delayed retention |
 | Cost | Documentation and source commits only; no new services provisioned; actual account billing not independently audited |
 
-## Active candidate and next action — VLL-003
+## Active candidate and next action — VLL-004
 
-- Exact revised R01 artifact: `515a247a9ed1f180af3df3ed67738e4f7ef626a2` on `visual-lab-r01`, path `visual-lab/releases/r01/index.html`; blob `232974a0cc9bede155050c1e5a51f9cd9efc58cd`; SHA-256 `e6ff4e709428c1005da41f3886ca4607309d465aeb7cf554130e45d32c74ab57`. To reproduce, check out that commit and open the HTML directly in a browser. It is self-contained.
+- Exact revised R01 artifact: `b30e7603bb2614752a67ca14fcd7b24148ed884e` on `visual-lab-r01`, path `visual-lab/releases/r01/index.html`; blob `0fe6b5346b8fcbb8feac9e8e418048c3a85bf6c9`; SHA-256 `2861b79feb1c9ac8a66c5a77c3a40349156219d94fda58c0e6c8cc8dc9fcd4cd`. To reproduce, check out that commit and open the HTML directly in a browser. It is self-contained.
 - Learner feedback VFB-009/010: positive cumulative local review; CPU playback too fast. Fixed default to 3 seconds with 1.5/3/5/8-second choices for CPU and carry playback. Actual timing checks passed in Chromium emulated 1280/390/320 viewports. Remote blob matches tested local artifact. See [playback evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md).
 - VFB-011: revised signed-number explanation (stock change → counter wraps backward from zero → cancellation and signed weights). Local Playwright Chromium page.set_content tests at 1280/390/320 widths passed stock ±6, 1111 after decrement, −6 cancellation, ±6/−8 interpretation, no horizontal overflow or uncaught errors, and retained CPU 3-second default. Remote content blob matches tested local file. This was targeted verification, not full regression or physical/hosted testing.
 - VFB-012: four connected encoding substeps (shared code, hex, Unicode, actual UTF-8), expanded optional depth for all nine calculation chapters. Permanent requirement in blueprint §2 and shared development rules. Node syntax check and Playwright page.set_content at 1280/390/320 passed mapping mismatch, hex toggles/derivation, four UTF-8 byte lengths/payload reconstruction, mixed label, malformed-byte example, all nine depth sections, prior Lab 01 navigation and CPU speed/step, with no uncaught errors, horizontal page overflow or observed network requests. [Exact evidence](https://github.com/Dilpreet-S/Learning/blob/8cfce09ea4d42c2a4714719dfc1c5130ad83a870/visual-lab/evidence/R01-ENCODING-DEPTH.md). Targeted checks only; not a full release or physical-device/offline persistence audit.
-- Next: confirm encoding/depth, signed-number explanation and pacing, complete full coverage/technical/physical mobile/offline/storage checks as applicable, verify authorized existing Pages route and deploy isolated preview, record exact deployment evidence and obtain explicit acceptance. No cloud preview or final R01 acceptance yet. Do not start R02. Rollback teaching baseline remains archived Lab 01. No new paid resources or production changes.
+- VFB-013: unified shell/logo/header, chapter selector, typography, content width and segmented progress. Overall numbering 01–15 with local chapter counters; Next chapter and Previous chapter link the sections. Targeted Playwright Chromium checks via page.set_content at widths 1280/390/320 passed all 15 step jumps, chapter switching, cross-chapter forward/back, and no horizontal page overflow or uncaught errors. Inspected 390px rendering. Exact Git blob matches tested artifact. Rule added to shared development contract. No computational model or curriculum changes in this refinement.
+- Next: confirm consistent navigation, encoding/depth, signed-number explanation and pacing, complete full coverage/technical/physical mobile/offline/storage checks as applicable, verify authorized existing Pages route and deploy isolated preview, record exact deployment evidence and obtain explicit acceptance. No cloud preview or final R01 acceptance yet. Do not start R02. Rollback teaching baseline remains archived Lab 01. No new paid resources or production changes.
 
 The sections below document the original reference and initial R01 plan; use the active candidate above rather than restarting R01 from scratch.
 
@@ -56,7 +57,7 @@ Open `visual-lab/labs/lab-01.html` in a browser. It is a self-contained HTML art
 
 | Round | Month | Status | Source/review/deployment evidence |
 |---|---|---|---|
-| R01 | M1 | Local cumulative candidate; positively reviewed; playback, signed-number and encoding/depth fixes awaiting confirmation | [candidate](https://github.com/Dilpreet-S/Learning/blob/515a247a9ed1f180af3df3ed67738e4f7ef626a2/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); no hosted deployment |
+| R01 | M1 | Local cumulative candidate; positively reviewed; playback, signed-number, encoding/depth and consistent navigation fixes awaiting confirmation | [candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); no hosted deployment |
 | R02 | M1 | Planned | — |
 | R03 | M1 | Planned | — |
 | R04 | M2 | Planned | — |
@@ -97,3 +98,5 @@ State transitions: planned → implementing → technical validation → preview
 - VLL-002, 2026-12-21: recorded VFB-011, implemented and archived incremental signed-number teaching refinement, verified exact tested blob. No hosted deployment or final acceptance.
 
 - VLL-003, 2026-12-21: recorded VFB-012, archived encoding/depth revision and targeted evidence; updated blueprint and common development contract. No hosted deployment or final acceptance.
+
+- VLL-004, 2026-12-21: recorded VFB-013, archived consistent classroom shell and continuous step navigation, verified targeted navigation and layout tests and updated shared contract. No hosted deployment or final acceptance.
