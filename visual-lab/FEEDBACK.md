@@ -52,6 +52,10 @@ Learner reported "cannot load" after receiving the portable R02 HTML. Exact caus
 
 After the R02 split-asset preview and positive response ("ok good"), the learner explicitly requested Development 3. This is authorization to continue from the R02 educational candidate; it is not a statement that hosted Python, physical phone, offline or storage checks were all verified. R02 remains preserved. R03 adds 18 steps and the validated native checkout/SQLite project. [Source](https://github.com/Dilpreet-S/Learning/tree/da36705350f39f3857af988d159f1c5a48695af8/visual-lab/releases/r03) · [R03 preview](https://visual-lab-r03.learning-classroom-preview.pages.dev/) · [evidence](https://github.com/Dilpreet-S/Learning/blob/5fa6f4d1041c1885a94512235b4cbc5acbf72ed6/visual-lab/evidence/R03-PREVIEW-DEPLOYMENT.md). R03 learner review pending; hosted SQLite and outstanding technical gates remain open.
 
+### VFB-015 — Browser SQL and full analytical query reasoning
+
+Learner asked for an alternative SQL runtime and whether logical execution order, window functions, nested queries versus CTEs are covered; positively responded to the proposed integrated SQL laboratory and sql.js-first approach. Decision: actual browser SQLite in R03; explicit logical order in M1, comprehensive windows/subqueries/nonrecursive CTEs in R06, recursive CTEs and physical plans in R08. Keep native SQLite project, teach all mechanisms and choices with editable results and progressive depth. No additional infrastructure or release count. Status: approved refinement, not implemented. npm retrieval of candidate sql.js 1.13.0 failed with DNS EAI_AGAIN in working environment; registry metadata/archive were also inaccessible through web retrieval. Acquire verified official distribution and test before deployment; official SQLite WASM remains fallback. No claims of compatibility or runtime availability. Existing R03 preview unchanged and not accepted for M1 closure.
+
 ## Future entries
 
 For each meaningful feedback item, record:
