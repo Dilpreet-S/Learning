@@ -14,7 +14,7 @@ This is the canonical current-state record for the fresh project, not the histor
 
 | Field | Verified or recorded state |
 |---|---|
-| Current checkpoint | VLL-004 — R01 unified chapter navigation; local review, deployment and acceptance pending |
+| Current checkpoint | VLL-004 — R01 unified chapter navigation positively reviewed; remaining validation, deployment and final acceptance pending |
 | Roadmap | 5 months, 3 cumulative development rounds each |
 | Accepted/deployed rounds | 0 of 15 |
 | Active development round | M1 / R01 — cumulative candidate created, feedback refinements; complete validation and preview before proceeding to R02 |
@@ -39,7 +39,8 @@ This is the canonical current-state record for the fresh project, not the histor
 - VFB-011: revised signed-number explanation (stock change → counter wraps backward from zero → cancellation and signed weights). Local Playwright Chromium page.set_content tests at 1280/390/320 widths passed stock ±6, 1111 after decrement, −6 cancellation, ±6/−8 interpretation, no horizontal overflow or uncaught errors, and retained CPU 3-second default. Remote content blob matches tested local file. This was targeted verification, not full regression or physical/hosted testing.
 - VFB-012: four connected encoding substeps (shared code, hex, Unicode, actual UTF-8), expanded optional depth for all nine calculation chapters. Permanent requirement in blueprint §2 and shared development rules. Node syntax check and Playwright page.set_content at 1280/390/320 passed mapping mismatch, hex toggles/derivation, four UTF-8 byte lengths/payload reconstruction, mixed label, malformed-byte example, all nine depth sections, prior Lab 01 navigation and CPU speed/step, with no uncaught errors, horizontal page overflow or observed network requests. [Exact evidence](https://github.com/Dilpreet-S/Learning/blob/8cfce09ea4d42c2a4714719dfc1c5130ad83a870/visual-lab/evidence/R01-ENCODING-DEPTH.md). Targeted checks only; not a full release or physical-device/offline persistence audit.
 - VFB-013: unified shell/logo/header, chapter selector, typography, content width and segmented progress. Overall numbering 01–15 with local chapter counters; Next chapter and Previous chapter link the sections. Targeted Playwright Chromium checks via page.set_content at widths 1280/390/320 passed all 15 step jumps, chapter switching, cross-chapter forward/back, and no horizontal page overflow or uncaught errors. Inspected 390px rendering. Exact Git blob matches tested artifact. Rule added to shared development contract. No computational model or curriculum changes in this refinement.
-- Next: confirm consistent navigation, encoding/depth, signed-number explanation and pacing, complete full coverage/technical/physical mobile/offline/storage checks as applicable, verify authorized existing Pages route and deploy isolated preview, record exact deployment evidence and obtain explicit acceptance. No cloud preview or final R01 acceptance yet. Do not start R02. Rollback teaching baseline remains archived Lab 01. No new paid resources or production changes.
+- Learner review (2026-12-21): positively reviewed the unified local candidate ("perfect i like this"). Preserve this interface as the R01 visual baseline. This confirms the latest navigation refinement, not completion of hosted/physical validation or final round acceptance.
+- Next: confirm remaining encoding/depth, signed-number explanation and pacing where needed, complete full coverage/technical/physical mobile/offline/storage checks as applicable, verify authorized existing Pages route and deploy isolated preview, record exact deployment evidence and obtain explicit acceptance. No cloud preview or final R01 acceptance yet. Do not start R02. Rollback teaching baseline remains archived Lab 01. No new paid resources or production changes.
 
 The sections below document the original reference and initial R01 plan; use the active candidate above rather than restarting R01 from scratch.
 
@@ -57,7 +58,7 @@ Open `visual-lab/labs/lab-01.html` in a browser. It is a self-contained HTML art
 
 | Round | Month | Status | Source/review/deployment evidence |
 |---|---|---|---|
-| R01 | M1 | Local cumulative candidate; positively reviewed; playback, signed-number, encoding/depth and consistent navigation fixes awaiting confirmation | [candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); no hosted deployment |
+| R01 | M1 | Local cumulative candidate; positively reviewed; unified navigation positively reviewed; remaining validation and deployment pending | [candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); no hosted deployment |
 | R02 | M1 | Planned | — |
 | R03 | M1 | Planned | — |
 | R04 | M2 | Planned | — |
