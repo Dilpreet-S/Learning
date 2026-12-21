@@ -307,6 +307,10 @@ Develop one round → verify technical behavior and educational evidence → dep
 - Record the exact deployed commit/artifact, preview URL and deployment ID, acceptance date, outstanding gaps and rollback pointer. Keep the prior accepted release recoverable. Maintain compatible/migratable learner storage and preserve versions; never discard progress or silently introduce incompatible updates.
 - Each round includes appropriate theory and mathematical intuition, interactive mechanisms, practice, independent challenges and retention. All earlier detailed requirements, zero additional cost, privacy, genuine execution versus conceptual modeling, mobile and offline constraints continue unchanged.
 
+### Numbered development prompts
+
+Use **Prompt N**, **Development N**, or **Round N** (N = 1–15) to execute the corresponding saved brief in [visual-lab/prompts/README.md](visual-lab/prompts/README.md). Every brief incorporates the [shared development contract](visual-lab/prompts/00-DEVELOPMENT-RULES.md), current checkpoint, feedback and relevant sections of this blueprint. The prompts operationalize the already approved scope; they do not supersede it or imply a round is accepted. Inspect the exact previous cumulative implementation, retrieve only relevant material, verify prerequisites and actual deployment evidence, and continue from the next permitted round. See [HANDOVER.md](visual-lab/HANDOVER.md) for switching assistants or reproducing independently.
+
 ### Canonical continuity files
 
 | File | Purpose and update trigger |
@@ -317,5 +321,6 @@ Develop one round → verify technical behavior and educational evidence → dep
 | [Portable AI handover](visual-lab/HANDOVER.md) | Copyable prompt, required reading order, resume/reproduce/mentor modes and operational constraints. Keep current when paths or governing workflow change. |
 | [Lab 01 reference](visual-lab/labs/lab-01.html) | Exact reviewed standalone HTML baseline, preserved in Git. Later accepted releases are identified by the checkpoint. |
 | [Research registry](research/INDEX.md) | Historical research and source/license evidence. Use relevant mechanisms rather than reinventing or blindly importing libraries. |
+| [Development prompt index](visual-lab/prompts/README.md) and [shared rules](visual-lab/prompts/00-DEVELOPMENT-RULES.md) | Fifteen stage-specific briefs and shared operational checks; update only to reflect approved scope and workflow. |
 
 These files make the project independent of any chat's context window or a particular AI. A new assistant must read them and inspect actual source, then resume from the verified checkpoint or independently reproduce it using its own authorized environment. Public source does not include private learner data or account access. Historical documents remain available but cannot override the approved fresh blueprint. No claim of deployment or acceptance without exact evidence.
