@@ -1,9 +1,9 @@
-# Visual Learning Lab — Master Blueprint v2.0
+# Visual Learning Lab — Master Blueprint v2.1
 ## From Bit to Intelligence
 
 **Date:** 2026-12-21  
 **Status:** User-approved master blueprint; latest Lab 01 educational approach positively reviewed. This is the governing design reference for fresh development, not a claim that the whole classroom or curriculum is implemented.
-**Previous approved reference:** [v1.0](https://github.com/Dilpreet-S/Learning/blob/7e3adf7da76c2ddca557f1f9a5c951f05c5b6312/VISUAL_LEARNING_LAB_REFERENCE.md). Version 2.0 preserves the earlier requirements and adds the accepted prototype feedback, continuous narrative, early system design, detailed technology mapping and development strategy.  
+**Previous approved reference:** [v1.0](https://github.com/Dilpreet-S/Learning/blob/7e3adf7da76c2ddca557f1f9a5c951f05c5b6312/VISUAL_LEARNING_LAB_REFERENCE.md). Version 2.0 preserves the earlier requirements and adds the accepted prototype feedback, continuous narrative, early system design, detailed technology mapping and development strategy. Version 2.1 retains all of that scope and formalizes fifteen cumulative release rounds, portable handover, deployment checkpoint and learner feedback. [v2.0 snapshot](https://github.com/Dilpreet-S/Learning/blob/92f86a7414625c597075829bee2ad63fe28f73e0/VISUAL_LEARNING_LAB_REFERENCE.md).  
 **Reference baseline:** CP-021 `d9a8b081b4603473d33aaa4fb3425c2b45d14d35` retained unchanged as engineering history. This document defines a fresh educational design, not a mandate to extend the prior classroom UI.  
 **Primary career targets:** Data Engineer and AI Engineer (including applied deep learning, LLM and agentic AI engineering).
 
@@ -30,7 +30,7 @@ Computers do not literally think. Develop accurate mental models, and distinguis
 
 ### Teaching standard established through Lab 01
 
-The learner positively reviewed the standalone HTML learning experience and its revised explanations of physical memory, electrical charge, binary interpretation and software meaning. Preserve its clean, mature, minimal visual approach. The accepted design reference is the latest local prototype named `visual-learning-lab-01-charge-to-binary.html`; this document does not assert that the prototype file itself has already been committed or deployed.
+The learner positively reviewed the standalone HTML learning experience and its revised explanations of physical memory, electrical charge, binary interpretation and software meaning. Preserve its clean, mature, minimal visual approach. The accepted teaching reference is the positively reviewed local prototype originally named `visual-learning-lab-01-charge-to-binary.html`, now archived byte-for-byte at [visual-lab/labs/lab-01.html](visual-lab/labs/lab-01.html), commit `4eb4150c034efd41de23c5e67600113824f5ac70`. It has not yet been deployed as a fresh release.
 
 Every substantial concept should answer:
 - **Why?** What limitation or need motivated this concept?
@@ -261,8 +261,8 @@ Implement only the layer a validated learning experience actually requires. The 
 ### Current position (2026-12-21)
 
 - Approved direction: visual learning philosophy, Lab 01's revised teaching approach, continuous story, Data Engineer / AI Engineer career targets, deep learning, agentic AI, system design from M3 and retention strategy.
-- Lab 01: standalone HTML prototype positively reviewed, including charge → binary → software interpretation; prior revisions preserved. No claim of complete physical mobile, storage, retention or production acceptance. This reference update alone does not upload the HTML or deploy it.
-- Next: preserve the accepted Lab 01 artifact as a reference implementation and build Lab 02 (arithmetic and logic gates), connecting remembered apple quantities to how the checkout calculates a total price. Teach the intervening mathematical and physical mechanisms; introduce addition, gates, half/full adders and carries before jumping to more advanced operations.
+- Lab 01: standalone HTML prototype positively reviewed, including charge → binary → software interpretation; prior revisions preserved. No claim of complete physical mobile, storage, retention or production acceptance. The exact HTML is now archived in Git; a fresh hosted deployment remains pending. See [current checkpoint](visual-lab/CHECKPOINT.md) for actual evolving state.
+- Next at the v2.1 baseline: use the archived Lab 01 artifact as a reference implementation and build Lab 02 (arithmetic and logic gates), connecting remembered apple quantities to how the checkout calculates a total price. Teach the intervening mathematical and physical mechanisms; introduce addition, gates, half/full adders and carries before jumping to more advanced operations.
 - Future: actual Python visual execution, project continuity, assessment, offline and encrypted persistence must be verified when integrated, not assumed from the standalone prototype or old classroom.
 
 Reuse an accepted visual family without repeatedly asking the learner to approve minor engineering decisions. New instructional mechanisms (e.g. call-stack growth/unwinding, recursion, graph traversal, backpropagation, attention, system load and failure) merit focused validation of comprehension, not merely screenshot geometry or passing tests. Keep brief versioned decisions and evidence; avoid returning to a burdensome checkpoint process. No dependence on a separate development agent is required by this blueprint.
@@ -272,3 +272,50 @@ Begin with one exceptional interactive prototype, not a full course, dashboard, 
 Research relevant mechanism → design the learning interaction → build one standalone prototype → personally experience and assess comprehension → refine → extract reusable mechanisms only after approval. Verify actual changed inputs and causal visuals, real execution vs simulations, accessibility, phone usability, retention and independent transfer. Teach concepts before exposing technical metadata. Automated tests demonstrate functionality, not educational acceptance. Do not expand to hundreds of lessons until the teaching standard is demonstrated.
 
 Preserve existing research, curriculum depth and milestones, diagnostic (privately), and earlier repository history. Selectively reuse validated components where appropriate; no automatic inheritance of the previous interface. Treat this document as the approved educational direction for a fresh design. Any later modification must be explicit and version controlled; do not silently replace its principles or career targets. This is documentation only; it does not certify implementation, external licensing, resource use, mastery or production readiness.
+
+
+## 11. Approved 15-round cumulative release strategy (v2.1)
+
+Five months, three development releases per month, fifteen total planned release rounds. Rounds are cohesive usable increments of the existing curriculum, **not** individual lessons, a substitute for detailed topic coverage, mastery claims, or fixed equal-duration deadlines. Grouping topics here does not delete any requirements in Sections 1–10. Preserve the existing detailed curriculum and prerequisite progression, with parallel practice and retention. Begin studying as soon as R01 is usable, not after all fifteen rounds.
+
+| Round | Month | Development scope |
+|---|---|---|
+| R01 | M1 — Foundations | Number representation and encoding, binary arithmetic, logic gates, half/full adders, CPU/registers/instructions and memory; extend the positively reviewed Lab 01 into the connected foundations of the checkout story. |
+| R02 | M1 | Genuine Python execution, interpreter intuition, variables, objects/references, types/operators, conditions, loops, collections, functions, scope and call stack. |
+| R03 | M1 | OOP, exceptions, modules, iterators/generators, practical internals, debugging/testing, Git/Linux, files, SQL fundamentals and the complete validated checkout/transaction project. |
+| R04 | M2 — DSA and data engineering | Complexity and operation counting, arrays, strings, hashing, searching and sorting. |
+| R05 | M2 | Stacks, queues, linked lists, recursion, trees, heaps, graphs, vectors, matrices, probability and statistics foundations. |
+| R06 | M2 | SQL, joins/windows, data models, schemas, ETL/ELT, formats, incremental/idempotent processing, statistics/data quality, inventory and logistics project. |
+| R07 | M3 — Advanced algorithms, ML and system design | Advanced problem-solving patterns (see detailed M3 curriculum), calculus, optimization, mathematical reasoning. |
+| R08 | M3 | Dedicated system design, APIs, client-server/network basics, caches, queues, databases and query plans, transactions, orchestration, warehouse/lake architecture, dimensional modeling, scalability and reliability. |
+| R09 | M3 | Classical ML, evaluation, neural-network foundations, scalar autodiff and tensor operations, backpropagation, demand-forecasting project. |
+| R10 | M4 — Deep learning and AI | PyTorch, tensors, deep learning, optimization, CNNs after prerequisites and sequence models. |
+| R11 | M4 | Transformers, tokenization, embeddings, positional information, attention, LLM inference, vector retrieval, BM25, reranking, RAG and grounding. |
+| R12 | M4 | Agentic AI, structured outputs, tool calling, MCP, state, permissions, failure/recovery, orchestration, evaluation and intelligent assistant. |
+| R13 | M5 — Production and interviews | Distributed systems, Spark/local equivalent, Kafka/local equivalent, streaming, advanced system design, partitioning and consistency. |
+| R14 | M5 | MLOps, LLMOps, Docker/Podman, CI/CD, monitoring, security, reliability, reproducibility, drift and inference trade-offs. |
+| R15 | M5 | Integrated portfolio project, cumulative independent assessments and role-aligned interview preparation. |
+
+### Release lifecycle
+
+Develop one round → verify technical behavior and educational evidence → deploy isolated cumulative online preview → personal desktop/mobile review and experimentation → address meaningful feedback → explicitly accept and version the release → proceed to the next round.
+
+- Work in an isolated development branch. Maintain accepted prior content and exact source/build snapshots; do not overwrite the historical classroom. Reuse existing free-tier Cloudflare Pages only with verified configuration, quotas, and authorization. Do not promote a preview to production without explicit approval.
+- Test changed interactions, accuracy, accessibility, actual code/SQL execution where relevant, responsiveness, offline/recovery when in scope, regression of earlier lessons, and learner-owned artifact preservation. Run the relevant physical-device checks; record what was and was not tested. Automated success and generated screenshots are not educational acceptance.
+- Review visual intuition, educational depth, meaningful input manipulation, mistake-specific foundational explanations, continuous story and project continuity, independent reconstruction and retention mechanisms. Measure actual delayed mastery separately during study; do not withhold a usable lesson solely until a future retention date.
+- Give the learner a direct verified preview link and a concise review guide; document feedback and fix blocking issues. No next development round until explicit acceptance of this one. Avoid unnecessary requests for approval on minor implementation choices within the agreed design.
+- Record the exact deployed commit/artifact, preview URL and deployment ID, acceptance date, outstanding gaps and rollback pointer. Keep the prior accepted release recoverable. Maintain compatible/migratable learner storage and preserve versions; never discard progress or silently introduce incompatible updates.
+- Each round includes appropriate theory and mathematical intuition, interactive mechanisms, practice, independent challenges and retention. All earlier detailed requirements, zero additional cost, privacy, genuine execution versus conceptual modeling, mobile and offline constraints continue unchanged.
+
+### Canonical continuity files
+
+| File | Purpose and update trigger |
+|---|---|
+| [Master Blueprint](VISUAL_LEARNING_LAB_REFERENCE.md) | This governing approved design; change only for explicit approved decisions, retaining Git history. |
+| [Current checkpoint](visual-lab/CHECKPOINT.md) | Source, scope, deployment and review state, exact evidence, reproduction and rollback, blockers and next action. Update at meaningful progress, deployment, review and acceptance. |
+| [Feedback log](visual-lab/FEEDBACK.md) | Stable feedback IDs, observations, approved refinements, source/evidence, status and remaining issues. Update on feedback and fixes. |
+| [Portable AI handover](visual-lab/HANDOVER.md) | Copyable prompt, required reading order, resume/reproduce/mentor modes and operational constraints. Keep current when paths or governing workflow change. |
+| [Lab 01 reference](visual-lab/labs/lab-01.html) | Exact reviewed standalone HTML baseline, preserved in Git. Later accepted releases are identified by the checkpoint. |
+| [Research registry](research/INDEX.md) | Historical research and source/license evidence. Use relevant mechanisms rather than reinventing or blindly importing libraries. |
+
+These files make the project independent of any chat's context window or a particular AI. A new assistant must read them and inspect actual source, then resume from the verified checkpoint or independently reproduce it using its own authorized environment. Public source does not include private learner data or account access. Historical documents remain available but cannot override the approved fresh blueprint. No claim of deployment or acceptance without exact evidence.
