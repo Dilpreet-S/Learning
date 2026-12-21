@@ -1,8 +1,8 @@
 /* R03: same-origin shell and previously verified runtime cache only. No private data sync. */
-const SHELL='vll-r03-shell-b8c1f6072fd80ef5';
+const SHELL='vll-r03-shell-sql-candidate-1';
 const RUNTIME='vll-python-0.29.5-b2ddd8fc';
 const ROOT=new URL('./',self.location.href);
-const shell=['index.html','manifest.webmanifest','icon.svg','runtime-notices.txt'];
+const shell=['index.html','manifest.webmanifest','icon.svg','runtime-notices.txt','sql-lab.js','sql-core.js','sql-worker.js','vendor/sqljs/sql-wasm.js','vendor/sqljs/sql-wasm.wasm','vendor/sqljs/LICENSE','vendor/sqljs/AUTHORS','vendor/sqljs/PROVENANCE.md'];
 const runtime=new Set(['pyodide-lock.json','pyodide.asm.js','pyodide.asm.wasm','pyodide.js','python_stdlib.zip'].map(n=>new URL('runtime/'+n,ROOT).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(SHELL);await c.addAll(shell.map(p=>new URL(p,ROOT).href));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('vll-r03-shell-')&&k!==SHELL)await caches.delete(k);await self.clients.claim();})()));

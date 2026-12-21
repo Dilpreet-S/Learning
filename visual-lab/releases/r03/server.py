@@ -71,6 +71,7 @@ def transaction_demo(rollback, quantity):
     finally:db.close()
 
 STATIC={'index.html','runtime-notices.txt','runtime-source-recipe.zip','project.zip','sw.js','manifest.webmanifest','icon.svg'}
+STATIC.update(['sql-lab.js','sql-core.js','sql-worker.js','vendor/sqljs/sql-wasm.js','vendor/sqljs/sql-wasm.wasm','vendor/sqljs/LICENSE','vendor/sqljs/AUTHORS','vendor/sqljs/PROVENANCE.md'])
 STATIC.update('runtime/'+n for n in ('pyodide-lock.json','pyodide.asm.js','pyodide.asm.wasm','pyodide.js','python_stdlib.zip'))
 MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.wasm':'application/wasm','.zip':'application/zip','.txt':'text/plain; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml'}
 class Handler(BaseHTTPRequestHandler):

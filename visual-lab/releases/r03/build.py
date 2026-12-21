@@ -32,6 +32,7 @@ markup='''<section id="r02" hidden aria-labelledby="py-title"><nav id="py-progre
 html=base.replace('</main>\n</body></html>',css+markup+'\n<script>'+ui.replace('</script','<\\/script')+'</script>\n</main>\n</body></html>')
 assert 'show-py2' in html and 'window.VLLSelectPython(0)' in html and len(html)>len(base)
 html=html.replace('</head>','<link rel="manifest" href="./manifest.webmanifest">\n</head>',1)
+html=html.replace('</main>\n</body></html>','<script src="./sql-lab.js"></script>\n</main>\n</body></html>')
 (root/'index.html').write_text(html)
 if '--portable' in sys.argv:
     payload={p.name:base64.b64encode(p.read_bytes()).decode() for p in (root/'runtime').iterdir() if p.is_file()}
