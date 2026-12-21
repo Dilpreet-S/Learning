@@ -28,6 +28,10 @@ Append public-safe educational and product feedback here. Keep actual private at
 
 Revised local candidate: [exact HTML](https://github.com/Dilpreet-S/Learning/blob/f820cf7774ab8d5e24a2572e2b6ba5950bba5496/visual-lab/releases/r01/index.html). [Playback evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md). Treat comfortable reading pace and learner-adjustable playback as a reusable interaction standard; do not alter unrelated accepted visuals. No hosted preview or physical mobile acceptance yet.
 
+### VFB-011 — Signed numbers (R01 local review)
+
+Observation: the distinction between negative and positive values in the original two-interpretations diagram was confusing. Introduced three sequential interactive steps: stock changes (+6/−6), counting backward from zero in a four-bit counter and deriving the cancellation rule, and comparing unsigned/signed place weights. The optional flip-bits-plus-one explanation derives why the shortcut works. Preserve the slower playback and earlier content. Status: implemented; learner review pending. [Exact revised candidate](https://github.com/Dilpreet-S/Learning/blob/7f8f13488362f3885ca453d9815a276b4051e468/visual-lab/releases/r01/index.html). Browser checks: 1280/390/320 viewport, stock changes, wrap to 1111, −6 cancellation, signed +6/−6/−8, no overflow/errors, CPU speed remains 3 s. No hosted or physical-device acceptance implied.
+
 ## Future entries
 
 For each meaningful feedback item, record:
