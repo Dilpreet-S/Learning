@@ -46,7 +46,7 @@ After the R01 isolated preview was deployed, the learner requested Development 2
 
 ### VFB-014 — R02 portable loading failure
 
-Learner reported "cannot load" after receiving the portable R02 HTML. Exact cause unknown; the large embedded runtime may be a factor. Same candidate now hosted using small entry HTML and separately loaded pinned runtime assets. [Preview](https://visual-lab-r02.learning-classroom-preview.pages.dev/) · [Deployment evidence](https://github.com/Dilpreet-S/Learning/blob/98ed5785ca0f2014f0e8c71fc99971a2633356d2/visual-lab/evidence/R02-PREVIEW-DEPLOYMENT.md). Status: preview deployment verified by API, actual learner loading and Python execution confirmation pending. Keep the approved R01 interface and curriculum; no redesign or acceptance inferred.
+Learner reported "cannot load" after receiving the portable R02 HTML. Exact cause unknown; the large embedded runtime may be a factor. Same candidate now hosted using small entry HTML and separately loaded pinned runtime assets. [Preview](https://visual-lab-r02.learning-classroom-preview.pages.dev/) · [Deployment evidence](https://github.com/Dilpreet-S/Learning/blob/98ed5785ca0f2014f0e8c71fc99971a2633356d2/visual-lab/evidence/R02-PREVIEW-DEPLOYMENT.md). Status: preview deployment verified by API; learner replied "ok good" after receiving the hosted link and Prepare/Run instructions. Positive response to the delivery change recorded; no explicit statement confirming individual runtime, offline or physical-device checks, or final R02 acceptance. Keep the approved R01 interface and curriculum; no redesign or acceptance inferred.
 
 ## Future entries
 
