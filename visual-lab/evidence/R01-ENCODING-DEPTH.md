@@ -17,7 +17,7 @@ Original explanatory copy, not imported third-party course content. Consulted th
 - Unicode Consortium, Technical Introduction: https://unicode.org/standard/principles.html
 - Unicode Consortium, UTF FAQ: https://www.unicode.org/faq/utf_bom.html
 - IETF RFC 3629: https://www.rfc-editor.org/info/rfc3629/
-- University of Virginia/University of Vermont teaching references not adopted as runtime; base-16 mapping verified using the derivation 2^4 = 16 and reference https://web.stanford.edu/class/cs107a/notes/integer-bases
+- Base-16 mapping verified using the derivation 2^4 = 16 and Stanford's teaching reference https://web.stanford.edu/class/cs107a/notes/integer-bases
 No third-party code/assets copied. Browser-native encoding; diagrams and explanatory text authored for this lab.
 
 ## Exact artifact
