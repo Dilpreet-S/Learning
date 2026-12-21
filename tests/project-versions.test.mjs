@@ -13,6 +13,10 @@ test("Project snapshots preserve private branches, source, provenance and parent
  assert.deepEqual(projectVersions((await decryptState(await encryptState(merged,"test-long-passphrase"),"test-long-passphrase")).events),versions);
  const {key}=await syncKeys("ab".repeat(32));assert.deepEqual(projectVersions((await openSyncState(await sealSyncState(merged,key),key)).events),versions);
  const draft=projectDraftFromVersion(versions[1]);assert.ok(validateProjectDraft(draft));draft.source="changed";assert.equal(versions[1].source,"print(0)");
- assert.throws(()=>projectVersionRecord({concept:"computation-01.goal",source:"x".repeat(4001)}));assert.throws(()=>projectVersionRecord({concept:"computation-01.goal",source:"x",parent:"/bad"}));
+ assert.throws(()=>projectVersionRecord({concept:"computation-01.goal",source:"x".repeat(8001)}));assert.throws(()=>projectVersionRecord({concept:"computation-01.goal",source:"x",parent:"/bad"}));
  assert.equal(projectVersions([{kind:"practice",module:"python-foundations",text:a.text}]).length,0);
+});
+
+test("Larger workspace scripts fit the existing event envelope without weakening replay or archive bounds",()=>{
+ const source="print(425)\n# "+"x".repeat(7500);const record=projectVersionRecord({concept:"modules-13.integration",source});assert.equal(record.source,source);assert.ok(JSON.stringify(record).length<12000);assert.throws(()=>projectVersionRecord({concept:"modules-13.integration",source:"\\\"".repeat(3500)}),/note size limit|at most/);
 });

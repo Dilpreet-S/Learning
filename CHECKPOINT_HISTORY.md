@@ -42,3 +42,6 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 
 - CP-019 exact hosted run 50734548593: 110 tests, 80 real M1 project cases, 84 reference scripts, 44 actual M2 replays and immutable cache save passed; artifact 17410153919.
 - CP-020: [learner-owned project readiness](research/CP-020_LEARNER_PROJECT_READINESS.md), [nine-phase audit](research/CP-020_PHASE_ADMISSION.md); private append-only version lineage, offline draft, actual call stack/ownership corrected and M1 schema reused by M2. Local evidence, full hosted exact M1 review candidate pending; no production or independent mastery claim.
+
+- CP-020 exact hosted run 50736329168 completed success; 116 native, 80 real checkout, 84 real references, 44 M2 real replay, 204 scene/trace states across five widths, actual warm cache. M1-only exact artifact 17409899683 verified 26 assets. Mentor requested CP021 refinement before presenting.
+- CP-021: [M1 readiness](research/CP-021_M1_READINESS.md), zero/unknown SKU atomic rejection, 8K workspace with 4K focused replay, every M1 atom runnable boundary/failure and compact true traceback; final exact review candidate pending. No production or educational/physical acceptance.

@@ -1,6 +1,7 @@
 // Project snapshots are private unscored note events in the existing encrypted
 // backup/sync vault. The event union preserves concurrent branches.
-export const PROJECT_SOURCE_LIMIT=4000;
+export const PROJECT_SOURCE_LIMIT=8000;
+export const PROJECT_REPLAY_LIMIT=4000;
 export function projectVersionRecord({concept,source,parent=null,basis="learner-workspace"}){
  if(typeof concept!=="string"||!/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/.test(concept))throw Error("Choose a valid concept");
  if(typeof source!=="string"||!source.trim()||source.length>PROJECT_SOURCE_LIMIT)throw Error("Enter a project script of at most "+PROJECT_SOURCE_LIMIT+" characters");

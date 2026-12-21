@@ -1,8 +1,12 @@
 # Build status
 
-## Current checkpoint — CP-020 learner-owned checkout and consolidated M1 review (2026-12-21 Eastern)
+## Current checkpoint — CP-021 M1 final readiness refinement (2026-12-21 Eastern)
 
-[CP020 review](research/CP-020_LEARNER_PROJECT_READINESS.md) and [atomic phase admission](research/CP-020_PHASE_ADMISSION.md): local versioned workspace with encrypted saved-version recovery/sync, actual recursive stack and caller references, corrected receipt ownership, explicit M1 schema feeding M2 stock/dispatch/routes. Exact CP019 full hosted regression passed; new M1 review candidate workflow packages exact source/runtime only after expanded checks. Physical Android and mentor/personal educational acceptance remain open; no production change, earlier CP014 phone preview unchanged. No phase is marked educationally accepted merely from public fixtures.
+[CP021 review and consolidated mobile/offline acceptance criteria](research/CP-021_M1_READINESS.md): M2 inventory unknown-zero SKU atomic rejection fixed, workspace 8K saved draft and 4K actual replay separate, 40 M1 boundary/debug cases mapped to admission matrix. Native 120/120; 40 actual browser boundary cases, final targeted error UI, 6K version/selected replay/offline recovery, ten actual bridge cases. CP020 exact hosted full and 26-file M1 artifact verified; CP021 final candidate hosted regression required. No production or alias change; independent educational and physical/personal acceptance mandatory.
+
+## Prior checkpoint — CP-020 learner-owned checkout and consolidated M1 review (2026-12-21 Eastern)
+
+[CP020 review](research/CP-020_LEARNER_PROJECT_READINESS.md) and [atomic phase admission](research/CP-020_PHASE_ADMISSION.md): local versioned workspace with encrypted saved-version recovery/sync, actual recursive stack and caller references, corrected receipt ownership, explicit M1 schema feeding M2 stock/dispatch/routes. Exact CP019 and [CP020 full hosted regression](https://github.com/Dilpreet-S/Learning/actions/runs/50736329168) passed; exact M1-only artifact 17409899683 verified and retained privately. Physical Android and mentor/personal educational acceptance remain open; no production change, earlier CP014 phone preview unchanged. No phase is marked educationally accepted merely from public fixtures.
 
 ## Prior checkpoint — CP-019 M1 worked checkout thread (2026-12-21 Eastern)
 

@@ -86,6 +86,8 @@ jobs:
           node tests/m1-transfer-browser.mjs
           CP019_EVIDENCE_DIR=/tmp/m2-review/m1-project node tests/cp019-project-thread-browser.mjs
           CP020_EVIDENCE_DIR=/tmp/m2-review/m1-workspace node tests/cp020-project-workspace-browser.mjs
+          CP021_EVIDENCE_DIR=/tmp/m2-review/m1-boundary node tests/cp021-boundary-browser.mjs
+          CP021_EVIDENCE_DIR=/tmp/m2-review/m1-workspace-growth node tests/cp021-workspace-growth-browser.mjs
       - name: Consolidated M1 visual and educational review candidate checks
         env:
           LEARNING_LOCAL_VARIANT: m1-candidate
@@ -111,7 +113,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: learning-m1-cp020-review-candidate
+          name: learning-m1-cp021-review-candidate
           path: dist-m1-candidate/
           retention-days: 14
           if-no-files-found: error

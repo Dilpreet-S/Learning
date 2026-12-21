@@ -18,3 +18,9 @@ test("A rejected reservation cannot dispatch or route when the route example inp
  const r=spawnSync("python3",["-I","-c",c.source.replace("stock = {'A': 10, 'B': 3}","stock = {'A': 1, 'B': 3}")],{encoding:"utf8"});
  assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/False \{'A': 1, 'B': 3\}\nno dispatch\nno route without dispatch/);
 });
+test("Unknown SKU including zero quantity, duplicates, invalid lines and rejected ordering never change stock",()=>{
+ const c=m2ProjectBridge("hashing-16.frequency",M1_PROJECT_THREAD);
+ const body=c.source.split("\naccepted = reserve(receipt, stock)")[0];
+ const test=body+"\nimport itertools\nfor lines in [[{'sku':'A','quantity':2},{'sku':'X','quantity':0}], [{'sku':'A','quantity':2},{'sku':'X','quantity':1}], [{'sku':'A','quantity':6},{'sku':'A','quantity':5}]]:\n    for order in itertools.permutations(lines):\n        stock = {'A':10,'B':3}\n        assert reserve({'schema':1,'lines':list(order)}, stock) is False\n        assert stock == {'A':10,'B':3}\nstock = {'A':10,'B':3}\nassert reserve({'schema':1,'lines':[{'sku':'A','quantity':0}]},stock) is True\nassert stock == {'A':10,'B':3}\nfor line in [{'sku':'B','quantity':-1},{'sku':'B','quantity':True},{'sku':1,'quantity':1}]:\n    try: reserve({'schema':1,'lines':[{'sku':'A','quantity':1},line]},stock)\n    except ValueError: pass\n    else: raise AssertionError('invalid line accepted')\n    assert stock == {'A':10,'B':3}\nassert reserve({'schema':1,'lines':[{'sku':'A','quantity':3},{'sku':'A','quantity':2}]},stock) is True\nassert stock == {'A':5,'B':3}\nprint('atomic rejection and valid zero/duplicates passed')";
+ const r=spawnSync("python3",["-I","-c",test],{encoding:"utf8",timeout:5000});assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/atomic rejection and valid zero\/duplicates passed/);
+});

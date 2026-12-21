@@ -19,6 +19,9 @@ try{
    if(evidence){await page.locator("#local-python-output").scrollIntoViewIfNeeded();await page.screenshot({path:evidence+"/"+id+"-"+changed+".png",animations:"disabled"});}
    await page.locator('[data-close="coding-challenge-dialog"]').click();
   }
+  await panel.getByRole("button",{name:"Test unknown zero-quantity SKU",exact:true}).click();await ensureLocalPythonReady(page);await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.getElementById("local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});
+  const rejected=(await page.locator("#local-python-output").textContent()).trim();assert.match(rejected,/False \{'A': 10, 'B': 3\}/);if(id==="stack-17")assert.match(rejected,/no dispatch/);if(id==="graphs-22")assert.match(rejected,/no dispatch\nno route without dispatch/);
+  if(evidence){await page.locator("#local-python-output").scrollIntoViewIfNeeded();await page.screenshot({path:evidence+"/"+id+"-unknown-zero.png",animations:"disabled"});}await page.locator('[data-close="coding-challenge-dialog"]').click();
   if(id==="graphs-22"){
    await panel.getByRole("button",{name:"Run the extended reference",exact:true}).click();const editor=page.locator("#checkout-script-editor");await editor.fill((await editor.inputValue()).replace("stock = {'A': 10, 'B': 3}","stock = {'A': 1, 'B': 3}"));
    await ensureLocalPythonReady(page);await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.getElementById("local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});
@@ -26,5 +29,5 @@ try{
   }
   await page.getByRole("button",{name:"Exit trial"}).click();
  }
- assert.deepEqual(errors,[]);console.log("PASS CP020: six actual receipt-to-inventory/dispatch/route cases and edited rejected route, no credit.");
+ assert.deepEqual(errors,[]);console.log("PASS CP020: six actual receipt-to-inventory/dispatch/route cases, unknown zero SKU at three stages, and edited rejected route, no credit.");
 }finally{await browser?.close();server.kill();}
