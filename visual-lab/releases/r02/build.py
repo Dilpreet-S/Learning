@@ -1,11 +1,12 @@
 from pathlib import Path
-import json, hashlib, base64, sys
+import json, hashlib, base64, sys, shutil
 from lessons import LESSONS
 root=Path(__file__).resolve().parent
 base=(root/'r01-baseline.html').read_text()
 assert hashlib.sha256((root/'r01-baseline.html').read_bytes()).hexdigest()=='2861b79feb1c9ac8a66c5a77c3a40349156219d94fda58c0e6c8cc8dc9fcd4cd'
+PINS = {"pyodide-lock.json":[9441,"5440ab14136ea768c1758469938cacf294c33899b51893903301edb67185e46c"],"pyodide.asm.js":[1058205,"0b9c7c7c39dda56936c87debd73984bead542396cc8456dfc316b1a1aac89d26"],"pyodide.asm.wasm":[8718629,"b2ddd8fc9c944933ceb2483edd5d525347a6bd577a08312cd2feb261063a98c2"],"pyodide.js":[18597,"e077e7f79dab9b53db5b7ad846c157cd67fb8f95ef756fa87d56871b1ccdf632"],"python_stdlib.zip":[2463028,"4c6190542bad6bee00ff54c5fc376a94a13e2fd37ddc001011e0b1b7f1904b50"]}
 pins={p.name:[p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest()] for p in sorted((root/'runtime').iterdir()) if p.is_file()}
-assert len(pins)==5 and pins['pyodide.asm.wasm'][1]=='b2ddd8fc9c944933ceb2483edd5d525347a6bd577a08312cd2feb261063a98c2'
+assert pins==PINS, 'Runtime must match every pinned CP-010F asset.' 
 runner=(root/'old_worker.txt').read_text().replace('16000','600000').replace('code.length>600000','code.length>40000').replace('},parentOrigin)','},parentOrigin==="null"?"*":parentOrigin)')
 # Python redirects its own output into a 4,000-character buffer; outer cap is for serialized snapshots.
 ui=(root/'ui.js').read_text().replace('__LESSONS__',json.dumps(LESSONS,ensure_ascii=True)).replace('__TRACE_PY__',json.dumps((root/'trace.py').read_text())).replace('__PINS__',json.dumps(pins)).replace('__OLD_RUNNER__',runner)
