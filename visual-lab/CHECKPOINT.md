@@ -14,25 +14,26 @@ This is the canonical current-state record for the fresh project, not the histor
 
 | Field | Verified or recorded state |
 |---|---|
-| Current checkpoint | VLL-004 — R01 unified chapter navigation positively reviewed; remaining validation, deployment and final acceptance pending |
+| Current checkpoint | VLL-005 — R01 isolated preview deployed successfully per Cloudflare API; live learner review and remaining validation pending |
 | Roadmap | 5 months, 3 cumulative development rounds each |
-| Accepted/deployed rounds | 0 of 15 |
+| Accepted rounds | 0 of 15 |
+| Preview-deployed rounds | 1 of 15 (R01; Cloudflare deployment succeeded, live behavior not independently verified) |
 | Active development round | M1 / R01 — cumulative candidate created, feedback refinements; complete validation and preview before proceeding to R02 |
 | Current accepted teaching reference | Lab 01, positively reviewed locally; not an accepted cumulative R01 release |
 | Current source | R01 branch `visual-lab-r01`, [exact revised candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html); [original Lab 01 reference](labs/lab-01.html) preserved |
 | Exact prototype commit | `4eb4150c034efd41de23c5e67600113824f5ac70` |
 | Exact prototype Git blob | `3823c8cd2c89ea50ab5e0b9ec60d67cd839050ad` |
 | Prototype SHA-256 (raw bytes) | `2e9d1e660c03acc006a983dd220a1d879b17a82a8923a9e434d84b941039f985` |
-| Fresh preview URL / deployment ID | None yet |
+| Fresh preview URL / deployment ID | [R01 preview](https://13ac40db.learning-classroom-preview.pages.dev/) · `13ac40db-1ca5-4367-b947-91478076db2b` |
 | Fresh accepted production URL / deployment ID | None yet |
 | Deployment target | Existing Cloudflare Pages free-tier infrastructure; isolated fresh preview, verify configuration and quotas first |
 | Previous classroom | CP-021 and prior history preserved; its preview/production are NOT fresh lab deployments |
 | Technical evidence | Prior browser checks reported at desktop and mobile viewport sizes. Exact archived source matches local reference bytes. This checkpoint did not rerun those browser tests. |
 | Educational evidence | Positive learner feedback on revised explanations and charge-to-binary/software-meaning interaction; details in feedback log |
-| Still unverified | Fresh hosted deployment, physical mobile use, accessibility beyond prototype checks, real Python/SQL, encrypted sync, independent mastery, delayed retention |
-| Cost | Documentation and source commits only; no new services provisioned; actual account billing not independently audited |
+| Still unverified | Served HTML/live interaction, physical mobile use, actual offline reload and persistence, accessibility beyond prototype checks, complete educational coverage, later Python/SQL, encrypted sync, independent mastery, delayed retention |
+| Cost | Existing static Pages preview only; no new services or billing changes; account-wide billing/quota not independently audited |
 
-## Active candidate and next action — VLL-004
+## Active candidate and next action — VLL-005
 
 - Exact revised R01 artifact: `b30e7603bb2614752a67ca14fcd7b24148ed884e` on `visual-lab-r01`, path `visual-lab/releases/r01/index.html`; blob `0fe6b5346b8fcbb8feac9e8e418048c3a85bf6c9`; SHA-256 `2861b79feb1c9ac8a66c5a77c3a40349156219d94fda58c0e6c8cc8dc9fcd4cd`. To reproduce, check out that commit and open the HTML directly in a browser. It is self-contained.
 - Learner feedback VFB-009/010: positive cumulative local review; CPU playback too fast. Fixed default to 3 seconds with 1.5/3/5/8-second choices for CPU and carry playback. Actual timing checks passed in Chromium emulated 1280/390/320 viewports. Remote blob matches tested local artifact. See [playback evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md).
@@ -40,7 +41,9 @@ This is the canonical current-state record for the fresh project, not the histor
 - VFB-012: four connected encoding substeps (shared code, hex, Unicode, actual UTF-8), expanded optional depth for all nine calculation chapters. Permanent requirement in blueprint §2 and shared development rules. Node syntax check and Playwright page.set_content at 1280/390/320 passed mapping mismatch, hex toggles/derivation, four UTF-8 byte lengths/payload reconstruction, mixed label, malformed-byte example, all nine depth sections, prior Lab 01 navigation and CPU speed/step, with no uncaught errors, horizontal page overflow or observed network requests. [Exact evidence](https://github.com/Dilpreet-S/Learning/blob/8cfce09ea4d42c2a4714719dfc1c5130ad83a870/visual-lab/evidence/R01-ENCODING-DEPTH.md). Targeted checks only; not a full release or physical-device/offline persistence audit.
 - VFB-013: unified shell/logo/header, chapter selector, typography, content width and segmented progress. Overall numbering 01–15 with local chapter counters; Next chapter and Previous chapter link the sections. Targeted Playwright Chromium checks via page.set_content at widths 1280/390/320 passed all 15 step jumps, chapter switching, cross-chapter forward/back, and no horizontal page overflow or uncaught errors. Inspected 390px rendering. Exact Git blob matches tested artifact. Rule added to shared development contract. No computational model or curriculum changes in this refinement.
 - Learner review (2026-12-21): positively reviewed the unified local candidate ("perfect i like this"). Preserve this interface as the R01 visual baseline. This confirms the latest navigation refinement, not completion of hosted/physical validation or final round acceptance.
-- Next: confirm remaining encoding/depth, signed-number explanation and pacing where needed, complete full coverage/technical/physical mobile/offline/storage checks as applicable, verify authorized existing Pages route and deploy isolated preview, record exact deployment evidence and obtain explicit acceptance. No cloud preview or final R01 acceptance yet. Do not start R02. Rollback teaching baseline remains archived Lab 01. No new paid resources or production changes.
+- Deployment: existing Cloudflare Pages project, isolated branch `visual-lab-r01`; immutable preview https://13ac40db.learning-classroom-preview.pages.dev/ and branch alias https://visual-lab-r01.learning-classroom-preview.pages.dev/. Deployment ID `13ac40db-1ca5-4367-b947-91478076db2b`; API deploy success 2026-12-21 18:57:31 UTC; exact source commit recorded above, asset hash `2b05755c9fcb8985b485cb149d404e40`. Production ID unchanged `5dd4e1d9-d3f6-4f00-8a85-2989a3212141`; automatic previews remain disabled. No new resources or billing changes. Public URL fetch unavailable from verification environment; live-body equality and physical-device behavior not independently verified.
+- New regression: exact local source matches Git blob; 262840 model assertions passed across gates, signed interpretation, addition, subtraction, toy CPU, receipt and error paths. All 15 steps and receipt downloads tested in 1280/390/320 Chromium viewports without observed overflow or page errors. File URL blocked by environment; tests used page.set_content. [Deployment and validation evidence](https://github.com/Dilpreet-S/Learning/blob/f2bd7d1c2e46ffb7a73b459348db566b9be581cb/visual-lab/evidence/R01-PREVIEW-DEPLOYMENT.md).
+- Next: verify actual live preview on learner's desktop/phone, complete relevant remaining educational coverage, offline reload/storage/recovery checks, record feedback and obtain explicit R01 acceptance. No final round acceptance; do not start R02. Preserve exact source and previous candidate history for rollback.
 
 The sections below document the original reference and initial R01 plan; use the active candidate above rather than restarting R01 from scratch.
 
@@ -58,7 +61,7 @@ Open `visual-lab/labs/lab-01.html` in a browser. It is a self-contained HTML art
 
 | Round | Month | Status | Source/review/deployment evidence |
 |---|---|---|---|
-| R01 | M1 | Local cumulative candidate; positively reviewed; unified navigation positively reviewed; remaining validation and deployment pending | [candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); no hosted deployment |
+| R01 | M1 | Isolated preview deployed; local UI positively reviewed; live review/remaining validation/acceptance pending | [candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); [preview](https://13ac40db.learning-classroom-preview.pages.dev/) |
 | R02 | M1 | Planned | — |
 | R03 | M1 | Planned | — |
 | R04 | M2 | Planned | — |
@@ -101,3 +104,5 @@ State transitions: planned → implementing → technical validation → preview
 - VLL-003, 2026-12-21: recorded VFB-012, archived encoding/depth revision and targeted evidence; updated blueprint and common development contract. No hosted deployment or final acceptance.
 
 - VLL-004, 2026-12-21: recorded VFB-013, archived consistent classroom shell and continuous step navigation, verified targeted navigation and layout tests and updated shared contract. No hosted deployment or final acceptance.
+
+- VLL-005, 2026-12-21: exact approved unified source uploaded to existing Pages isolated preview, API verified success and unchanged production; exact-source local model/navigation/receipt regression passed. Live browser and physical/offline/storage verification and final acceptance still pending.
