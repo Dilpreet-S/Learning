@@ -14,12 +14,12 @@ This is the canonical current-state record for the fresh project, not the histor
 
 | Field | Verified or recorded state |
 |---|---|
-| Current checkpoint | VLL-001 — R01 cumulative local candidate, positive review, playback refinement; deployment and acceptance pending |
+| Current checkpoint | VLL-002 — R01 signed-number and playback refinements; local review, deployment and acceptance pending |
 | Roadmap | 5 months, 3 cumulative development rounds each |
 | Accepted/deployed rounds | 0 of 15 |
 | Active development round | M1 / R01 — cumulative candidate created, playback refinement; complete validation and preview before proceeding to R02 |
 | Current accepted teaching reference | Lab 01, positively reviewed locally; not an accepted cumulative R01 release |
-| Current source | R01 branch `visual-lab-r01`, [exact revised candidate](https://github.com/Dilpreet-S/Learning/blob/f820cf7774ab8d5e24a2572e2b6ba5950bba5496/visual-lab/releases/r01/index.html); [original Lab 01 reference](labs/lab-01.html) preserved |
+| Current source | R01 branch `visual-lab-r01`, [exact revised candidate](https://github.com/Dilpreet-S/Learning/blob/7f8f13488362f3885ca453d9815a276b4051e468/visual-lab/releases/r01/index.html); [original Lab 01 reference](labs/lab-01.html) preserved |
 | Exact prototype commit | `4eb4150c034efd41de23c5e67600113824f5ac70` |
 | Exact prototype Git blob | `3823c8cd2c89ea50ab5e0b9ec60d67cd839050ad` |
 | Prototype SHA-256 (raw bytes) | `2e9d1e660c03acc006a983dd220a1d879b17a82a8923a9e434d84b941039f985` |
@@ -32,11 +32,12 @@ This is the canonical current-state record for the fresh project, not the histor
 | Still unverified | Fresh hosted deployment, physical mobile use, accessibility beyond prototype checks, real Python/SQL, encrypted sync, independent mastery, delayed retention |
 | Cost | Documentation and source commits only; no new services provisioned; actual account billing not independently audited |
 
-## Active candidate and next action — VLL-001
+## Active candidate and next action — VLL-002
 
-- Exact revised R01 artifact: `f820cf7774ab8d5e24a2572e2b6ba5950bba5496` on `visual-lab-r01`, path `visual-lab/releases/r01/index.html`; blob `314b264e33e7336af8a913df59627c3917902f14`; SHA-256 `46234cfbb01c734a83cc6f04ce4c93ecbe7adddfdfeffcc0af71549c4d57e97d`. To reproduce, check out that commit and open the HTML directly in a browser. It is self-contained.
+- Exact revised R01 artifact: `7f8f13488362f3885ca453d9815a276b4051e468` on `visual-lab-r01`, path `visual-lab/releases/r01/index.html`; blob `4fd1f29e75e0ca60d9a1875e491791489440fa54`; SHA-256 `81e4bcf54eea9f07ce634de83f96f2aa347c4da6653f40da314e04dd2c125148`. To reproduce, check out that commit and open the HTML directly in a browser. It is self-contained.
 - Learner feedback VFB-009/010: positive cumulative local review; CPU playback too fast. Fixed default to 3 seconds with 1.5/3/5/8-second choices for CPU and carry playback. Actual timing checks passed in Chromium emulated 1280/390/320 viewports. Remote blob matches tested local artifact. See [playback evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md).
-- Next: confirm pacing, complete full coverage/technical/physical mobile/offline/storage checks as applicable, verify authorized existing Pages route and deploy isolated preview, record exact deployment evidence and obtain explicit acceptance. No cloud preview or final R01 acceptance yet. Do not start R02. Rollback teaching baseline remains archived Lab 01. No new paid resources or production changes.
+- VFB-011: revised signed-number explanation (stock change → counter wraps backward from zero → cancellation and signed weights). Local Playwright Chromium page.set_content tests at 1280/390/320 widths passed stock ±6, 1111 after decrement, −6 cancellation, ±6/−8 interpretation, no horizontal overflow or uncaught errors, and retained CPU 3-second default. Remote content blob matches tested local file. This was targeted verification, not full regression or physical/hosted testing.
+- Next: confirm signed-number explanation and pacing, complete full coverage/technical/physical mobile/offline/storage checks as applicable, verify authorized existing Pages route and deploy isolated preview, record exact deployment evidence and obtain explicit acceptance. No cloud preview or final R01 acceptance yet. Do not start R02. Rollback teaching baseline remains archived Lab 01. No new paid resources or production changes.
 
 The sections below document the original reference and initial R01 plan; use the active candidate above rather than restarting R01 from scratch.
 
@@ -54,7 +55,7 @@ Open `visual-lab/labs/lab-01.html` in a browser. It is a self-contained HTML art
 
 | Round | Month | Status | Source/review/deployment evidence |
 |---|---|---|---|
-| R01 | M1 | Local cumulative candidate; positively reviewed; playback fix awaiting confirmation | [candidate](https://github.com/Dilpreet-S/Learning/blob/f820cf7774ab8d5e24a2572e2b6ba5950bba5496/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); no hosted deployment |
+| R01 | M1 | Local cumulative candidate; positively reviewed; playback and signed-number fixes awaiting confirmation | [candidate](https://github.com/Dilpreet-S/Learning/blob/7f8f13488362f3885ca453d9815a276b4051e468/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); no hosted deployment |
 | R02 | M1 | Planned | — |
 | R03 | M1 | Planned | — |
 | R04 | M2 | Planned | — |
@@ -91,3 +92,5 @@ State transitions: planned → implementing → technical validation → preview
 - VLL-000 operational refinement, 2026-12-21: shared development contract and all fifteen individual round prompts added. Numbered commands now resolve through HANDOVER.md and prompts/README.md. No learning implementation, deployment, review or acceptance state advanced. R01 is still the next development round.
 
 - VLL-001, 2026-12-21: archived cumulative R01 candidate after positive local review and implemented adjustable playback; verified exact source and timing evidence, recorded VFB-009/010. No hosted deployment or final acceptance.
+
+- VLL-002, 2026-12-21: recorded VFB-011, implemented and archived incremental signed-number teaching refinement, verified exact tested blob. No hosted deployment or final acceptance.
