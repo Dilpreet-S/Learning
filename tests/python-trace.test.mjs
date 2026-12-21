@@ -38,3 +38,14 @@ test("Ordinary execution replay does not hold references for the inspector",()=>
  assert.ok(plain.frames.some(f=>f.locals.items==="list (0 items)"));
  assert.ok(plain.frames.every(f=>f.refs===undefined));
 });
+test("Truncated actual replay preserves a separate post-run state without fabricated line events",()=>{
+ const r=run("stock = [0]\nfor i in range(100):\n    stock[0] = i\nfinal_count = stock[0]",true);
+ assert.equal(r.truncated,true);assert.equal(r.frames.length,40);
+ assert.equal(r.final.event,"final");assert.equal(r.final.line,0);assert.equal(r.final.locals.final_count,"99");
+ assert.equal(r.final.locals.i,"99");
+ const [names,nodes]=r.final.refs;assert.deepEqual(nodes[names.stock],[ "list", [["0","99"]] ]);
+ assert.equal(run("x=1").final,null);
+ const failure=run("for i in range(100):\n    last=i\nraise ValueError('bad')");
+ assert.match(failure.error,/ValueError/);assert.equal(failure.final.locals.last,"99");
+ assert.throws(()=>parsePythonTrace('LEARNING_TRACE_JSON:{"frames":[],"truncated":false,"error":null,"final":{"event":"final","line":0,"depth":0,"function":"<module>","locals":{},"detail":""}}'),/Invalid final snapshot/);
+});

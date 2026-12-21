@@ -4,15 +4,27 @@ function openPythonTraceLab(initialSource,{references=false,prediction=null}={})
  if(prediction)sprintText(root,prediction);
  const editor=sprintEl("textarea");editor.id="debug-trace-source";editor.rows=8;editor.maxLength=4000;editor.spellcheck=false;editor.className="sprint-code";editor.value=initialSource;editor.setAttribute("aria-label","Python program to trace");const editDetails=sprintEl("details");editDetails.open=true;editDetails.append(sprintEl("summary","Edit source and rerun"),editor);root.append(editDetails);
  const pane=sprintEl("section",undefined,"sprint-panel");pane.id="debug-trace-frames";pane.hidden=true;root.append(pane);
- let captured=null,source="",index=0,referenceTextOpen=false;
+ let captured=null,source="",index=0,referenceTextOpen=false,showingFinal=false;
  function draw(){
-  pane.replaceChildren();pane.hidden=false;const f=captured.frames[index];
+  pane.replaceChildren();pane.hidden=false;const f=showingFinal?captured.final:captured.frames[index];
   if(captured.error)sprintText(pane,"Execution error: "+captured.error);
-  if(captured.truncated)sprintText(pane,"Only the first part of this run fits in the replay.","muted");
+  if(captured.truncated&&!showingFinal)sprintText(pane,"Only the first part of this run fits in the replay. Use Final state to see what the program actually leaves behind.","muted");
   if(!f){sprintText(pane,"No executed source lines. Check syntax or output above.");return;}
-  const label=sprintEl("p","Event "+(index+1)+" / "+captured.frames.length+" · "+f.event+" · "+f.function+" · stack depth "+f.depth);label.id="debug-trace-event";pane.append(label);
-  const buttons=sprintEl("div",undefined,"sprint-actions");for(const [name,next] of [["First event",0],["Previous event",Math.max(0,index-1)],["Next event",Math.min(captured.frames.length-1,index+1)],["Last event",captured.frames.length-1]]){const b=sprintButton(name,()=>{index=next;draw();const choices=[...pane.querySelectorAll(".sprint-actions button")];(choices.find(x=>x.textContent===name&&!x.disabled)??choices.find(x=>!x.disabled))?.focus();});b.disabled=next===index;buttons.append(b);}pane.append(buttons);
-  const code=sprintEl("div",undefined,"foundation-code sprint-code");source.split("\n").forEach((line,i)=>{const row=sprintEl("div",undefined,"foundation-line"+(i+1===f.line?" active":""));row.append(sprintEl("small",String(i+1)),sprintEl("span",line));code.append(row);});pane.append(code);
+  const label=sprintEl("p",showingFinal?"Final module state · after execution (not a replay event)":"Event "+(index+1)+" / "+captured.frames.length+" · "+f.event+" · "+f.function+" · stack depth "+f.depth);label.id="debug-trace-event";pane.append(label);
+  const buttons=sprintEl("div",undefined,"sprint-actions");
+  if(showingFinal){
+   buttons.append(sprintButton("Back to captured event",()=>{showingFinal=false;draw();pane.querySelector("#debug-trace-event").focus();}));
+  }else{
+   for(const [name,next] of [["First event",0],["Previous event",Math.max(0,index-1)],["Next event",Math.min(captured.frames.length-1,index+1)],["Last event",captured.frames.length-1]]){
+    const b=sprintButton(name,()=>{index=next;draw();const choices=[...pane.querySelectorAll(".sprint-actions button")];(choices.find(x=>x.textContent===name&&!x.disabled)??choices.find(x=>!x.disabled))?.focus();});b.disabled=next===index;buttons.append(b);
+   }
+   if(captured.final)buttons.append(sprintButton("Final state (jump)",()=>{showingFinal=true;draw();pane.querySelector("#debug-trace-event").focus();}));
+  }
+  label.tabIndex=-1;pane.append(buttons);
+  if(showingFinal)sprintText(pane,"Events between the captured prefix and this actual post-run state are omitted. No source line is active.","muted");
+  const code=sprintEl("div",undefined,"foundation-code sprint-code");code.style.cssText="max-height:min(32vh,230px);overflow-y:auto";code.tabIndex=0;code.setAttribute("aria-label","Source code");
+  source.split("\n").forEach((line,i)=>{const row=sprintEl("div",undefined,"foundation-line"+(i+1===f.line?" active":""));row.append(sprintEl("small",String(i+1)),sprintEl("span",line));code.append(row);});
+  if(!showingFinal){pane.append(code);const active=code.querySelector(".active");if(active)code.scrollTop=Math.max(0,active.getBoundingClientRect().top-code.getBoundingClientRect().top-code.clientHeight/3);}
   const locals=sprintEl("div");locals.id="debug-trace-locals";locals.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:6px";for(const [name,value] of Object.entries(f.locals)){const row=sprintEl("div",undefined,"sprint-word");row.style.cssText="display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;padding:5px 7px";row.append(sprintEl("strong",name),sprintEl("code",value));locals.append(row);}if(!Object.keys(f.locals).length)sprintText(locals,"No local names captured.");pane.append(locals);
   if(f.refs){
    const [names,nodes,limited]=f.refs, diagram=sprintEl("section",undefined,"sprint-panel");diagram.id="debug-trace-references";diagram.style.overflowWrap="anywhere";
@@ -55,11 +67,12 @@ function openPythonTraceLab(initialSource,{references=false,prediction=null}={})
    if(limited)sprintText(diagram,"Some containers or entries are omitted to keep this view small.","muted");
    pane.append(diagram);
   }
-  if(f.detail)sprintText(pane,(f.event==="return"?"Returned: ":"Exception: ")+f.detail);
+  if(f.detail)sprintText(pane,(f.event==="final"?"":f.event==="return"?"Returned: ":"Exception: ")+f.detail);
+  if(showingFinal){const sourceDetails=sprintEl("details");sourceDetails.append(sprintEl("summary","Review original source"),code);pane.append(sourceDetails);}
 
  }
  let editedSinceRun=false;
  editor.oninput=()=>{pane.hidden=true;captured=null;editedSinceRun=true;};
- mountLocalPythonLab(root,editor,{id:"checkout-script"},{formatOutput:pythonTraceConsole,transform:code=>{editedSinceRun=false;source=code;pane.hidden=true;return pythonTraceScript(code,{references});},onResult:(text,kind)=>{if(kind!=="done"||editedSinceRun)return;try{captured=parsePythonTrace(text);index=0;editDetails.open=false;draw();}catch(e){pane.hidden=false;pane.replaceChildren(sprintEl("p",e.message));}}});
+ mountLocalPythonLab(root,editor,{id:"checkout-script"},{formatOutput:pythonTraceConsole,transform:code=>{editedSinceRun=false;source=code;pane.hidden=true;return pythonTraceScript(code,{references});},onResult:(text,kind)=>{if(kind!=="done"||editedSinceRun)return;try{captured=parsePythonTrace(text);index=0;showingFinal=false;editDetails.open=false;draw();}catch(e){pane.hidden=false;pane.replaceChildren(sprintEl("p",e.message));}}});
  if(!$("coding-challenge-dialog").open)$("coding-challenge-dialog").showModal();
 }

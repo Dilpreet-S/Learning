@@ -69,16 +69,32 @@ def trace(frame, event, arg):
     frames.append(snapshot)
     return trace
 error = None
+scope = {'__name__':'__main__'}
 try:
     program = compile(source, '<learning-debug>', 'exec')
     sys.settrace(trace)
-    try: exec(program, {'__name__':'__main__'})
+    try: exec(program, scope)
     finally: sys.settrace(None)
 except Exception as exc:
     error = type(exc).__name__ + ': ' + str(exc)[:150]
 finally:
     sys.settrace(None)
-print('LEARNING_TRACE_JSON:' + json.dumps({'frames':frames,'truncated':truncated,'error':error},ensure_ascii=True,separators=(',',':')))
+# A long trace is a prefix, not a complete history. Capture a separate bounded
+# post-execution module snapshot without fabricating omitted interpreter events.
+final = None
+if truncated:
+    values = [(k,v) for k,v in list(scope.items())[:20] if not k.startswith('__')]
+    final = {'event':'final','line':0,'function':'<module>','depth':0,
+             'locals':{k:show(v) for k,v in values},'detail':''}
+    if include_refs and any(type(v) in types for _,v in values):
+        final['refs'] = containers(values)
+    if len(json.dumps(final,ensure_ascii=True,separators=(',',':'))) > 2400:
+        final.pop('refs',None)
+        final['detail'] = 'Reference graph omitted from final snapshot because of the output limit.'
+    while len(json.dumps(final,ensure_ascii=True,separators=(',',':'))) > 2400 and final['locals']:
+        final['locals'].pop(next(reversed(final['locals'])))
+        final['detail'] = 'Some final names or containers are omitted because of the output limit.'
+print('LEARNING_TRACE_JSON:' + json.dumps({'frames':frames,'truncated':truncated,'error':error,'final':final},ensure_ascii=True,separators=(',',':')))
 `;
 }
 const PYTHON_TRACE_MARKER="LEARNING_TRACE_JSON:";
@@ -95,8 +111,9 @@ export function parsePythonTrace(text){
  try{result=JSON.parse(line.slice(PYTHON_TRACE_MARKER.length));}catch{throw Error("The trace output was incomplete. Try fewer print statements.");}
  if(!result||!Array.isArray(result.frames)||result.frames.length>40||typeof result.truncated!=="boolean"||!(result.error===null||typeof result.error==="string"))throw Error("Invalid trace result.");
  const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
- for(const f of result.frames){
-  if(!f||!["call","line","return","exception"].includes(f.event)||!Number.isInteger(f.line)||!Number.isInteger(f.depth)||f.depth<0||typeof f.function!=="string"||!object(f.locals)||typeof f.detail!=="string"||Object.values(f.locals).some(x=>typeof x!=="string"))throw Error("Invalid trace frame.");
+ if(result.final!=null&&(!result.truncated||result.final.event!=="final"||result.final.line!==0||result.final.depth!==0||result.final.function!=="<module>"))throw Error("Invalid final snapshot.");
+ for(const f of [...result.frames,...(result.final?[result.final]:[])]){
+  if(!f||!(f===result.final?f.event==="final":["call","line","return","exception"].includes(f.event))||!Number.isInteger(f.line)||!Number.isInteger(f.depth)||f.depth<0||typeof f.function!=="string"||!object(f.locals)||typeof f.detail!=="string"||Object.values(f.locals).some(x=>typeof x!=="string"))throw Error("Invalid trace frame.");
   if(f.refs===undefined)continue;
   if(!Array.isArray(f.refs)||f.refs.length!==3)throw Error("Invalid reference snapshot.");
   const [names,nodes,limited]=f.refs;

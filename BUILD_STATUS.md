@@ -1,8 +1,12 @@
 # Build status
 
-## Current checkpoint — CP-017 educational flow and actual replay (2026-12-20 Eastern)
+## Current checkpoint — CP-018 meaningfully bounded actual replay (2026-12-20 Eastern)
 
-CP017 advances the CP016 knowledge base; [nine-phase contract and crosswalk](research/CP-017_EDUCATIONAL_FLOW_AUDIT.md) records actual observed interactions, source, gaps and remaining roadmap. [CP015/016 hosted validation](https://github.com/Dilpreet-S/Learning/actions/runs/50727826685) passed exact source a8d512d0: 107 native tests, 40 M1 +44 M2 genuine browser reference exercises, 88 M2 endpoints, synthetic mentor review and 320/390/1280 geometry; source and dependency/asset checks separate from mastery. Artifact 17407556853 SHA256 b872b3260cd12ff9e7a85f65cc639496a777bce91757e903c2c3b867d61e9100. CP017 source extends mandate-only 510bd4e, local real replay/changed inputs/active source and graph verified at 390px, new exact hosted regression required. No live deployment; CP014 phone preview remains available.
+[CP018 audit](research/CP-018_REPLAY_COMPLETENESS.md): all 44 default M2 actual Python replays were exercised through learner UI with output parity; 11 were prefix-only. Added separately labeled actual post-run module state with no fictional events, focused source and locals layout, and a regression test over every M2 concept. Full native 108/108; exact hosted checkpoint regression remains required. No production, learner-data or runtime asset change. M1 phone preview remains older CP014 test-only review; fresh exact candidate physical Android and personal educational acceptance still pending. Continue atomic nine-phase derivation, changed-input and carried-artifact proof.
+
+## Prior checkpoint — CP-017 educational flow and actual replay (2026-12-20 Eastern)
+
+CP017 advances the CP016 knowledge base; [nine-phase contract and crosswalk](research/CP-017_EDUCATIONAL_FLOW_AUDIT.md) records actual observed interactions, source, gaps and remaining roadmap. [CP015/016 hosted validation](https://github.com/Dilpreet-S/Learning/actions/runs/50727826685) passed exact source a8d512d0: 107 native tests, 40 M1 +44 M2 genuine browser reference exercises, 88 M2 endpoints, synthetic mentor review and 320/390/1280 geometry; source and dependency/asset checks separate from mastery. Artifact 17407556853 SHA256 b872b3260cd12ff9e7a85f65cc639496a777bce91757e903c2c3b867d61e9100. CP017 source extends mandate-only 510bd4e, local real replay/changed inputs/active source and graph verified at 390px, exact subsequent hosted regression [50729479726](https://github.com/Dilpreet-S/Learning/actions/runs/50729479726) passed. No live deployment; CP014 phone preview remains available.
 
 ## CP-016 requirements reconciliation (historical snapshot)
 
