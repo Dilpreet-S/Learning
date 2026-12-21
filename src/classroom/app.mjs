@@ -1,4 +1,10 @@
 const $=id=>document.getElementById(id);
+// A single known, nonproduction Pages alias for synthetic physical-phone
+// acceptance. Its local origin is separate and has no sync or import access.
+const CP014_PHONE_REVIEW=location.origin==="https://cp014-phone-review.learning-classroom-preview.pages.dev";
+if(CP014_PHONE_REVIEW){
+ const label=document.createElement("p");label.id="phone-review-disclaimer";label.textContent="PHONE REVIEW · test-only local progress · no sync or imports.";label.setAttribute("role","status");$("classroom-top").prepend(label);
+}
 const catalog=JSON.parse($("catalog").textContent);
 validateCatalog(catalog);
 let store,state=emptyState(),pending=null,step=0,timer=null,prediction=null;
@@ -11,7 +17,7 @@ function show(view){
   for(const s of document.querySelectorAll("main > section"))s.hidden=s.id!==view;
   for(const b of document.querySelectorAll("[data-view]")){if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
   $("main").focus({preventScroll:true});
-  if(window.__sprintReady){sprintOutlineView(view);window.scrollTo(0,0);}
+  if(window.__sprintReady){if(typeof mobileMapViewChanged==="function")mobileMapViewChanged(view);sprintOutlineView(view);window.scrollTo(0,0);}
 }
 for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>show(b.dataset.view);
 for(const b of document.querySelectorAll("[data-go]"))b.onclick=()=>show(b.dataset.go);
@@ -60,7 +66,7 @@ function backupReminder(){
  }catch{setText("backup-reminder","Backup reminder unavailable. Keep an independent encrypted copy.");}
 }
 function counts(){setText("event-count",state.events.length+" local activity event(s). Not a mastery score.");backupReminder();renderStudyState();sprintRefresh();}
-function setStorageControls(enabled){for(const id of ["save-note","export","preview","baseline-preview","drill-submit"])$(id).disabled=!enabled;if(!enabled){$("merge").disabled=true;$("confirm-saved").disabled=true;setText("backup-reminder","No local store available.");}renderLab();}
+function setStorageControls(enabled){for(const id of ["save-note","export","preview","baseline-preview","drill-submit"])$(id).disabled=!enabled;if(CP014_PHONE_REVIEW){for(const id of ["preview","baseline-preview","baseline-merge","merge","backup","baseline-file"])$(id).disabled=true;}if(!enabled){$("merge").disabled=true;$("confirm-saved").disabled=true;setText("backup-reminder","No local store available.");}renderLab();}
 async function add(kind,module,text){
  if(!store)throw new Error("Local storage unavailable");
  const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
@@ -82,9 +88,9 @@ $("confirm-saved").onclick=()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&store)backupReminder();});
 $("preview").onclick=async()=>{
- clearPreview();try{const f=$("backup").files[0];if(!f||f.size>MAX_BYTES*2)throw new Error("Choose a valid backup below 10 MB.");if(!globalThis.crypto?.subtle)throw new Error("Encryption requires HTTPS or localhost.");const incoming=await decryptState(JSON.parse(await f.text()),$("pass").value);state=await store.read();const merged=mergeStates(state,incoming);pending=incoming;setText("import-preview","Preview: "+state.events.length+" existing, "+incoming.events.length+" imported, "+(merged.events.length-state.events.length)+" new. Existing events are retained. Export a recovery copy before merging.");$("merge").disabled=false;}catch(e){setText("import-preview",e.message);}finally{clearPass();}
+ if(CP014_PHONE_REVIEW)return;clearPreview();try{const f=$("backup").files[0];if(!f||f.size>MAX_BYTES*2)throw new Error("Choose a valid backup below 10 MB.");if(!globalThis.crypto?.subtle)throw new Error("Encryption requires HTTPS or localhost.");const incoming=await decryptState(JSON.parse(await f.text()),$("pass").value);state=await store.read();const merged=mergeStates(state,incoming);pending=incoming;setText("import-preview","Preview: "+state.events.length+" existing, "+incoming.events.length+" imported, "+(merged.events.length-state.events.length)+" new. Existing events are retained. Export a recovery copy before merging.");$("merge").disabled=false;}catch(e){setText("import-preview",e.message);}finally{clearPass();}
 };
-$("merge").onclick=async()=>{if(!pending)return;try{state=await store.merge(pending);counts();queueCloudSync();clearPreview();setText("data-status","Merged successfully. No existing events replaced.");}catch(e){setText("data-status",e.message);clearPreview();}};
+$("merge").onclick=async()=>{if(CP014_PHONE_REVIEW||!pending)return;try{state=await store.merge(pending);counts();queueCloudSync();clearPreview();setText("data-status","Merged successfully. No existing events replaced.");}catch(e){setText("data-status",e.message);clearPreview();}};
 let traceStep=0, drillIndex=0, baselinePending=null;
 function drawTrace(){
  const value=$("trace-value").valueAsNumber,valid=Number.isInteger(value)&&value>=-99&&value<=99,mode=$("trace-mode").value;
@@ -138,12 +144,12 @@ function renderStudyState(){
  }catch(e){setText("baseline-brief","Local diagnostic could not be read.");root.textContent=e.message;}
 }
 $("baseline-file").onchange=()=>{baselinePending=null;$("baseline-merge").disabled=true;setText("baseline-preview-status","");};
-$("baseline-preview").onclick=async()=>{baselinePending=null;$("baseline-merge").disabled=true;try{const f=$("baseline-file").files[0];if(!f||f.size>MAX_BYTES)throw new Error("Choose a diagnostic JSON file below 5 MB.");const incoming=validateState(JSON.parse(await f.text()));if(incoming.events.length!==1)throw new Error("Expected one baseline event");const b=readBaseline(incoming.events[0]),s=baselineSummary(b);mergeStates(await store.read(),incoming);baselinePending=incoming;setText("baseline-preview-status",s.total+"/"+s.possible+" points · "+b.items.length+" questions. Import saves locally first; connected sync uploads encrypted data.");$("baseline-merge").disabled=false;}catch(e){setText("baseline-preview-status",e.message);}};
-$("baseline-merge").onclick=async()=>{if(!baselinePending)return;try{state=await store.merge(baselinePending);counts();queueCloudSync();setText("baseline-preview-status","Diagnostic saved locally. Export an encrypted backup and remove the plaintext transfer file.");baselinePending=null;$("baseline-merge").disabled=true;}catch(e){setText("baseline-preview-status",e.message);}};
+$("baseline-preview").onclick=async()=>{if(CP014_PHONE_REVIEW)return;baselinePending=null;$("baseline-merge").disabled=true;try{const f=$("baseline-file").files[0];if(!f||f.size>MAX_BYTES)throw new Error("Choose a diagnostic JSON file below 5 MB.");const incoming=validateState(JSON.parse(await f.text()));if(incoming.events.length!==1)throw new Error("Expected one baseline event");const b=readBaseline(incoming.events[0]),s=baselineSummary(b);mergeStates(await store.read(),incoming);baselinePending=incoming;setText("baseline-preview-status",s.total+"/"+s.possible+" points · "+b.items.length+" questions. Import saves locally first; connected sync uploads encrypted data.");$("baseline-merge").disabled=false;}catch(e){setText("baseline-preview-status",e.message);}};
+$("baseline-merge").onclick=async()=>{if(CP014_PHONE_REVIEW||!baselinePending)return;try{state=await store.merge(baselinePending);counts();queueCloudSync();setText("baseline-preview-status","Diagnostic saved locally. Export an encrypted backup and remove the plaintext transfer file.");baselinePending=null;$("baseline-merge").disabled=true;}catch(e){setText("baseline-preview-status",e.message);}};
 const SYNC_CODE_KEY="learning-sync-recovery-v1";
 let cloudKeys=null,cloudBusy=false,cloudQueued=false,cloudAbort=null,cloudTimer=null;
 function syncStatus(s){setText("sync-status",s);setText("sync-summary",s);const label=s.startsWith("Synced")?"Saved · synced":s.startsWith("Offline")?"Saved locally · offline":s.startsWith("Not synced")?"Saved locally · sync needs attention":s.startsWith("Syncing")?"Saved locally · syncing":"Saved locally · Backup";setText("quiet-status",label);$("quiet-status").title=s;}
-function syncControls(){const enabled=!!store&&globalThis.isSecureContext&&!!document.querySelector('link[rel="manifest"]');
+function syncControls(){const enabled=!CP014_PHONE_REVIEW&&!!store&&globalThis.isSecureContext&&!!document.querySelector('link[rel="manifest"]');
  $("sync-generate").disabled=!enabled||!!cloudKeys||cloudBusy;
  $("sync-connect").disabled=!enabled||!!cloudKeys||cloudBusy;
  $("sync-copy").disabled=!enabled||!!cloudKeys||cloudBusy;
@@ -153,6 +159,7 @@ function syncControls(){const enabled=!!store&&globalThis.isSecureContext&&!!doc
  $("sync-remember").disabled=!!cloudKeys||cloudBusy||!enabled;
 }
 async function cloudRequest(method,body,token,signal){
+ if(CP014_PHONE_REVIEW)throw Error("Cloud sync is disabled on the phone review alias.");
  const r=await fetch(new URL("./api/sync",location.href),{method,headers:{"Authorization":"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store",credentials:"omit",redirect:"error",signal});
  if(r.status===409)return {conflict:true};
  if(r.status===401)throw new Error("Recovery code not recognized. Check your code or complete setup.");
@@ -178,6 +185,7 @@ async function runCloudSync(){
  finally{cloudBusy=false;cloudAbort=null;syncControls();if(cloudQueued&&succeeded)queueCloudSync();}
 }
 $("sync-generate").onclick=async()=>{
+ if(CP014_PHONE_REVIEW)return;
  if(!confirm("Generate a new recovery code for initial setup? Do not replace an existing vault code."))return;
  const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
  $("sync-code").value=code;
@@ -185,8 +193,9 @@ $("sync-generate").onclick=async()=>{
  setText("sync-verifier","Setup verifier (safe to share with administrator): "+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join(""));
  syncStatus("Save your new recovery code privately. Vault provisioning required.");
 };
-$("sync-copy").onclick=async()=>{try{await navigator.clipboard.writeText(normalizeSyncCode($("sync-code").value));syncStatus("Recovery code copied. Save privately and clear your clipboard.");}catch(e){syncStatus(e.message);}};
+$("sync-copy").onclick=async()=>{if(CP014_PHONE_REVIEW)return;try{await navigator.clipboard.writeText(normalizeSyncCode($("sync-code").value));syncStatus("Recovery code copied. Save privately and clear your clipboard.");}catch(e){syncStatus(e.message);}};
 $("sync-connect").onclick=async()=>{
+ if(CP014_PHONE_REVIEW)return;
  cloudBusy=true;syncControls();
  try{
  if(!navigator.onLine)throw new Error("Connect to the internet for initial pairing.");
@@ -209,6 +218,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)queueCloud
 setInterval(()=>{if(!document.hidden)queueCloudSync(0);},60000);
 async function restoreCloud(){
  syncControls();
+ if(CP014_PHONE_REVIEW){syncStatus("Phone review · local test progress only · cloud sync disabled");return;}
  if(!store||!globalThis.isSecureContext||!document.querySelector('link[rel="manifest"]'))return;
  try{const code=localStorage.getItem(SYNC_CODE_KEY);if(!code)return;cloudKeys=await syncKeys(code);$("sync-remember").checked=true;syncControls();queueCloudSync(0);}
  catch{syncStatus("Saved recovery code could not be loaded. Reconnect manually.");}

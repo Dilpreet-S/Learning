@@ -94,7 +94,7 @@ function localFoundationWorld(root,s,d,discover){
    pick("bridge-count","Basket size",[0,1,2,3],count,n=>v.bridgeCount=n);
    pick("bridge-index","Index to read",[0,1,2,3],index,n=>v.bridgeIndex=n);
    const check=sprintButton("Check index",()=>{v.bridgeShown=true;sprintPersist();draw();$("bridge-result")?.focus({preventScroll:true});});
-   controls.classList.add("checkout-story-controls");frame.insertBefore(controls,canvas);controls.append(check);
+   controls.classList.add("checkout-story-controls");m1PlaceNearVisual(frame,controls,canvas);controls.append(check);
    source=demo.code;
    const result=sprintEl("p",!shown?"Will this index return a price or raise an error?":
     demo.found?"Index "+index+" selects "+["bread","milk","apples"][index]+", price $"+demo.value+". Valid indices: 0 through "+(count-1)+".":
@@ -277,7 +277,7 @@ function localFoundationWorld(root,s,d,discover){
    const expected=sprintEl("p",p.error?"Expected error: "+p.error:p.output!==null&&p.output!==undefined?"Expected console: "+p.output:"Expected console: "+String(p.number),"foundation-output");
    expected.id="checkout-core-expected";frame.append(expected);
   }
-  if(!controls.parentNode&&controls.childElementCount){controls.classList.add("m1-near-controls");frame.insertBefore(controls,canvas);}
+  if(!controls.parentNode&&controls.childElementCount){controls.classList.add("m1-near-controls");m1PlaceNearVisual(frame,controls,canvas);}
   if(discover&&source)code(source.split("\n"));
   if(caption)sprintText(frame,caption,"vw-caption");
   if(!svg.dataset.semantic){const labeled=Array.from(svg.querySelectorAll("text")).map(t=>t.textContent).filter(Boolean).join("; ");svg.setAttribute("aria-label",[title,labeled,caption].filter(Boolean).join(". "));}

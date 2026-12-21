@@ -1,31 +1,44 @@
-// Practice, user-reported external attempts and mentor-verified evidence
+// Practice, user-reported external attempts and recorded mentor assessment
 // intentionally have different meanings. Never awards lesson completion.
 function m1RetentionReviewSlots(events,at=Date.now()){
  const progress=sprintProgress(events),legacy=new Set(progress.attempts.filter(a=>a.mode==="review"&&sprintDay(a.at)===sprintDay(at)).map(a=>a.q)).size;
  return Math.max(0,SPRINT_REVIEW_CAP-legacy-depthReviewUsed(events,at)-m1RetentionReviewUsed(events,at));
 }
-function m1RetentionWarmup(root,preview){
- if(preview||!m1RetentionReviewSlots(state.events))return;
- const completed=sprintProgress(state.events).completed;
- const next=M1_TRANSFER_TASKS.filter(t=>completed.has(t.topic)).map(task=>({task,plan:m1RetentionPlan(state.events,task.child,Date.now())})).filter(r=>r.plan.ready&&!r.plan.pending)
- .sort((a,b)=>Number(!b.plan.last?.strong)-Number(!a.plan.last?.strong)||a.plan.dueAt-b.plan.dueAt||a.task.child.localeCompare(b.task.child))[0];
- if(next)root.append(sprintButton("Start due transfer: "+next.task.title,()=>openM1Retention(next.task,false)));
+function m1RetentionWarmup(root,preview,mentorOnly=false){
+ if(preview)return false;
+ const completed=sprintProgress(state.events).completed,slots=m1RetentionReviewSlots(state.events);
+ // A recorded mentor finding is evidence the specific concept has already
+ // been attempted, even if its entire lesson remains unfinished.
+ const next=M1_TRANSFER_TASKS.map(task=>({task,plan:m1RetentionPlan(state.events,task.child,Date.now())}))
+ .filter(r=>(completed.has(r.task.topic)||r.plan.mentorStatus?.status==="remediation")&&(!mentorOnly||r.plan.mentorStatus?.status==="remediation"))
+ .filter(r=>r.plan.pending||slots&&r.plan.ready&&!m1RetentionReviewedToday(state.events,r.task.child))
+ .sort((a,b)=>Number(b.plan.mentorStatus?.status==="remediation")-Number(a.plan.mentorStatus?.status==="remediation")||Number(!!b.plan.pending)-Number(!!a.plan.pending)||Number(!b.plan.last?.strong)-Number(!a.plan.last?.strong)||(a.plan.dueAt??0)-(b.plan.dueAt??0)||a.task.child.localeCompare(b.task.child))[0];
+ if(!next)return false;
+ const mentor=next.plan.mentorStatus?.status==="remediation";
+ if(mentor)sprintText(root,"Mentor-identified weakness takes priority over completed public practice.","muted");
+ root.append(sprintButton((next.plan.pending?"Resume locked transfer: ":mentor?"Review mentor finding: ":"Start due transfer: ")+next.task.title,()=>openM1Retention(next.task,false),mentor?"primary":""));
+ return true;
 }
 function openM1Retention(task,preview){
  localPythonLabCleanup();codingActive=null;const root=$("coding-challenge-content");root.replaceChildren();
  const trial=preview||sprintExplore;
  const plan=m1RetentionPlan(trial?[]:state.events,task.child,Date.now());
+ const reviewedToday=!trial&&m1RetentionReviewedToday(state.events,task.child);
  sprintText(root,"Concept transfer · "+task.title,"sprint-eyebrow");
  sprintText(root,trial?"Trial: no private attempt can be saved.":"Save a first attempt before consulting feedback. Public prompts are practice; external prompts are self-reported until a mentor independently verifies them.");
- if(plan.dueAt!==null)sprintText(root,plan.ready?"A delayed attempt is due. Choose a different scenario.":"Next delayed review: "+new Date(plan.dueAt).toLocaleString(),"muted");
- if(plan.last&&!plan.last.strong){
+ if(plan.dueAt!==null)sprintText(root,plan.ready?(reviewedToday?"Already reviewed this concept today. Unresolved feedback remains due; return tomorrow.":"A delayed attempt is due. Choose a different scenario."):"Next delayed review: "+new Date(plan.dueAt).toLocaleString(),"muted");
+ const mentor=plan.mentorStatus;
+ if(mentor?.status==="remediation")sprintText(root,"Recorded mentor feedback moved this concept to remediation. Focus: "+mentor.findings.map(k=>({mechanism:"rule or reasoning",boundary:"edge cases",implementation:"implementation",assistance:"unassisted practice"}[k])).join(", ")+". Public practice and self-assessment cannot clear this finding; use a fresh independently reviewed attempt.","muted");
+ if(mentor?.status==="reviewed-pass")sprintText(root,plan.reviewedRetentionDays>0?"Recorded mentor-reviewed transfer across distinct prompts "+plan.reviewedRetentionDays+" days apart. This is separate from authenticated independent mastery.":"Recorded mentor-reviewed pass. Continue delayed checks; this is not verified mastery.","muted");
+ if(mentor?.status==="incomplete")sprintText(root,"The recorded review is incomplete; it does not clear a finding or count as an independently reviewed pass.","muted");
+ if(mentor?.status==="remediation"||(plan.last&&!plan.last.strong)){
   const drills={
    mechanism:"Trace the input "+JSON.stringify(task.tests[0][0])+" by hand. Mark the exact step where this tempting rule fails: "+task.trap+" Explain the corrected rule before coding.",
    boundary:"Compare "+JSON.stringify(task.tests[1][0])+" and "+JSON.stringify(task.tests[2][0])+". Write an assertion for the smallest or limiting case; explain why the same rule still holds.",
    implementation:"Reduce your implementation to one failing input: "+JSON.stringify(task.tests[0][0])+". Write a minimal check, name the first wrong state, and repair only that step.",
    assistance:"Put the help away. Write the mechanism in your own words, then try a different input without opening a reference."
   };
-  sprintText(root,"Targeted remediation · public practice: "+(drills[plan.last.focus]??drills.mechanism),"muted");
+  sprintText(root,"Targeted remediation · public practice: "+(drills[mentor?.focus??plan.last?.focus]??drills.mechanism),"muted");
  }
  const status=sprintEl("p");status.setAttribute("role","status");
  if(plan.pending){
@@ -39,8 +52,8 @@ function openM1Retention(task,preview){
   });
   const buttons=[action("All three held up","sound"),action("Rule or explanation failed","partial","mechanism"),action("Boundary failed","partial","boundary"),action("Implementation failed","blocked","implementation"),action("I needed help","blocked","assistance")];
   root.append(...buttons,status);
- }else if(!trial&&plan.dueAt!==null&&!plan.ready){
-  sprintText(root,"This concept is not due yet. You can keep studying in Depth practice without using the next transfer prompt.");
+ }else if(!trial&&(reviewedToday||(plan.dueAt!==null&&!plan.ready))){
+  sprintText(root,reviewedToday?"Use Depth practice for remediation today. Your next delayed attempt is reserved for another day.":"This concept is not due yet. You can keep studying in Depth practice without using the next transfer prompt.");
  }else{
   const selector=sprintEl("select");selector.setAttribute("aria-label","Transfer prompt source");
   for(const [key,label] of [...(plan.next===undefined?[]:[["public","Different public practice problem"]]),["external","Fresh mentor prompt (no solution)"]]){
@@ -64,6 +77,7 @@ function openM1Retention(task,preview){
   if(!trial){const save=sprintButton("Lock first attempt",async()=>{save.disabled=true;try{
    const current=m1RetentionPlan(state.events,task.child,Date.now()), isExternal=selector.value==="external";
    if(current.ready&&!m1RetentionReviewSlots(state.events))throw Error("Daily memory review limit reached. Continue later, without losing the due task.");
+   if(current.ready&&m1RetentionReviewedToday(state.events,task.child))throw Error("This concept already has a delayed attempt today. Its unresolved finding stays in your review queue; return tomorrow.");
    if(current.pending||current.dueAt!==plan.dueAt||current.externalCount!==plan.externalCount||current.next!==plan.next)throw Error("Review state changed. Reopen this concept before submitting.");
    const normalize=s=>s.trim().replace(/\s+/g," ").toLowerCase();
    if(isExternal&&current.pastPrompts.some(p=>normalize(p)===normalize(external.value)))throw Error("This prompt was recorded before. Use a fresh transfer.");
@@ -85,7 +99,7 @@ function openM1Retention(task,preview){
   const end=sprintEl("p");end.setAttribute("role","status");
   const save=sprintButton("Save mentor assessment",async()=>{save.disabled=true;try{
    const ratings=Object.fromEntries(Object.entries(fields).map(([k,sel])=>[k,sel.value]));
-   await add("note","python-foundations",m1RetentionPayload({action:"mentor",child:task.child,key:selected.value,review:review.value,...ratings}));openM1Retention(task,false);
+   await add("note","python-foundations",m1RetentionPayload({action:"mentor",child:task.child,key:selected.value,attemptEventId:plan.externalAttempts.find(a=>a.key===selected.value)?.eventId,review:review.value,...ratings}));openM1Retention(task,false);
   }catch(err){end.textContent=err.message;save.disabled=false;}});
   receipt.append(selected,review,...Object.values(fields).map(x=>x.parentElement),save,end);
   for(const r of plan.mentorReceipts){sprintText(receipt,"Recorded mentor assessment · "+r.key+" · "+r.correctness+" correctness / "+r.reasoning+" reasoning / "+r.code+" code / "+r.edge+" edge cases / "+r.mentorAssistance);sprintText(receipt,r.review);}

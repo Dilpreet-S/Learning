@@ -19,6 +19,7 @@ function sprintLeavePreview(){if(sprintSession?.preview){sprintSession=sprintBef
 function sprintPreviewLesson(id){
  const s=SPRINT_STOPS.find(x=>x.id===id);if(!s)return;
  if(!sprintSession?.preview){sprintPersist();sprintBeforePreview=sprintSession;}
+ mobileMapBeforeEntry({restoreBrowse:true});
  sprintSession={mode:"lesson",preview:true,stop:id,stage:0,trace:0,index:0,ids:SPRINT_QUESTIONS.filter(q=>q.topic===id&&q.level===1).map(q=>q.id),answers:{},journal:"",edge:false,help:false};
  show("sprint");renderSprint();
 }
@@ -28,6 +29,7 @@ function sprintOpen(mode,id){
  if(mode==="lesson"){
   const s=SPRINT_STOPS.find(x=>x.id===id);
   if(!s||!s.requires.every(x=>p.completed.has(x)))return;
+  mobileMapBeforeEntry();
   if(sprintSession?.mode==="lesson"&&sprintSession.stop===id){show("sprint");renderSprint();return;}
   if(sprintSession)sprintPersist();
   sprintSession=sprintDrafts[mode+":"+id]??{mode,stop:id,stage:0,trace:0,index:0,ids:SPRINT_QUESTIONS.filter(q=>q.topic===id&&q.level===1).map(q=>q.id),answers:{},journal:"",edge:false,help:false};
@@ -49,7 +51,7 @@ function sprintBack(){
 }
 function sprintStatusFor(stop,p){if(p.completed.has(stop.id))return "Practice completed";if(stop.id===p.next?.id)return "Current stop";return "Available to preview";}
 function sprintPlanned(topic,w,heading){
- sprintLeavePreview();sprintPersist();show("sprint");const root=sprintRoot();root.replaceChildren();sprintDisplayedContext={stop:"planned-w"+w+"-"+topic,topic,week:w,heading,mode:"planned"};
+ sprintLeavePreview();sprintPersist();mobileMapBeforeEntry({restoreBrowse:true});show("sprint");const root=sprintRoot();root.replaceChildren();sprintDisplayedContext={stop:"planned-w"+w+"-"+topic,topic,week:w,heading,mode:"planned"};
  const p=sprintPanel(root,topic);sprintText(p,"Week "+w+" · "+heading,"sprint-eyebrow");
  sprintText(p,"Planned · lesson not authored yet");sprintText(p,"This topic is on your five-month roadmap. It does not yet have a visual lab, exercises or a quiz.","muted");
  p.append(sprintButton("Back to Today",()=>{sprintRefresh();show("today");},"primary"));sprintOutlineRefresh();window.scrollTo(0,0);
@@ -96,10 +98,13 @@ function renderSprintToday(){
  m1card.append(sprintButton(m1.ready&&!sprintExplore?(m1.attempts.length?"Retake Month 1 quiz":"Start Month 1 quiz"):"Preview Month 1 quiz",()=>sprintOpenCheckpoint(sprintExplore||!m1.ready,"month-1-foundations")));
  if(typeof M1_TRANSFER_TASKS!=="undefined"){const depth=sprintCheckpointProgress(state.events,"month-1-depth");sprintText(m1card,depth.passed?"Depth checkpoint passed.":depth.ready?"Depth checkpoint ready · 63/70 points to pass.":"Expanded M1 depth checkpoint · 35 questions, separate from earlier credit.","muted");m1card.append(sprintButton(depth.ready&&!sprintExplore?(depth.attempts.length?"Retake M1 depth quiz":"Start M1 depth quiz"):"Preview M1 depth quiz",()=>sprintOpenCheckpoint(sprintExplore||!depth.ready,"month-1-depth")));}
  const course=sprintPanel(root,"Five-month course progress");sprintText(course,p.completed.size+" / "+SPRINT_STOPS.length+" stops completed · 22 weeks","sprint-title");const overview=sprintEl("details");overview.append(sprintEl("summary","Months 2–5 · progress and quizzes"));for(let i=1;i<SPRINT_MONTH_IDS.length;i++){const id=SPRINT_MONTH_IDS[i],spec=sprintAssessmentSpec(id),cp=sprintCheckpointProgress(state.events,id),group=sprintEl("div",undefined,"sprint-word");group.append(sprintEl("strong","M"+(i+1)+" · "+SPRINT_MONTHS[i][0]));sprintText(group,cp.completed+" / "+cp.lessonCount+" lessons · "+cp.percent+"%");const meter=document.createElement("progress");meter.max=100;meter.value=cp.percent;meter.setAttribute("aria-label","Month "+(i+1)+" progress");group.append(meter);sprintText(group,cp.passed?"Checkpoint passed.":cp.ready?"Quiz ready · pass "+spec.pass+" / "+(spec.bank.length*2):"Complete this month's lessons to record the quiz.","muted");group.append(sprintButton(cp.ready&&!sprintExplore?(cp.attempts.length?"Retake Month "+(i+1)+" quiz":"Start Month "+(i+1)+" quiz"):"Preview Month "+(i+1)+" quiz",()=>sprintOpenCheckpoint(sprintExplore||!cp.ready,id)));overview.append(group);}if(typeof M2_SCENES!=="undefined"){const m2=sprintCheckpointProgress(state.events,"month-2-depth-v2");const dp=sprintEl("div",undefined,"sprint-word");dp.append(sprintEl("strong","M2 · expanded depth assessment"));sprintText(dp,m2.passed?"Depth checkpoint passed.":m2.ready?"Ready · 80/88 points to pass.":"44 questions · separate from earlier credit.");dp.append(sprintButton(m2.ready&&!sprintExplore?(m2.attempts.length?"Retake M2 depth quiz":"Start M2 depth quiz"):"Preview M2 depth quiz",()=>sprintOpenCheckpoint(sprintExplore||!m2.ready,"month-2-depth-v2")));overview.append(dp);}course.append(overview);sprintText(course,"All roadmap topics have first-pass lessons. Guided completion does not measure independent mastery.","muted");
- const warmCard=sprintPanel(root,"Memory warm-up");if(warm.length){sprintText(warmCard,"A few short recall cards are ready. Stop after any card.");warmCard.append(sprintButton("Start a warm-up",()=>sprintOpen("review",warm[0].id),"primary"));}
+ const warmCard=sprintPanel(root,"Memory warm-up");
+ const mentorFirst=typeof m1RetentionWarmup==="function"&&m1RetentionWarmup(warmCard,sprintExplore,true);
+ if(!mentorFirst){
+ if(warm.length){sprintText(warmCard,"A few short recall cards are ready. Stop after any card.");warmCard.append(sprintButton("Start a warm-up",()=>sprintOpen("review",warm[0].id),"primary"));}
  else {const due=sprintNextReview(state.events);sprintText(warmCard,due&&due>Date.now()?"Next memory check: "+new Date(due).toLocaleDateString(undefined,{month:"short",day:"numeric"})+".":"No warm-up needed right now.");}
  if(typeof dueDepthRecall==="function"){const due=dueDepthRecall(state.events);if(due){sprintText(warmCard,"Concept due: "+due.task.title,"muted");warmCard.append(sprintButton("Review due concept",()=>openDepthRecall(due.task,"review",sprintExplore)));}}
- if(typeof m1RetentionWarmup==="function")m1RetentionWarmup(warmCard,sprintExplore);
+ if(typeof m1RetentionWarmup==="function")m1RetentionWarmup(warmCard,sprintExplore);}
  const b=sprintPanel(root,"Daily Brain Booster"),rec=challengeRecommendation(state.events,p.completed);
  if(rec.task){sprintText(b,rec.done?"Today's coding practice is recorded.":rec.task.title+" · "+CHALLENGE_LEVELS[rec.task.level-1]+" · 10–15 min");
  b.append(sprintButton(rec.done?"Review coding practice":"Open today's coding challenge",()=>codingOpen(rec.task.id,true),"primary"));
@@ -178,7 +183,7 @@ function renderSprint(){
 }
 function renderSprintContent(){
  if(!sprintSession)return;if(sprintSession.mode==="checkpoint"){renderSprintCheckpoint();return;}const d=sprintSession,s=SPRINT_STOPS.find(x=>x.id===d.stop),root=sprintRoot();root.replaceChildren();
- if(d.preview){const notice=sprintEl("div",undefined,"sprint-preview-banner");notice.append(sprintEl("strong","EXPLORE MODE · trial only"),sprintEl("small","No scores, reviews or completion are recorded. Trial resets on reload."),sprintButton("Exit trial",()=>{sprintLeavePreview();sprintRefresh();show("today");}));root.append(notice);}
+ if(d.preview){const notice=sprintEl("div",undefined,"sprint-preview-banner");notice.append(sprintEl("strong","EXPLORE MODE · trial only"),sprintEl("small","No progress recorded. Trial resets on reload."),sprintButton("Exit trial",()=>{sprintLeavePreview();sprintRefresh();show("today");}));root.append(notice);}
  const labels=["Discover","Trace","Practice","Explain"],originalChapter=sprintChapterStep(s.id),compact=typeof localCheckoutChapter==="function",chapter=compact?{...originalChapter,...localCheckoutChapter(s.id)}:originalChapter;const head=sprintEl("div",undefined,"sprint-lesson-head");
  if(d.mode==="lesson"&&!compact)sprintChapterPath(head,s.id);
  head.append(sprintEl("small",d.mode==="lesson"?("MONTH "+sprintMonth(foundationUnit(s.id)?.week??1)+" · WEEK "+(foundationUnit(s.id)?.week??1)+" · STOP ")+(SPRINT_STOPS.indexOf(s)+1):d.mode==="review"?"MEMORY WARM-UP":"DAILY BRAIN BOOSTER"),sprintEl("h1",s.title));if(!compact||d.mode!=="lesson")head.append(sprintEl("p",s.objective,"muted"));
@@ -235,6 +240,7 @@ function renderSprintContent(){
 function sprintOpenCheckpoint(preview=false,id="chapter-1-released"){
  const spec=sprintAssessmentSpec(id),cp=sprintCheckpointProgress(state.events,spec.id);
  if(!preview&&!cp.ready)return;
+ mobileMapBeforeEntry({restoreBrowse:preview});
  if(preview){if(!sprintSession?.preview){sprintPersist();sprintBeforePreview=sprintSession;}sprintSession={mode:"checkpoint",checkpointId:spec.id,preview:true,index:0,quizAnswers:{}};}
  else{sprintLeavePreview();if(sprintSession)sprintPersist();sprintSession=sprintDrafts["checkpoint:"+spec.id]??{mode:"checkpoint",checkpointId:spec.id,index:0,quizAnswers:{}};}
  sprintPersist();show("sprint");renderSprint();
@@ -317,7 +323,7 @@ function exportSprintJournal(j){
 function sprintExportMentorReview(){
  const p=sprintProgress(state.events),cp=sprintCheckpointProgress(state.events);
  const attempts=sprintReviewAttempts(p),schedule=[...sprintSchedule(p.attempts).values()].map(({q,dueAt,weak,stage})=>({questionId:q,dueAt,weak,stage}));
- const data={format:"learning-mentor-review-v1",exportedAt:new Date().toISOString(),scope:"Committed learning history on this device, including synced records already received. No unsaved drafts, credentials or recovery codes. Guided evidence is not independent mastery.",completed:[...p.completed],availableLessons:SPRINT_STOPS.map(s=>({id:s.id,title:s.title})),next:p.next?.id??null,checkpoint:cp,foundationCheckpoint:sprintCheckpointProgress(state.events,"month-1-foundations"),monthlyCheckpoints:SPRINT_MONTH_IDS.map(id=>({id,...sprintCheckpointProgress(state.events,id)})),...(typeof M1_TRANSFER_TASKS!=="undefined"?{m1DepthCheckpoint:sprintCheckpointProgress(state.events,"month-1-depth"),...(typeof M2_SCENES!=="undefined"?{m2DepthCheckpoint:sprintCheckpointProgress(state.events,"month-2-depth"),m2ExpandedDepthCheckpoint:sprintCheckpointProgress(state.events,"month-2-depth-v2")}:{})}:{ }),codingChallenges:challengeHistory(state.events),...(typeof m1RetentionPlan==="function"?{transferRetention:Object.keys(M1_RETENTION_BANK).map(child=>{const p=m1RetentionPlan(state.events,child,Date.now());return {child,dueAt:p.dueAt,stage:p.stage,pending:!!p.pending,last:p.last,mentorReceipts:p.mentorReceipts,externalAttempts:p.externalAttempts,publicPracticeOnly:true};}),transferRetentionWarning:"Practice scheduling and recorded external mentor feedback, not independently authenticated mastery. Original attempt events are included below."}:{}),...(typeof depthEvidence==="function"?{conceptRecall:depthEvidence(state.events),conceptSchedule:[...depthSchedule(depthEvidence(state.events)).values()]}:{}),attempts,recallSchedule:schedule,journal:p.journal,events:state.events};
+ const data={format:"learning-mentor-review-v1",exportedAt:new Date().toISOString(),scope:"Committed learning history on this device, including synced records already received. No unsaved drafts, credentials or recovery codes. Guided evidence is not independent mastery.",completed:[...p.completed],availableLessons:SPRINT_STOPS.map(s=>({id:s.id,title:s.title})),next:p.next?.id??null,checkpoint:cp,foundationCheckpoint:sprintCheckpointProgress(state.events,"month-1-foundations"),monthlyCheckpoints:SPRINT_MONTH_IDS.map(id=>({id,...sprintCheckpointProgress(state.events,id)})),...(typeof M1_TRANSFER_TASKS!=="undefined"?{m1DepthCheckpoint:sprintCheckpointProgress(state.events,"month-1-depth"),...(typeof M2_SCENES!=="undefined"?{m2DepthCheckpoint:sprintCheckpointProgress(state.events,"month-2-depth"),m2ExpandedDepthCheckpoint:sprintCheckpointProgress(state.events,"month-2-depth-v2")}:{})}:{ }),codingChallenges:challengeHistory(state.events),...(typeof m1RetentionPlan==="function"?{transferRetention:Object.keys(M1_RETENTION_BANK).map(child=>{const p=m1RetentionPlan(state.events,child,Date.now());return {child,dueAt:p.dueAt,stage:p.stage,pending:!!p.pending,last:p.last,mentorStatus:p.mentorStatus,reviewedRetentionDays:p.reviewedRetentionDays,reviewedRetentionIntervals:p.reviewedRetentionIntervals,mentorReceipts:p.mentorReceipts,externalAttempts:p.externalAttempts,publicPracticeOnly:true};}),transferRetentionWarning:"Practice scheduling and recorded external mentor feedback, not independently authenticated mastery. Original attempt events are included below."}:{}),...(typeof depthEvidence==="function"?{conceptRecall:depthEvidence(state.events),conceptSchedule:[...depthSchedule(depthEvidence(state.events)).values()]}:{}),attempts,recallSchedule:schedule,journal:p.journal,events:state.events};
  sprintDownloadReview(data,"learning-mentor-review-"+sprintDay()+".json");
 }
 

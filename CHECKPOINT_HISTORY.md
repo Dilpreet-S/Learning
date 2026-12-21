@@ -22,3 +22,5 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 - **CP-010A:** [M1-only deep classroom candidate](research/CP-010A_M1_CANDIDATE.md) built and checked locally, including a same-origin synthetic journal upgrade. Runtime clearance and physical Android remain open.
 
 - CP-013: mentor's four systemic findings accepted as engineering requirements. Curriculum-wide quality spine and concept-level evidence admission; deepen and inspect whole M1 before a consolidated review; independent transfer/retention provenance, content-keyed Manim and dependency caches. Current production remains unchanged, CP-011 M2 separate. See research/CP-013_EDUCATIONAL_QUALITY.md and BUILD_STATUS.md for observed versus pending evidence.
+
+- CP-014: CP-013 mentor-approved engineering; mobile reading path correction, mentor feedback precedence and distinct delayed reviewed transfer, same-ref cache reuse proof, safe targeted validation, dedicated synthetic phone-review path. Continue M2 in source without shipping it; 217 later planned concept constraints. Full hosted review before isolated phone acceptance; no premature production.

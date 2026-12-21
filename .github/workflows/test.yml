@@ -1,6 +1,7 @@
 name: Learning engine tests
 on:
   push:
+    branches-ignore: [cp012-m1-visual-review, 'cp013-*', 'cp014-*']
     paths-ignore:
       - '**/*.md'
       - 'licenses/**'

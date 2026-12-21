@@ -77,7 +77,7 @@ test("future scoped admission uses M2 atomic scope, and blocks months without an
  assert.equal(educationalScope("M2").groups.length,12);
  for(const scope of ["M3","M4","M5","M12","M16","M24"]){
   const r=inspectEducationalReview({scope,source_commit:"a".repeat(40),artifact_sha256:"b".repeat(64)},"a".repeat(40));
-  assert.ok(r.groups.length>0);assert.equal(r.ready,false);
+  assert.ok(r.groups.length>0);assert.ok(r.conceptCount>0);assert.equal(educationalScope(scope).scopeStatus,"planned-not-authored-or-reviewed");assert.equal(r.ready,false);
   assert.ok(r.missing.some(x=>x.startsWith("atomic_scope_map")));
  }
 });

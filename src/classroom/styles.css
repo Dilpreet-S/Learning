@@ -240,3 +240,17 @@ dialog::backdrop{background:#0008}.dialog-head{display:flex;align-items:center;j
  #classroom-top .sprint-nav{padding:3px 6px;gap:4px;min-height:48px}
  #classroom-top .sprint-nav button{font-size:.72rem;padding:4px 8px;min-height:44px}
 }
+
+/* CP-014: retain full lesson and accessible touch targets, but give the
+   actual mechanism priority over expanded navigation and repeated chrome. */
+@media(max-width:500px){
+ .sprint-preview-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:7px 10px;margin-bottom:8px}
+ .sprint-preview-banner strong,.sprint-preview-banner small{grid-column:1}.sprint-preview-banner button{grid-column:2;grid-row:1/3;min-height:44px}
+ .sprint-preview-banner small{font-size:.74rem;line-height:1.35}
+ .sprint-lesson-head .sprint-progress{margin:6px 0 3px}
+ .sprint-lesson-head .sprint-lesson-actions{margin:4px 0}
+ .m1-checkout-opening .visual-world{display:flex;flex-direction:column;gap:8px}
+ .m1-checkout-opening .vw-scene-panel{order:-1}
+ .representation-scene .vw-canvas{margin:6px auto}
+}
+#phone-review-disclaimer{margin:0;padding:4px 10px;background:var(--soft);color:var(--text);font-size:.73rem;line-height:1.3;font-weight:650;text-align:center}

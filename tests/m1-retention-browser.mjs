@@ -61,6 +61,17 @@ try{
  for(const [field,value] of [["Correctness","pass"],["Reasoning","pass"],["Code","partial"],["Edge cases","fail"],["Assistance","not-known"]])await dialog.getByRole("combobox",{name:field,exact:true}).selectOption(value);
  await dialog.getByRole("button",{name:"Save mentor assessment",exact:true}).click();
  await dialog.getByText(/Recorded mentor assessment ·/).waitFor({state:"attached"});
+ await dialog.getByText(/Recorded mentor feedback moved this concept to remediation/).waitFor();
+ await dialog.getByText(/Focus: edge cases, implementation/).waitFor();
+ await dialog.getByText(/Already reviewed this concept today/).waitFor();
+ await page.reload();await ready();await open();
+ await dialog.getByText(/Recorded mentor feedback moved this concept to remediation/).waitFor();
+ assert.equal(await dialog.getByRole("button",{name:"Lock first attempt"}).count(),0);await close();
+ await page.clock.setFixedTime(new Date(date.getTime()+2*86400000+1));await open();
+ await dialog.getByText(/A delayed attempt is due/).waitFor();await fill("Synthetic later public response");
+ await dialog.getByRole("button",{name:"Lock first attempt"}).click();
+ await dialog.getByRole("button",{name:"All three held up",exact:true}).click();
+ await dialog.getByText(/Recorded mentor feedback moved this concept to remediation/).waitFor();
  const audit=(await storedEvents()).map(e=>{try{const data=JSON.parse(e.text);return [data.action,e.provenance,data.edge];}catch{return [];}});
  assert.ok(audit.some(r=>r[0]==="mentor"&&r[1]==="self-reported"&&r[2]==="fail"));
  assert.ok(!audit.some(r=>r[1]==="independent"));

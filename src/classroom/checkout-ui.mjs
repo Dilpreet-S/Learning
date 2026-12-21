@@ -7,7 +7,7 @@ function localCheckoutWorld(root,s,d,discover){
  if(!["sum","average"].includes(v.rule))v.rule="sum";
  const count=goal?3:5;
  let step=discover?0:Math.max(0,Math.min(count-1,Number.isInteger(d.trace)?d.trace:0));if(!discover)d.trace=step;
- const p=sprintPanel(root,goal?"At the checkout":"Follow the instructions");
+ const p=sprintPanel(root,goal?"At the checkout":"Follow the instructions");p.classList.add("m1-checkout-opening");
  if(discover){const story=sprintEl("div",undefined,"chapter-story");sprintText(story,chapter.context);p.append(story);}
  const world=sprintEl("div",undefined,"visual-world"),controls=sprintEl("div",undefined,"vw-controls-panel"),scene=sprintEl("div",undefined,"vw-scene-panel");world.append(controls,scene);p.append(world);
  const inputs=sprintEl("div",undefined,"checkout-inputs");
