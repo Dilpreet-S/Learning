@@ -11,7 +11,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "computation-01.goal",
+        "previous": null,
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "computation-01.contract",
@@ -23,7 +29,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "computation-01.contract",
+        "previous": "computation-01.goal",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "execution-02.statement",
@@ -35,7 +47,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "execution-02.statement",
+        "previous": "computation-01.contract",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "execution-02.machine",
@@ -47,7 +65,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "execution-02.machine",
+        "previous": "execution-02.statement",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "representation-03.number",
@@ -125,7 +149,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "representation-03.number",
+        "previous": "execution-02.machine",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "representation-03.text",
@@ -168,7 +198,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "representation-03.text",
+        "previous": "representation-03.number",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "representation-03.precision",
@@ -183,7 +219,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "representation-03.precision",
+        "previous": "variables-04.state",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "variables-04.bind",
@@ -226,7 +268,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "variables-04.bind",
+        "previous": "representation-03.text",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "variables-04.state",
@@ -255,7 +303,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "variables-04.state",
+        "previous": "operators-05.arithmetic",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "operators-05.arithmetic",
@@ -319,7 +373,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "operators-05.arithmetic",
+        "previous": "variables-04.bind",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "operators-05.format",
@@ -334,7 +394,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "operators-05.format",
+        "previous": "representation-03.precision",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "operators-05.math",
@@ -370,7 +436,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "operators-05.math",
+        "previous": "operators-05.format",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "boolean-06.compare",
@@ -392,7 +464,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "boolean-06.compare",
+        "previous": "operators-05.math",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "boolean-06.logic",
@@ -449,7 +527,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "boolean-06.logic",
+        "previous": "boolean-06.compare",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "conditions-07.branch",
@@ -513,7 +597,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "conditions-07.branch",
+        "previous": "boolean-06.logic",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "collections-09.sequence",
@@ -549,7 +639,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "collections-09.sequence",
+        "previous": "conditions-07.branch",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "loops-08.for",
@@ -634,7 +730,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "loops-08.for",
+        "previous": "collections-09.sequence",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "loops-08.while",
@@ -649,7 +751,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "loops-08.while",
+        "previous": "loops-08.for",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "collections-09.list",
@@ -692,7 +800,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "collections-09.list",
+        "previous": "loops-08.while",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "collections-09.tuple",
@@ -714,7 +828,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "collections-09.tuple",
+        "previous": "collections-09.list",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "collections-09.map",
@@ -757,7 +877,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "collections-09.map",
+        "previous": "collections-09.tuple",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "collections-09.text",
@@ -779,7 +905,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "collections-09.text",
+        "previous": "collections-09.map",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "references-10.identity",
@@ -815,7 +947,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "references-10.identity",
+        "previous": "collections-09.text",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "references-10.copy",
@@ -844,7 +982,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "references-10.copy",
+        "previous": "references-10.identity",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "functions-11.call",
@@ -873,7 +1017,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "functions-11.call",
+        "previous": "references-10.copy",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "functions-11.bind",
@@ -937,7 +1087,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "functions-11.bind",
+        "previous": "functions-11.call",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "functions-11.scope",
@@ -980,7 +1136,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "functions-11.scope",
+        "previous": "functions-11.bind",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "functions-11.contract",
@@ -1009,7 +1171,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "functions-11.contract",
+        "previous": "functions-11.scope",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "functions-11.higher",
@@ -1024,7 +1192,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "functions-11.higher",
+        "previous": "functions-11.contract",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "functions-11.wrap",
@@ -1046,7 +1220,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "functions-11.wrap",
+        "previous": "functions-11.higher",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "exceptions-12.trace",
@@ -1110,7 +1290,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "exceptions-12.trace",
+        "previous": "functions-11.wrap",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "exceptions-12.handle",
@@ -1146,7 +1332,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "exceptions-12.handle",
+        "previous": "exceptions-12.trace",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "exceptions-12.test",
@@ -1175,7 +1367,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "exceptions-12.test",
+        "previous": "exceptions-12.handle",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "modules-13.import",
@@ -1225,7 +1423,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "modules-13.import",
+        "previous": "exceptions-12.test",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "modules-13.files",
@@ -1268,7 +1472,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "modules-13.files",
+        "previous": "modules-13.import",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "modules-13.oop",
@@ -1318,7 +1528,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "modules-13.oop",
+        "previous": "modules-13.files",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "modules-13.iter",
@@ -1354,7 +1570,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "modules-13.iter",
+        "previous": "modules-13.oop",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "modules-13.integration",
@@ -1376,7 +1598,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "modules-13.integration",
+        "previous": "modules-13.iter",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "modules-13.objectprotocol",
@@ -1412,7 +1640,13 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "modules-13.objectprotocol",
+        "previous": "modules-13.integration",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     },
     {
       "id": "modules-13.internals",
@@ -1441,7 +1675,20 @@
         }
       ],
       "renderedEvidence": null,
-      "semanticAcceptance": "not established; source locator only"
+      "semanticAcceptance": "not established; source locator only",
+      "projectArtifact": {
+        "id": "modules-13.internals",
+        "previous": "modules-13.objectprotocol",
+        "source": "src/learning-engine/m1-project-thread.mjs",
+        "status": "authored and executable; educational/physical acceptance remains open"
+      }
     }
-  ]
+  ],
+  "projectThread": {
+    "checkpoint": "CP-019",
+    "source": "src/learning-engine/m1-project-thread.mjs",
+    "entry": "Trace → Build our checkout",
+    "browserTest": "tests/cp019-project-thread-browser.mjs",
+    "relationship": "Each of 40 authored M1 atomic IDs has an original project derivation and two worked runnable cases; no new mastery evidence or replacement of prior visual scenes. Three non-M1 IDs preserved."
+  }
 }

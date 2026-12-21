@@ -25,14 +25,28 @@ jobs:
           npm ci --ignore-scripts --prefix .github/locks/m1-browser
           ln -s .github/locks/m1-browser/node_modules node_modules
           npx playwright install --with-deps chromium
+      - name: Restore immutable reviewed input archives (no new renders)
+        id: frozen_inputs
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/learning-review-inputs
+          key: learning-frozen-inputs-v1-feef05c532e36f868f9204dd3d68a5fed0e9079024220b13387fe1b23bb907e6-ebcbcd21ceb3ebd0d9884f33605e41b8440a9a585564c856896e985cf58a0a2f
       - name: Reuse exact verified CP014 visual artifact and frozen CP010F runtime, never render again
         env:
           GH_TOKEN: ${{ github.token }}
+          FROZEN_CACHE_HIT: ${{ steps.frozen_inputs.outputs.cache-hit }}
         run: |
-          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17390165877/zip" > /tmp/cp010f.zip
+          mkdir -p /tmp/learning-review-inputs
+          if [ "$FROZEN_CACHE_HIT" != true ]; then
+            gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17390165877/zip" > /tmp/learning-review-inputs/cp010f.zip
+            gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17400441436/zip" > /tmp/learning-review-inputs/cp014.zip
+          fi
+          echo "feef05c532e36f868f9204dd3d68a5fed0e9079024220b13387fe1b23bb907e6  /tmp/learning-review-inputs/cp010f.zip" | sha256sum -c -
+          echo "ebcbcd21ceb3ebd0d9884f33605e41b8440a9a585564c856896e985cf58a0a2f  /tmp/learning-review-inputs/cp014.zip" | sha256sum -c -
+          cp /tmp/learning-review-inputs/cp010f.zip /tmp/cp010f.zip
+          cp /tmp/learning-review-inputs/cp014.zip /tmp/cp014.zip
           python scripts/prepare-m1-visual-review.py /tmp/cp010f.zip
           python -m zipfile -e /tmp/cp010f.zip /tmp/learning-cp010f
-          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17400441436/zip" > /tmp/cp014.zip
           echo "ebcbcd21ceb3ebd0d9884f33605e41b8440a9a585564c856896e985cf58a0a2f  /tmp/cp014.zip" | sha256sum -c -
           python - <<'PY'
           import pathlib,zipfile,hashlib,json
@@ -47,6 +61,12 @@ jobs:
               dest.parent.mkdir(parents=True,exist_ok=True)
               dest.write_bytes(data)
           PY
+      - name: Save verified immutable archives on cache miss
+        if: steps.frozen_inputs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/learning-review-inputs
+          key: ${{ steps.frozen_inputs.outputs.cache-primary-key }}
       - name: Full shared engine and native fixture regression
         run: |
           node --test tests/*.test.mjs
@@ -64,6 +84,7 @@ jobs:
           node tests/cp014-phone-review-browser.mjs
           node tests/m1-visual-geometry-browser.mjs
           node tests/m1-transfer-browser.mjs
+          CP019_EVIDENCE_DIR=/tmp/m2-review/m1-project node tests/cp019-project-thread-browser.mjs
       - name: All M2 scenes, changed inputs and private retention on exact Python runtime
         env:
           LEARNING_LOCAL_VARIANT: m2-local-review

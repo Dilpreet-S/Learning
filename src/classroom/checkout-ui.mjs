@@ -53,13 +53,13 @@ function localCheckoutWorld(root,s,d,discover){
  sprintText(details,goal?"These are two item prices in integer cents, before taxes or fees. A free item can cost zero. An empty basket totals zero; an average of zero items is undefined.":"The diagram models language-level evaluation, not actual CPU or CPython bytecode. A script does not display a bare expression; print explicitly displays its argument.");
  p.append(details);sprintNav(root);draw();
 }
-function openCheckoutScriptLab(source=""){
+function openCheckoutScriptLab(source="",{traceReferences=false,prediction=null}={}){
  localPythonLabCleanup();const root=$("coding-challenge-content");root.replaceChildren();
  sprintText(root,"Script practice · no function wrapper","sprint-eyebrow");
  sprintText(root,"Try a Python script. Predict the console output first, then run it. This is formative practice, not automatic credit.");
  const editor=sprintEl("textarea");editor.id="checkout-script-editor";editor.rows=5;editor.maxLength=12000;editor.spellcheck=false;editor.className="sprint-code";editor.value=source;editor.setAttribute("aria-label","Python script");root.append(editor);
  mountLocalPythonLab(root,editor,{id:"checkout-script"});
- root.append(sprintButton("Record and replay actual Python events",()=>openPythonTraceLab(editor.value)));
+ root.append(sprintButton("Record and replay actual Python events",()=>openPythonTraceLab(editor.value,{references:traceReferences,prediction})));
  if(!$("coding-challenge-dialog").open)$("coding-challenge-dialog").showModal();
 }
 

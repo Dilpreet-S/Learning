@@ -36,3 +36,6 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 
 - CP-017 exact hosted verification: source d1d22aeee0fe1b31d021a89ceffd488e9b51ca38, run 50729479726 completed success, 107 engine tests, 84 actual reference exercises, actual replay and preserved prior gates; evidence artifact 17408147443. No release or educational acceptance.
 - CP-018: [all 44 M2 actual replay entry points, 11 bounded-prefix traces and separately labeled final module state](research/CP-018_REPLAY_COMPLETENESS.md). Exact baseline, full native 108 tests and all default replay output checks; fresh hosted regression pending, physical and educational acceptance open.
+
+- CP-018 exact hosted verification: source 7a4759b3142ab44af3c7e85180e08f5357dacafc, [run 50731935461](https://github.com/Dilpreet-S/Learning/actions/runs/50731935461) success, actual 108 tests, 84 references, 44 actual replay audits, 11 bounded post-run snapshots; artifact 17408104212.
+- CP-019: [M1 worked checkout thread and derivation](research/CP-019_M1_CHECKOUT_THREAD.md), all 40 mapped and 80 declared outcomes exercised with native and genuine browser Python; targeted final integration/layout actual checks, artifact lineage and immutable input cache; hosted exact validation pending. No claim of unseen mastery or final educational/physical acceptance.

@@ -1,8 +1,12 @@
 # Build status
 
-## Current checkpoint — CP-018 meaningfully bounded actual replay (2026-12-20 Eastern)
+## Current checkpoint — CP-019 M1 worked checkout thread (2026-12-21 Eastern)
 
-[CP018 audit](research/CP-018_REPLAY_COMPLETENESS.md): all 44 default M2 actual Python replays were exercised through learner UI with output parity; 11 were prefix-only. Added separately labeled actual post-run module state with no fictional events, focused source and locals layout, and a regression test over every M2 concept. Full native 108/108; exact hosted checkpoint regression remains required. No production, learner-data or runtime asset change. M1 phone preview remains older CP014 test-only review; fresh exact candidate physical Android and personal educational acceptance still pending. Continue atomic nine-phase derivation, changed-input and carried-artifact proof.
+[CP019 audit](research/CP-019_M1_CHECKOUT_THREAD.md): all 40 M1 project stages mapped in prerequisite order, 80 native worked outputs and 80 initial actual browser outputs; final integrated model and layout targeted 28/28 actual browser cases. Full 110/110 native tests passed; exact final hosted validation required. Added explicit prior/next limitations, derivation, current/changed source and real editable/replay path in accepted Trace navigation plus immutable cache of exact approved inputs. CP010F/CP014 archive bytes preserved privately; no production, runtime asset, learner-state or billing changes. M1 physical and personal educational acceptance remain open; complete actual visual mechanism/phase admission and continue M2–later milestones.
+
+## Prior checkpoint — CP-018 meaningfully bounded actual replay (2026-12-20 Eastern)
+
+[CP018 audit](research/CP-018_REPLAY_COMPLETENESS.md): all 44 default M2 actual Python replays were exercised through learner UI with output parity; 11 were prefix-only. Added separately labeled actual post-run module state with no fictional events, focused source and locals layout, and a regression test over every M2 concept. Full native 108/108; [Exact hosted checkpoint regression](https://github.com/Dilpreet-S/Learning/actions/runs/50731935461) passed. No production, learner-data or runtime asset change. M1 phone preview remains older CP014 test-only review; fresh exact candidate physical Android and personal educational acceptance still pending. Continue atomic nine-phase derivation, changed-input and carried-artifact proof.
 
 ## Prior checkpoint — CP-017 educational flow and actual replay (2026-12-20 Eastern)
 
