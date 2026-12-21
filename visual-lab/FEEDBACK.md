@@ -1,0 +1,32 @@
+# Visual Learning Lab — feedback and decisions
+
+Append public-safe educational and product feedback here. Keep actual private attempts, scores, identities, personal notes, screenshots containing private data, and credentials outside public Git. This is not a learner progress database.
+
+**Status definitions:** Open = unresolved; Implemented = a change exists; Positively reviewed = learner liked the revised experience; Accepted = explicit acceptance at the relevant scope. Record regressions and reopened issues rather than silently erasing history.
+
+## Baseline feedback — before R01
+
+| ID | Scope | Learner feedback (paraphrased) | Decision / change | Status |
+|---|---|---|---|---|
+| VFB-001 | Historical classroom | Raw execution events, stack-depth labels and isolated boxes were confusing; technical functionality did not create intuition. | Fresh HTML-first experience; one causal mechanism at a time, progressive disclosure, actual execution versus models distinguished, optional advanced inspection. | Historical design rejected; regression guard |
+| VFB-002 | Lab 01 | Initial explanations needed greater detail and intuition about why numbers are bundled. | Explain compact representation, conservation of quantity during exchange, decimal analogy, why binary weights double; progressively reveal derivation. | Implemented in reference; later prototype positively reviewed |
+| VFB-003 | Lab 01 | The original memory view did not feel like the inside of a machine; unclear how writing a number worked. | Interactive conceptual computer board with input, CPU, bus, RAM, read/write and display; zoom into a memory cell. | Implemented in reference; revised explanation positively reviewed |
+| VFB-004 | Lab 01 | How does electrical charge become a bit pattern such as 0110, and how does software recognize its meaning? | Show simplified capacitors and sense-amplifier output, and interpret identical bits as a number or independent switch states; explicitly distinguish electrical state, logic and software interpretation. | Positively reviewed |
+| VFB-005 | Practice | Incorrect answers should lead to both basic and deep explanation of the misconception, not just the right answer. | Explain what the actual answer represents, show the mismatch, derive the rule, offer relevant foundation and a fresh problem. | Initial feedback mechanism implemented; richer error-specific coverage remains a round-level requirement |
+| VFB-006 | Whole program | One continuous story from beginning to end, not random examples. | Neighborhood grocery store → multi-store logistics → data platform → deep learning and agentic AI → distributed intelligent enterprise. Carry actual learner artifacts forward. | Approved design; implementation pending |
+| VFB-007 | Roadmap | Introduce system design earlier, with a dedicated track from M3. | M1 modularity, M2 interfaces/data models, M3 APIs/cache/queues and architecture, M4 AI design, M5 distributed reliability. | Approved design |
+| VFB-008 | Release governance | Three development chunks per month, each deployed for hands-on review before the next. | Fifteen cumulative release rounds, exact checkpoint and feedback record, isolated previews, explicit acceptance and rollback. | Approved design |
+
+**Reference artifact:** [Lab 01](labs/lab-01.html), commit `4eb4150c034efd41de23c5e67600113824f5ac70`. The user liked its teaching approach; this is not a claim that all R01 content, mobile testing or mastery is accepted.
+
+## Future entries
+
+For each meaningful feedback item, record:
+
+- Stable ID, date, round, preview URL or source commit, screen/concept and learner observation.
+- Why it matters; specific approved or proposed change; priority (blocking educational issue, significant defect, minor improvement).
+- Implementation source commit, verification/visual evidence, remaining limitation and status.
+- Learner decision/date when applicable, and any reusable design rule added to the blueprint.
+- Reopen rather than close an issue without supporting evidence. Distinguish actual feedback from an engineer's inference; do not invent a learner reaction.
+
+Round review should be concise: what was intuitive, what was confusing, what must change, and whether the round is accepted. Detailed technical logs belong in versioned evidence when needed, not in daily learner interaction.
