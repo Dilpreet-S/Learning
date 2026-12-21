@@ -22,3 +22,6 @@
 ## 0.1.0 — 2026-12-15
 - Establish public repository bootstrap, learning specification, privacy exclusions, standing instructions and decision log.
 - Record diagnostic pause and staged classroom delivery requirements.
+
+## CP-016 — project knowledge base
+- Short permanent operating mandate; requirement IDs and scoped retrieval; current status separate from historical records. Restored existing CP004/005 design lineage and indexed sanitized independent research/evidence. Reconciled privacy, cost, hybrid architecture, mentor evidence, continuous story and validation/release requirements. Documentation only; no change to CP015 runtime/source behavior or production.
