@@ -85,6 +85,36 @@ jobs:
           node tests/m1-visual-geometry-browser.mjs
           node tests/m1-transfer-browser.mjs
           CP019_EVIDENCE_DIR=/tmp/m2-review/m1-project node tests/cp019-project-thread-browser.mjs
+          CP020_EVIDENCE_DIR=/tmp/m2-review/m1-workspace node tests/cp020-project-workspace-browser.mjs
+      - name: Consolidated M1 visual and educational review candidate checks
+        env:
+          LEARNING_LOCAL_VARIANT: m1-candidate
+          LEARNING_BASELINE_DIR: /tmp/learning-cp010f
+        run: |
+          node tests/m1-visual-canonical-browser.mjs
+          node tests/local-python-browser.mjs
+          node tests/m1-visual-review-browser.mjs
+          CP013_VISUAL_DIR=/tmp/m2-review/m1-continuity node tests/cp013-checkout-continuity-browser.mjs
+          M1_SEMANTIC_DIR=/tmp/m2-review/m1-semantic node tests/m1-semantic-audit-browser.mjs
+          for width in 320 360 390 430 1280; do
+            M1_AUDIT_WIDTH="$width" M1_AUDIT_DIR="/tmp/m2-review/m1-visual/${width}" node tests/m1-whole-visual-audit-browser.mjs
+          done
+          node scripts/audit-educational-phases.mjs > /tmp/m2-review/cp020-phase-admission.md
+          cmp /tmp/m2-review/cp020-phase-admission.md research/CP-020_PHASE_ADMISSION.md
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          out=pathlib.Path("dist-m1-candidate")
+          files={str(p.relative_to(out)):{"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(out.rglob("*")) if p.is_file()}
+          assert len([p for p in files if p.startswith("runtime/")])==5
+          manifest={"source_commit":os.environ["GITHUB_SHA"],"workflow_run":os.environ["GITHUB_RUN_ID"],"runtime_source_commit":"dba7d308e6fab9242200e0e2ef36aa117b989cfc","runtime_workflow_run":"50683159329","status":"review-only; no production deployment or learner acceptance","files":files}
+          (out/"release-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learning-m1-cp020-review-candidate
+          path: dist-m1-candidate/
+          retention-days: 14
+          if-no-files-found: error
       - name: All M2 scenes, changed inputs and private retention on exact Python runtime
         env:
           LEARNING_LOCAL_VARIANT: m2-local-review
@@ -94,6 +124,7 @@ jobs:
           node tests/cp015-m2-retention-browser.mjs
           CP017_EVIDENCE_DIR=/tmp/m2-review/actual-replay node tests/cp017-actual-replay-browser.mjs
           CP018_EVIDENCE_DIR=/tmp/m2-review/replay-audit node tests/cp018-replay-audit-browser.mjs
+          CP020_EVIDENCE_DIR=/tmp/m2-review/m2-bridge node tests/cp020-m2-bridge-browser.mjs
           for width in 320 1280; do
             M2_VISUAL_ONLY=1 M2_GEOMETRY_ONLY=1 M2_AUDIT_WIDTH="$width" M2_EVIDENCE_DIR="/tmp/m2-review/$width" node tests/m2-depth-browser.mjs
           done

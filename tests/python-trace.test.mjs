@@ -49,3 +49,18 @@ test("Truncated actual replay preserves a separate post-run state without fabric
  assert.match(failure.error,/ValueError/);assert.equal(failure.final.locals.last,"99");
  assert.throws(()=>parsePythonTrace('LEARNING_TRACE_JSON:{"frames":[],"truncated":false,"error":null,"final":{"event":"final","line":0,"depth":0,"function":"<module>","locals":{},"detail":""}}'),/Invalid final snapshot/);
 });
+test("Actual optional caller snapshots show recursion depth and unwind without inventing frames",()=>{
+ const src="def f(n):\n    if n == 0: return 1\n    return n * f(n-1)\nprint(f(3))";
+ const out=spawnSync("python3",["-c",pythonTraceScript(src,{references:true,stack:true})],{encoding:"utf8",timeout:5000});
+ assert.equal(out.status,0,out.stderr);const r=parsePythonTrace(out.stdout);
+ const deep=r.frames.find(f=>f.function==="f"&&f.depth===4&&f.event==="call");assert.ok(deep);
+ assert.deepEqual(deep.stack.map(x=>x.function),["<module>","f","f","f","f"]);
+ assert.deepEqual(deep.stack.slice(1).map(x=>x.locals.n),["3","2","1","0"]);
+ const returns=r.frames.filter(f=>f.event==="return"&&f.function==="f");assert.deepEqual(returns.map(f=>f.detail),["1","1","2","6"]);
+ assert.equal(run("print(1)").frames.some(x=>x.stack!==undefined),false);
+});
+test("Optional actual caller snapshot distinguishes a shared container across named scopes",()=>{
+ const r=spawnSync("python3",["-c",pythonTraceScript("cart = [1]\ndef edit(rows):\n    rows.append(2)\nedit(cart)",{references:true,stack:true})],{encoding:"utf8",timeout:5000});
+ assert.equal(r.status,0,r.stderr);const parsed=parsePythonTrace(r.stdout);
+ const f=parsed.frames.find(x=>x.function==="edit"&&x.event==="line");assert.ok(f.refs);assert.equal(f.refs[0].rows,f.refs[0]["caller 1 cart"]);
+});

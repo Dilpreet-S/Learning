@@ -1,8 +1,12 @@
 # Build status
 
-## Current checkpoint — CP-019 M1 worked checkout thread (2026-12-21 Eastern)
+## Current checkpoint — CP-020 learner-owned checkout and consolidated M1 review (2026-12-21 Eastern)
 
-[CP019 audit](research/CP-019_M1_CHECKOUT_THREAD.md): all 40 M1 project stages mapped in prerequisite order, 80 native worked outputs and 80 initial actual browser outputs; final integrated model and layout targeted 28/28 actual browser cases. Full 110/110 native tests passed; exact final hosted validation required. Added explicit prior/next limitations, derivation, current/changed source and real editable/replay path in accepted Trace navigation plus immutable cache of exact approved inputs. CP010F/CP014 archive bytes preserved privately; no production, runtime asset, learner-state or billing changes. M1 physical and personal educational acceptance remain open; complete actual visual mechanism/phase admission and continue M2–later milestones.
+[CP020 review](research/CP-020_LEARNER_PROJECT_READINESS.md) and [atomic phase admission](research/CP-020_PHASE_ADMISSION.md): local versioned workspace with encrypted saved-version recovery/sync, actual recursive stack and caller references, corrected receipt ownership, explicit M1 schema feeding M2 stock/dispatch/routes. Exact CP019 full hosted regression passed; new M1 review candidate workflow packages exact source/runtime only after expanded checks. Physical Android and mentor/personal educational acceptance remain open; no production change, earlier CP014 phone preview unchanged. No phase is marked educationally accepted merely from public fixtures.
+
+## Prior checkpoint — CP-019 M1 worked checkout thread (2026-12-21 Eastern)
+
+[CP019 audit](research/CP-019_M1_CHECKOUT_THREAD.md): all 40 M1 project stages mapped in prerequisite order, 80 native worked outputs and 80 initial actual browser outputs; final integrated model and layout targeted 28/28 actual browser cases. Full 110/110 native tests passed; [Exact hosted validation](https://github.com/Dilpreet-S/Learning/actions/runs/50734548593) passed. Added explicit prior/next limitations, derivation, current/changed source and real editable/replay path in accepted Trace navigation plus immutable cache of exact approved inputs. CP010F/CP014 archive bytes preserved privately; no production, runtime asset, learner-state or billing changes. M1 physical and personal educational acceptance remain open; complete actual visual mechanism/phase admission and continue M2–later milestones.
 
 ## Prior checkpoint — CP-018 meaningfully bounded actual replay (2026-12-20 Eastern)
 

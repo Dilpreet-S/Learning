@@ -1,7 +1,7 @@
 // Records real Python events in the existing isolated runner. Labels are not addresses.
-export function pythonTraceScript(source,{references=false}={}){
+export function pythonTraceScript(source,{references=false,stack=false}={}){
  if(typeof source!=="string"||source.length>4000)throw Error("Use a script of at most 4000 characters.");
- return "import sys, json\nsource = "+JSON.stringify(source)+"\ninclude_refs = "+(references?"True":"False")+String.raw`
+ return "import sys, json\nsource = "+JSON.stringify(source)+"\ninclude_refs = "+(references?"True":"False")+"\ninclude_stack = "+(stack?"True":"False")+String.raw`
 frames = []
 truncated = False
 frame_chars = 0
@@ -62,6 +62,20 @@ def trace(frame, event, arg):
     detail = show(arg) if event == 'return' else arg[0].__name__ if event == 'exception' else ''
     snapshot = {'event':event,'line':frame.f_lineno,'function':frame.f_code.co_name,'depth':depth,'locals':local,'detail':detail}
     if include_refs and any(type(v) in types for _,v in values): snapshot['refs'] = containers(values)
+    if include_stack:
+        ancestry = []
+        captured_names = list(values)
+        active = frame
+        while active and len(ancestry) < 5:
+            if active.f_code.co_filename == '<learning-debug>':
+                bound = [(k,v) for k,v in list(active.f_locals.items())[:8] if not k.startswith('__')][:4]
+                ancestry.append({'function':active.f_code.co_name,'line':active.f_lineno,'locals':{k:show(v)[:48] for k,v in bound}})
+                if active is not frame:
+                    captured_names.extend(('caller '+str(len(ancestry)-1)+' '+k,v) for k,v in bound)
+            active = active.f_back
+        snapshot['stack'] = list(reversed(ancestry))
+        if include_refs and any(type(v) in types for _,v in captured_names):
+            snapshot['refs'] = containers(captured_names)
     frame_chars += len(json.dumps(snapshot,ensure_ascii=True,separators=(',',':'))) + 1
     if frame_chars > 11000:
         truncated = True
@@ -114,6 +128,7 @@ export function parsePythonTrace(text){
  if(result.final!=null&&(!result.truncated||result.final.event!=="final"||result.final.line!==0||result.final.depth!==0||result.final.function!=="<module>"))throw Error("Invalid final snapshot.");
  for(const f of [...result.frames,...(result.final?[result.final]:[])]){
   if(!f||!(f===result.final?f.event==="final":["call","line","return","exception"].includes(f.event))||!Number.isInteger(f.line)||!Number.isInteger(f.depth)||f.depth<0||typeof f.function!=="string"||!object(f.locals)||typeof f.detail!=="string"||Object.values(f.locals).some(x=>typeof x!=="string"))throw Error("Invalid trace frame.");
+  if(f.stack!==undefined&&(!Array.isArray(f.stack)||f.stack.length>5||f.stack.some(x=>!x||typeof x.function!=="string"||!Number.isInteger(x.line)||!object(x.locals)||Object.keys(x.locals).length>4||Object.values(x.locals).some(v=>typeof v!=="string"))))throw Error("Invalid call stack snapshot.");
   if(f.refs===undefined)continue;
   if(!Array.isArray(f.refs)||f.refs.length!==3)throw Error("Invalid reference snapshot.");
   const [names,nodes,limited]=f.refs;

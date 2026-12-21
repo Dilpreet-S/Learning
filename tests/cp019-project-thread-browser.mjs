@@ -59,6 +59,13 @@ try{
     await page.locator('[data-close="coding-challenge-dialog"]').click();
     observed.push({id:c.id,case:v,output:expected});
    }
+   if(c.id==="modules-13.oop"||c.id==="modules-13.internals"){
+    const oop=c.id==="modules-13.oop";
+    await panel.getByText(oop?"Debug the unsafe ownership counterexample":"Observe object reachability (not physical memory)",{exact:true}).click();
+    await panel.getByRole("button",{name:oop?"Run unsafe alias example":"Run reachability observation",exact:true}).click();await ensureLocalPythonReady(page);
+    await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.getElementById("local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});
+    assert.equal((await page.locator("#local-python-output").textContent()).trim(),oop?"3 3 True":"True\nTrue");await page.locator('[data-close="coding-challenge-dialog"]').click();
+   }
    if(c.id==="modules-13.integration"){await panel.getByText("Revisit the prior checkout capability",{exact:true}).click();await panel.getByRole("button",{name:"Run previous artifact",exact:true}).click();assert.equal(await page.locator("#checkout-script-editor").inputValue(),M1_PROJECT_THREAD[M1_PROJECT_THREAD.indexOf(c)-1].source);await page.locator('[data-close="coding-challenge-dialog"]').click();}
    if(evidence)await writeFile(evidence+"/observed.json",JSON.stringify(observed,null,2));
    console.log("PASS project",c.id);

@@ -39,3 +39,6 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 
 - CP-018 exact hosted verification: source 7a4759b3142ab44af3c7e85180e08f5357dacafc, [run 50731935461](https://github.com/Dilpreet-S/Learning/actions/runs/50731935461) success, actual 108 tests, 84 references, 44 actual replay audits, 11 bounded post-run snapshots; artifact 17408104212.
 - CP-019: [M1 worked checkout thread and derivation](research/CP-019_M1_CHECKOUT_THREAD.md), all 40 mapped and 80 declared outcomes exercised with native and genuine browser Python; targeted final integration/layout actual checks, artifact lineage and immutable input cache; hosted exact validation pending. No claim of unseen mastery or final educational/physical acceptance.
+
+- CP-019 exact hosted run 50734548593: 110 tests, 80 real M1 project cases, 84 reference scripts, 44 actual M2 replays and immutable cache save passed; artifact 17410153919.
+- CP-020: [learner-owned project readiness](research/CP-020_LEARNER_PROJECT_READINESS.md), [nine-phase audit](research/CP-020_PHASE_ADMISSION.md); private append-only version lineage, offline draft, actual call stack/ownership corrected and M1 schema reused by M2. Local evidence, full hosted exact M1 review candidate pending; no production or independent mastery claim.

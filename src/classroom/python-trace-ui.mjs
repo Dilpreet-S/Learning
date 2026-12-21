@@ -1,4 +1,4 @@
-function openPythonTraceLab(initialSource,{references=false,prediction=null}={}){
+function openPythonTraceLab(initialSource,{references=false,prediction=null,stack=false,onSourceChange=null,onReturn=null}={}){
  localPythonLabCleanup();codingActive=null;const root=$("coding-challenge-content");root.replaceChildren();
  sprintText(root,"Actual Python execution replay","sprint-eyebrow");sprintText(root,"Edit a small synthetic program, run it once, then inspect real call, line, return and exception events. Line snapshots show state before execution. Replay is not a live suspended debugger. Do not enter private data.");
  if(prediction)sprintText(root,prediction);
@@ -25,6 +25,21 @@ function openPythonTraceLab(initialSource,{references=false,prediction=null}={})
   const code=sprintEl("div",undefined,"foundation-code sprint-code");code.style.cssText="max-height:min(32vh,230px);overflow-y:auto";code.tabIndex=0;code.setAttribute("aria-label","Source code");
   source.split("\n").forEach((line,i)=>{const row=sprintEl("div",undefined,"foundation-line"+(i+1===f.line?" active":""));row.append(sprintEl("small",String(i+1)),sprintEl("span",line));code.append(row);});
   if(!showingFinal){pane.append(code);const active=code.querySelector(".active");if(active)code.scrollTop=Math.max(0,active.getBoundingClientRect().top-code.getBoundingClientRect().top-code.clientHeight/3);}
+  if(f.stack?.length){
+   const call=sprintEl("details");call.id="debug-trace-stack";call.open=f.depth>0;call.append(sprintEl("summary","Actual call stack · "+f.stack.length+" captured frame(s)"));
+   const stackHolder=sprintEl("div",undefined,"vw-canvas");call.append(stackHolder);
+   const describe=f.stack.map((frame,i)=>frame.function+" · line "+frame.line+(i===f.stack.length-1?" · active":"")+": "+Object.entries(frame.locals).map(([k,v])=>k+" = "+v).join(", ")).join("; ");
+   const svg=visualCanvas(stackHolder,"Actual call stack, oldest captured caller first. "+describe,Math.max(84,68*f.stack.length+16));
+   const short=x=>String(x).length>34?String(x).slice(0,33)+"…":String(x);
+   for(const [i,frame] of f.stack.entries()){
+    const x=12+12*i,y=8+68*i,w=336-12*i,active=i===f.stack.length-1;
+    if(i>0)visualLine(svg,36+12*(i-1),y-14,36+12*i,y,true);
+    visualBox(svg,x,y,w,54,short(frame.function+" · line "+frame.line+(active?" · active":"")),short(Object.entries(frame.locals).map(([k,v])=>k+" = "+v).join(", ")||"No captured names"),active);
+   }
+   const full=sprintEl("details");full.append(sprintEl("summary","Read full captured frames"));for(const part of describe.split("; "))sprintText(full,part);call.append(full);
+   if(f.depth+1>f.stack.length)sprintText(call,"Older caller frames omitted by the capture limit.","muted");
+   sprintText(call,"Actual Python frames recorded at this event, oldest captured caller first. These are bounded snapshots, not object lifetime measurements.","muted");pane.append(call);
+  }
   const locals=sprintEl("div");locals.id="debug-trace-locals";locals.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:6px";for(const [name,value] of Object.entries(f.locals)){const row=sprintEl("div",undefined,"sprint-word");row.style.cssText="display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;padding:5px 7px";row.append(sprintEl("strong",name),sprintEl("code",value));locals.append(row);}if(!Object.keys(f.locals).length)sprintText(locals,"No local names captured.");pane.append(locals);
   if(f.refs){
    const [names,nodes,limited]=f.refs, diagram=sprintEl("section",undefined,"sprint-panel");diagram.id="debug-trace-references";diagram.style.overflowWrap="anywhere";
@@ -72,7 +87,8 @@ function openPythonTraceLab(initialSource,{references=false,prediction=null}={})
 
  }
  let editedSinceRun=false;
- editor.oninput=()=>{pane.hidden=true;captured=null;editedSinceRun=true;};
- mountLocalPythonLab(root,editor,{id:"checkout-script"},{formatOutput:pythonTraceConsole,transform:code=>{editedSinceRun=false;source=code;pane.hidden=true;return pythonTraceScript(code,{references});},onResult:(text,kind)=>{if(kind!=="done"||editedSinceRun)return;try{captured=parsePythonTrace(text);index=0;showingFinal=false;editDetails.open=false;draw();}catch(e){pane.hidden=false;pane.replaceChildren(sprintEl("p",e.message));}}});
+ editor.oninput=()=>{pane.hidden=true;captured=null;editedSinceRun=true;onSourceChange?.(editor.value);};
+ mountLocalPythonLab(root,editor,{id:"checkout-script"},{formatOutput:pythonTraceConsole,transform:code=>{editedSinceRun=false;source=code;pane.hidden=true;return pythonTraceScript(code,{references,stack});},onResult:(text,kind)=>{if(kind!=="done"||editedSinceRun)return;try{captured=parsePythonTrace(text);index=0;showingFinal=false;editDetails.open=false;draw();}catch(e){pane.hidden=false;pane.replaceChildren(sprintEl("p",e.message));}}});
+ if(onReturn)root.append(sprintButton("Return to my project draft",onReturn));
  if(!$("coding-challenge-dialog").open)$("coding-challenge-dialog").showModal();
 }

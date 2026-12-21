@@ -27,3 +27,7 @@ test("Every checkout artifact has two independently stated executable console ou
   assert.equal(r.stdout.trim(),expected,c.id);
  }
 });
+import {M1_OWNERSHIP_COUNTEREXAMPLE,M1_LIFETIME_OBSERVATION} from "../src/learning-engine/m1-project-thread.mjs";
+test("Deliberate alias defect and separate weakref observation are actually reproducible",()=>{
+ for(const [s,expected]of [[M1_OWNERSHIP_COUNTEREXAMPLE,"3 3 True"],[M1_LIFETIME_OBSERVATION,"True\nTrue"]]){const r=spawnSync("python3",["-I","-c",s],{encoding:"utf8",timeout:5000});assert.equal(r.status,0,r.stderr);assert.equal(r.stdout.trim(),expected);}
+});

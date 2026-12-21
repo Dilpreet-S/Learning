@@ -70,7 +70,7 @@ function setStorageControls(enabled){for(const id of ["save-note","export","prev
 async function add(kind,module,text){
  if(!store)throw new Error("Local storage unavailable");
  const id=globalThis.crypto?.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
- state=await store.merge({schema:SCHEMA,events:[{id,kind,module,at:Date.now(),text,provenance:"self-reported"}]});counts();queueCloudSync();
+ state=await store.merge({schema:SCHEMA,events:[{id,kind,module,at:Date.now(),text,provenance:"self-reported"}]});counts();queueCloudSync();return id;
 }
 $("save-practice").onclick=async()=>{try{await add("practice","python-foundations","Generic reference visualization explored; prediction: "+prediction);setText("practice-status","Saved locally as ungraded practice.");}catch(e){setText("practice-status",e.message);}};
 $("save-note").onclick=async()=>{try{const note=$("note").value.trim();if(!note)throw new Error("Enter a note first.");await add("note","python-foundations",note);$("note").value="";setText("data-status","Note saved locally.");}catch(e){setText("data-status",e.message);}};
