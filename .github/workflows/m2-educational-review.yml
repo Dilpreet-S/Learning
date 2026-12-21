@@ -1,0 +1,82 @@
+name: M2 educational engineering review (local-only)
+on:
+  push:
+    branches: ['cp015-*']
+    paths-ignore: ['**/*.md']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: m2-educational-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: .github/locks/m1-browser/package-lock.json
+      - name: Install locked dependencies and browser
+        run: |
+          npm ci --ignore-scripts --prefix .github/locks/m1-browser
+          ln -s .github/locks/m1-browser/node_modules node_modules
+          npx playwright install --with-deps chromium
+      - name: Reuse exact verified CP014 visual artifact and frozen CP010F runtime, never render again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17390165877/zip" > /tmp/cp010f.zip
+          python scripts/prepare-m1-visual-review.py /tmp/cp010f.zip
+          python -m zipfile -e /tmp/cp010f.zip /tmp/learning-cp010f
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17400441436/zip" > /tmp/cp014.zip
+          echo "ebcbcd21ceb3ebd0d9884f33605e41b8440a9a585564c856896e985cf58a0a2f  /tmp/cp014.zip" | sha256sum -c -
+          python - <<'PY'
+          import pathlib,zipfile,hashlib,json
+          z=zipfile.ZipFile('/tmp/cp014.zip')
+          manifest=json.loads(z.read('release-manifest.json'))
+          assert manifest['source_commit']=='db7a36fc31384af66dee9720a21c7340aeef7306'
+          for name in ['binary-carry.mp4','carry-manifest.json','jsxgraphcore.js','jsxgraph.css','cytoscape.min.js','JSXGraph-LICENSE.txt','Cytoscape-LICENSE.txt']:
+              data=z.read('visuals/'+name)
+              info=manifest['files']['visuals/'+name]
+              assert len(data)==info['bytes'] and hashlib.sha256(data).hexdigest()==info['sha256']
+              dest=pathlib.Path('experiments/cp012-visuals')/('rendered' if name in ['binary-carry.mp4','carry-manifest.json'] else 'vendor')/name
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(data)
+          PY
+      - name: Full shared engine and native fixture regression
+        run: |
+          node --test tests/*.test.mjs
+          node tests/browser.mjs
+          node scripts/build.mjs --m1-candidate --m1-enhanced-review --m1-authored-carry
+          node scripts/build.mjs --m2-local-review
+      - name: Preserve M1 exact runtime, privacy, retention and mobile behavior
+        env:
+          LEARNING_LOCAL_VARIANT: m1-candidate
+          LEARNING_BASELINE_DIR: /tmp/learning-cp010f
+        run: |
+          node tests/m1-candidate-browser.mjs
+          node tests/m1-retention-browser.mjs
+          node tests/cp014-mobile-map-browser.mjs
+          node tests/cp014-phone-review-browser.mjs
+          node tests/m1-visual-geometry-browser.mjs
+          node tests/m1-transfer-browser.mjs
+      - name: All M2 scenes, changed inputs and private retention on exact Python runtime
+        env:
+          LEARNING_LOCAL_VARIANT: m2-local-review
+          M2_EVIDENCE_DIR: /tmp/m2-review
+        run: |
+          node tests/m2-depth-browser.mjs
+          node tests/cp015-m2-retention-browser.mjs
+          for width in 320 1280; do
+            M2_VISUAL_ONLY=1 M2_GEOMETRY_ONLY=1 M2_AUDIT_WIDTH="$width" M2_EVIDENCE_DIR="/tmp/m2-review/$width" node tests/m2-depth-browser.mjs
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m2-rendered-engineering-evidence
+          path: /tmp/m2-review
+          if-no-files-found: error
+          retention-days: 14

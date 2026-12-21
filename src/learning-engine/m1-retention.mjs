@@ -1,9 +1,13 @@
 import {M1_RETENTION_CONTEXTS} from "./m1-retention-contexts.mjs";
+import {M2_RETENTION_CONTEXTS} from "./m2-retention-contexts.mjs";
+export const TRANSFER_RETENTION_CONTEXTS={...M1_RETENTION_CONTEXTS,...M2_RETENTION_CONTEXTS};
+export const TRANSFER_RETENTION_BANK=Object.fromEntries(Object.entries(TRANSFER_RETENTION_CONTEXTS).map(([id,contexts])=>[id,contexts.map(c=>c.prompt)]));
+const transferRetentionModule=child=>Object.hasOwn(M1_RETENTION_CONTEXTS,child)?"python-foundations":child.startsWith("vectors-")?"linear-algebra":child.startsWith("probability-")?"probability-statistics":"dsa-core";
 // Each started concept has six different public problem families; no answer or
 // hidden judge. Fresh externally authored prompts remain a separate pathway.
 export const M1_RETENTION_BANK=Object.fromEntries(Object.entries(M1_RETENTION_CONTEXTS).map(([id,contexts])=>[id,contexts.map(c=>c.prompt)]));
 export function m1RetentionPrompt(child,i){
- const context=M1_RETENTION_CONTEXTS[child]?.[i];
+ const context=TRANSFER_RETENTION_CONTEXTS[child]?.[i];
  if(!context)throw Error("Unknown public variant");
  return context.prompt+" Explain why your solution works and check a boundary.";
 }
@@ -13,10 +17,10 @@ const m1RetentionActionRank=e=>{try{const action=JSON.parse(e.text)?.action;retu
 // dependency (recorded attempt before its reflection) is not a random UUID.
 const m1RetentionOrder=(a,b)=>a.at-b.at||m1RetentionActionRank(a)-m1RetentionActionRank(b)||a.id.localeCompare(b.id);
 export function m1RetentionPlan(events,child,at){
- if(!Object.hasOwn(M1_RETENTION_BANK,child))throw Error("Unknown concept");
+ if(!Object.hasOwn(TRANSFER_RETENTION_BANK,child))throw Error("Unknown concept");
  const rows=new Map(), reviews=new Map(), collisions=new Set();let dueAt=null,stage=0,last=null;
  for(const e of [...events].sort(m1RetentionOrder)){
-  if(!["practice","review"].includes(e.kind)||e.module!=="python-foundations")continue;
+  if(!["practice","review"].includes(e.kind)||e.module!==transferRetentionModule(child))continue;
   let v;try{v=JSON.parse(e.text);}catch{continue;}
   if(v?.format!==M1_RETENTION_FORMAT||v.child!==child)continue;
   if(v.action==="attempt"&&rows.has(v.key))collisions.add(v.key);
@@ -40,7 +44,7 @@ export function m1RetentionPlan(events,child,at){
  // cannot select the wrong answer when two offline submissions share a key.
  const mentorReceipts=[], signatures=new Set(), evidence=new Map();
  for(const e of [...events].sort(m1RetentionOrder)){
-  if(e.kind!=="note"||e.module!=="python-foundations")continue;
+  if(e.kind!=="note"||e.module!==transferRetentionModule(child))continue;
   let v;try{v=JSON.parse(e.text);}catch{continue;}
   const original=rows.get(v?.key);
   if(v?.format!==M1_RETENTION_FORMAT||v.child!==child||v.action!=="mentor"||!original?.external||e.at<original.at||
@@ -88,7 +92,7 @@ export function m1RetentionPlan(events,child,at){
 }
 export function m1RetentionPayload(data){
  const v={...data,format:M1_RETENTION_FORMAT};
- if(!Object.hasOwn(M1_RETENTION_BANK,v.child))throw Error("Unknown concept");
+ if(!Object.hasOwn(TRANSFER_RETENTION_BANK,v.child))throw Error("Unknown concept");
  if(v.action==="attempt"){
   if(!v.response?.trim()||v.response.length>5000||![1,2,3,4,5].includes(v.confidence))throw Error("Provide a response and confidence before saving.");
   if(v.code!==undefined&&(typeof v.code!=="string"||v.code.length>5000))throw Error("Original code exceeds the transfer limit.");
@@ -104,8 +108,8 @@ export function m1RetentionPayload(data){
 export function m1RetentionReviewUsed(events,at=Date.now()){
  const day=t=>{const d=new Date(t);return [d.getFullYear(),d.getMonth(),d.getDate()].join("-");};
  const used=new Set();
- for(const e of events){if(e.kind!=="review"||e.module!=="python-foundations"||day(e.at)!==day(at))continue;
-  try{const v=JSON.parse(e.text);if(v.format===M1_RETENTION_FORMAT&&v.action==="attempt"&&v.delayed===true&&Object.hasOwn(M1_RETENTION_BANK,v.child))used.add(v.child+":"+v.key);}catch{}
+ for(const e of events){if(e.kind!=="review"||day(e.at)!==day(at))continue;
+  try{const v=JSON.parse(e.text);if(v.format===M1_RETENTION_FORMAT&&v.action==="attempt"&&v.delayed===true&&Object.hasOwn(TRANSFER_RETENTION_BANK,v.child)&&e.module===transferRetentionModule(v.child))used.add(v.child+":"+v.key);}catch{}
  }
  return used.size;
 }
@@ -113,7 +117,7 @@ export function m1RetentionReviewUsed(events,at=Date.now()){
 export function m1RetentionReviewedToday(events,child,at=Date.now()){
  const day=t=>{const d=new Date(t);return [d.getFullYear(),d.getMonth(),d.getDate()].join("-");};
  return events.some(e=>{
-  if(e.kind!=="review"||e.module!=="python-foundations"||day(e.at)!==day(at))return false;
+  if(e.kind!=="review"||e.module!==transferRetentionModule(child)||day(e.at)!==day(at))return false;
   try{const v=JSON.parse(e.text);return v.format===M1_RETENTION_FORMAT&&v.child===child&&v.action==="attempt"&&v.delayed===true;}catch{return false;}
  });
 }

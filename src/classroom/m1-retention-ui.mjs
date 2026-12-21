@@ -9,7 +9,7 @@ function m1RetentionWarmup(root,preview,mentorOnly=false){
  const completed=sprintProgress(state.events).completed,slots=m1RetentionReviewSlots(state.events);
  // A recorded mentor finding is evidence the specific concept has already
  // been attempted, even if its entire lesson remains unfinished.
- const next=M1_TRANSFER_TASKS.map(task=>({task,plan:m1RetentionPlan(state.events,task.child,Date.now())}))
+ const next=[...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].filter(task=>Object.hasOwn(TRANSFER_RETENTION_BANK,task.child)).map(task=>({task,plan:m1RetentionPlan(state.events,task.child,Date.now())}))
  .filter(r=>(completed.has(r.task.topic)||r.plan.mentorStatus?.status==="remediation")&&(!mentorOnly||r.plan.mentorStatus?.status==="remediation"))
  .filter(r=>r.plan.pending||slots&&r.plan.ready&&!m1RetentionReviewedToday(state.events,r.task.child))
  .sort((a,b)=>Number(b.plan.mentorStatus?.status==="remediation")-Number(a.plan.mentorStatus?.status==="remediation")||Number(!!b.plan.pending)-Number(!!a.plan.pending)||Number(!b.plan.last?.strong)-Number(!a.plan.last?.strong)||(a.plan.dueAt??0)-(b.plan.dueAt??0)||a.task.child.localeCompare(b.task.child))[0];
@@ -47,7 +47,7 @@ function openM1Retention(task,preview){
   sprintCode(root,pending.response);if(pending.code){sprintText(root,"Original submitted code ("+(pending.ownExecution?"own code run before lock":"no recorded own-code run")+")","muted");sprintCode(root,pending.code);}
   sprintText(root,"First attempt locked. Compare with an independent test or mentor review. Check the requested behavior, explain the mechanism, and test a boundary.");
   const action=(label,outcome,focus)=>sprintButton(label,async e=>{for(const b of buttons)b.disabled=true;
-   try{await add("review","python-foundations",m1RetentionPayload({action:"reflect",child:task.child,key:pending.key,outcome,focus}));openM1Retention(task,false);}
+   try{await add("review",transferRetentionModule(task.child),m1RetentionPayload({action:"reflect",child:task.child,key:pending.key,outcome,focus}));openM1Retention(task,false);}
    catch(err){status.textContent=err.message;for(const b of buttons)b.disabled=false;}
   });
   const buttons=[action("All three held up","sound"),action("Rule or explanation failed","partial","mechanism"),action("Boundary failed","partial","boundary"),action("Implementation failed","blocked","implementation"),action("I needed help","blocked","assistance")];
@@ -81,7 +81,7 @@ function openM1Retention(task,preview){
    if(current.pending||current.dueAt!==plan.dueAt||current.externalCount!==plan.externalCount||current.next!==plan.next)throw Error("Review state changed. Reopen this concept before submitting.");
    const normalize=s=>s.trim().replace(/\s+/g," ").toLowerCase();
    if(isExternal&&current.pastPrompts.some(p=>normalize(p)===normalize(external.value)))throw Error("This prompt was recorded before. Use a fresh transfer.");
-   await add(plan.ready?"review":"practice","python-foundations",m1RetentionPayload({action:"attempt",child:task.child,key:isExternal?"external-"+plan.externalCount:"public-"+plan.next,external:isExternal,prompt:isExternal?external.value:m1RetentionPrompt(task.child,plan.next),family:isExternal?"external":M1_RETENTION_CONTEXTS[task.child][plan.next].family,response:editor.value,code:code.value,ownExecution,confidence:Number(conf.value),assisted:help.checked,delayed:plan.ready}));openM1Retention(task,false);
+   await add(plan.ready?"review":"practice",transferRetentionModule(task.child),m1RetentionPayload({action:"attempt",child:task.child,key:isExternal?"external-"+plan.externalCount:"public-"+plan.next,external:isExternal,prompt:isExternal?external.value:m1RetentionPrompt(task.child,plan.next),family:isExternal?"external":TRANSFER_RETENTION_CONTEXTS[task.child][plan.next].family,response:editor.value,code:code.value,ownExecution,confidence:Number(conf.value),assisted:help.checked,delayed:plan.ready}));openM1Retention(task,false);
   }catch(err){status.textContent=err.message;save.disabled=false;}},"primary");root.append(save);}
   root.append(status);
  }
@@ -99,7 +99,7 @@ function openM1Retention(task,preview){
   const end=sprintEl("p");end.setAttribute("role","status");
   const save=sprintButton("Save mentor assessment",async()=>{save.disabled=true;try{
    const ratings=Object.fromEntries(Object.entries(fields).map(([k,sel])=>[k,sel.value]));
-   await add("note","python-foundations",m1RetentionPayload({action:"mentor",child:task.child,key:selected.value,attemptEventId:plan.externalAttempts.find(a=>a.key===selected.value)?.eventId,review:review.value,...ratings}));openM1Retention(task,false);
+   await add("note",transferRetentionModule(task.child),m1RetentionPayload({action:"mentor",child:task.child,key:selected.value,attemptEventId:plan.externalAttempts.find(a=>a.key===selected.value)?.eventId,review:review.value,...ratings}));openM1Retention(task,false);
   }catch(err){end.textContent=err.message;save.disabled=false;}});
   receipt.append(selected,review,...Object.values(fields).map(x=>x.parentElement),save,end);
   for(const r of plan.mentorReceipts){sprintText(receipt,"Recorded mentor assessment · "+r.key+" · "+r.correctness+" correctness / "+r.reasoning+" reasoning / "+r.code+" code / "+r.edge+" edge cases / "+r.mentorAssistance);sprintText(receipt,r.review);}

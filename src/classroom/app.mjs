@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 // A single known, nonproduction Pages alias for synthetic physical-phone
 // acceptance. Its local origin is separate and has no sync or import access.
-const CP014_PHONE_REVIEW=location.origin==="https://cp014-phone-review.learning-classroom-preview.pages.dev";
+const CP014_PHONE_REVIEW=typeof M2_LOCAL_REVIEW!=="undefined"||location.origin==="https://cp014-phone-review.learning-classroom-preview.pages.dev";
 if(CP014_PHONE_REVIEW){
  const label=document.createElement("p");label.id="phone-review-disclaimer";label.textContent="PHONE REVIEW · test-only local progress · no sync or imports.";label.setAttribute("role","status");$("classroom-top").prepend(label);
 }

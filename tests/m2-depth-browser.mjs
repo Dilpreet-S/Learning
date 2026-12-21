@@ -3,9 +3,14 @@ import {mkdir,writeFile} from "node:fs/promises";
 const evidence=process.env.M2_EVIDENCE_DIR;const observed=[];
 const server=spawn(process.execPath,["scripts/serve-local-python.mjs"],{env:{...process.env,PORT:"0"},stdio:["ignore","pipe","inherit"]});let browser;
 try{
- const [data]=await once(server.stdout,"data"),url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url);if(evidence)await mkdir(evidence,{recursive:true});browser=await chromium.launch(process.env.M2_CHROMIUM?{executablePath:process.env.M2_CHROMIUM,args:["--no-sandbox"]}:{});const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on("pageerror",e=>{errors.push(e.message);console.log("PAGE ERROR",e.message);});
+ const [data]=await once(server.stdout,"data"),url=String(data).match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];assert.ok(url);if(evidence)await mkdir(evidence,{recursive:true});browser=await chromium.launch(process.env.M2_CHROMIUM?{executablePath:process.env.M2_CHROMIUM,args:["--no-sandbox"]}:{});const page=await browser.newPage({viewport:{width:Number(process.env.M2_AUDIT_WIDTH??390),height:844}}),errors=[];page.on("pageerror",e=>{errors.push(e.message);console.log("PAGE ERROR",e.message);});
  await page.goto(url);await page.waitForFunction(()=>document.getElementById("storage-status").textContent.includes("IndexedDB"));
+ if(process.env.LEARNING_LOCAL_VARIANT==="m2-local-review"){
+  assert.ok(await page.locator("#phone-review-disclaimer").isVisible(),"M2 local review must visibly isolate progress");
+  for(const id of ["sync-connect","sync-generate","sync-copy","sync-code","sync-remember","sync-now","preview","baseline-preview","baseline-merge","merge","backup","baseline-file"])assert.ok(await page.locator("#"+id).isDisabled(),id);
+ }
  for(const [topic,scenes] of Object.entries(M2_SCENES)){
+  if(process.env.M2_TOPIC&&!process.env.M2_TOPIC.split(",").includes(topic))continue;
   if(await page.locator("#sprint-sidebar").evaluate(e=>e.hidden))await page.locator("#sprint-map-toggle").click();
   const explore=page.getByRole("button",{name:"Explore mode: OFF",exact:true});if(await explore.count())await explore.click();
   const month=page.locator('#sprint-map details[data-map-key="m1"]');if(!(await month.evaluate(e=>e.open)))await month.locator(":scope > summary").click();
@@ -17,6 +22,7 @@ try{
     await page.getByRole("button",{name:v?"Case B":"Case A",exact:true}).click();
     const last=page.getByRole("button",{name:"Last step",exact:true});if(await last.isEnabled())await last.click();
     assert.equal(await page.locator("#m2-expected").textContent(),"Expected console: "+m2Experiment(topic,kind,v).output);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),topic+" "+kind+" page horizontal overflow");
     if(evidence){const scene=page.locator(".representation-scene");const name=topic+"-"+kind+"-"+v+".png";await scene.screenshot({path:evidence+"/"+name,animations:"disabled"});observed.push({topic,kind,variant:v,caption:await page.locator("#m2-step-caption").textContent(),observedOutput:await page.locator("#m2-expected").textContent(),image:name});}
     const rewind=page.getByRole("button",{name:"Rewind",exact:true});if(await rewind.isEnabled())await rewind.click();
    }
@@ -46,6 +52,24 @@ try{
      await page.getByText("Change the input",{exact:true}).click();
     }
    }
+   if(["matrix","matrix-product","sampling","bounds","scan","shift","bucket","rehash"].includes(kind)){
+    const custom={matrix:[[[0,-1],[1,0]],[2,1]],"matrix-product":[[[1,2,3]],[[1,0],[0,1],[1,1]]],sampling:[3,17,256],bounds:[[],5],scan:[[3,3,5],3],shift:[[],0,9],bucket:[[1,5,5,9],4],rehash:[[1,5,9],3]}[kind];
+    await page.getByText("Change the input",{exact:true}).click();await page.locator("#m2-custom-input").fill(JSON.stringify(custom));await page.getByRole("button",{name:"Apply custom input",exact:true}).click();
+    const finalStep=page.getByRole("button",{name:"Last step",exact:true});if(await finalStep.isEnabled())await finalStep.click();
+    assert.equal(await page.locator("#m2-expected").textContent(),"Expected console: "+m2Experiment(topic,kind,0,custom).output);
+    assert.match(await page.locator(".representation-scene svg").getAttribute("aria-label"),kind==="sampling"?/probability mass/:kind==="matrix-product"?/Result shape|Row /:kind==="matrix"?/Ax/:["bucket","rehash"].includes(kind)?/bucket 0/:/index |Empty/);
+    if(evidence)await page.locator(".representation-scene").screenshot({path:evidence+"/"+kind+"-custom.png",animations:"disabled"});
+    if(!process.env.M2_GEOMETRY_ONLY){await page.getByRole("button",{name:"Try real Python",exact:true}).click();await ensureLocalPythonReady(page);
+    if(process.env.LEARNING_LOCAL_VARIANT==="m2-local-review"&&kind==="bounds"){
+     const editor=page.locator("#checkout-script-editor"),original=await editor.inputValue();
+     await editor.fill("import sys; print(sys.version.split()[0])");await page.getByRole("button",{name:"Run Python",exact:true}).click();
+     await page.waitForFunction(()=>document.getElementById("local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});
+     assert.equal((await page.locator("#local-python-output").textContent()).trim(),"3.13.18");await editor.fill(original);
+    }
+    await page.getByRole("button",{name:"Run Python",exact:true}).click();await page.waitForFunction(()=>document.getElementById("local-python-status").textContent.startsWith("Python finished"),{},{timeout:45000});
+    assert.equal((await page.locator("#local-python-output").textContent()).trim(),m2Experiment(topic,kind,0,custom).output);
+    await page.locator('[data-close="coding-challenge-dialog"]').click();}
+   }
    if(i<scenes.length-1)await page.getByRole("button",{name:"Next concept →",exact:true}).click();
   }
   await page.getByRole("button",{name:"Trace →",exact:true}).click();assert.match(await page.locator(".representation-scene").textContent(),/SCENE 1/);
@@ -58,5 +82,5 @@ try{
   await page.getByRole("button",{name:"Exit trial"}).click();
  }
  if(evidence)await writeFile(evidence+"/observed.json",JSON.stringify(observed,null,2));
- assert.deepEqual(errors,[]);console.log(process.env.M2_VISUAL_ONLY?"PASS: 44 M2 experiments, 88 preset endpoints plus tagged/custom path, trie, union-find and vector examples. Python reference run skipped by explicit option.":"PASS: 44 M2 experiments, 88 preset endpoints and custom examples; 44 complete-script references via real browser Python, trial no credit.");
+ assert.deepEqual(errors,[]);console.log(process.env.M2_TOPIC?"PASS: selected topic "+process.env.M2_TOPIC:process.env.M2_VISUAL_ONLY?"PASS: 44 M2 experiments, 88 preset endpoints plus tagged/custom path, trie, union-find and vector examples. Python reference run skipped by explicit option.":"PASS: 44 M2 experiments, 88 preset endpoints and custom examples; 44 complete-script references via real browser Python, trial no credit.");
 }finally{if(browser)await browser.close();server.kill();}

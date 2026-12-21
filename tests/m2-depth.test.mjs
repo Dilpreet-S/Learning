@@ -37,3 +37,30 @@ test("Dispatch story preserves all 12 groups; editable vectors derive projection
  assert.deepEqual(d.frames.at(-1).view.arrows.find(a=>a.label==="residual").b,[3,-2]);
  assert.throws(()=>m2Experiment("vectors-23","dot",0,[[4,0],[0,2]]),/integer coordinates/);
 });
+test("CP015 matrix experiments derive columns, rectangular composition, invalid dimensions, exact fair-coin distribution",async()=>{
+ const {M2_CONCEPT_BRIDGES}=await import("../src/learning-engine/m2-depth.mjs");
+ assert.deepEqual(Object.keys(M2_CONCEPT_BRIDGES).sort(),Object.values(M2_SCENES).flat().map(s=>s[0]).sort());
+ const matrix=m2Experiment("vectors-23","matrix",0,[[[0,-1],[1,0]],[2,1]]);
+ assert.equal(matrix.output,"[-1, 2]");assert.deepEqual(matrix.frames.at(-1).view.arrows.at(-1).b,[-1,2]);
+ const product=m2Experiment("vectors-23","matrix-product",0,[[[1,2,3]],[[1,0],[0,1],[1,1]]]);
+ assert.equal(product.output,"[[4, 5]]");assert.deepEqual(product.frames[0].view.result,[[null,null]]);
+ assert.deepEqual(product.frames.at(-1).view.result,[[4,5]]);
+ assert.throws(()=>m2Experiment("vectors-23","matrix-product",0,[[[1,2]],[[1,2]]]),/dimensions/);
+ assert.throws(()=>m2Experiment("vectors-23","matrix",0,[[[1,2,3],[1,2,3]],[1,2]]),/2×2/);
+ const sampling=m2Experiment("probability-24","sampling",0,[4,16,64]);
+ for(const f of sampling.frames)assert.ok(Math.abs(f.view.bins.reduce((a,b)=>a+b,0)-1)<1e-12);
+ assert.ok(sampling.frames.at(-1).view.bins[5]>sampling.frames[0].view.bins[5]);
+ assert.throws(()=>m2Experiment("probability-24","sampling",0,[0,1,3]),/sample sizes/);
+ for(const m of [matrix,product,sampling,m2Experiment("probability-24","sampling",0,[3,17,256])]){
+  const p=spawnSync("python3",["-c",m.code],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(p.stdout.trim(),m.output);
+ }
+});
+test("CP015 arrays and hash experiments support changed and empty inputs with concrete collision highlights",()=>{
+ const cases=[["growth-14","bounds",[[],5],"0"],["arrays-15","scan",[[3,3,5],3],"0"],["arrays-15","scan",[[],1],"-1"],["arrays-15","shift",[[],0,9],"[9]"],["arrays-15","shift",[[2,4],2,9],"[2, 4, 9]"],["hashing-16","bucket",[[1,5,5,9],4],"[[], [1, 5, 5, 9], [], []]"],["hashing-16","rehash",[[1,5,9],3],"[[9], [1], [5]]"]];
+ for(const [topic,kind,value,expected] of cases){const m=m2Experiment(topic,kind,0,value),p=spawnSync("python3",["-c",m.code],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);assert.equal(m.output,expected);assert.equal(p.stdout.trim(),expected);}
+ const h=m2Experiment("hashing-16","bucket",0,[[1,5,5],4]);
+ assert.ok(h.frames.some(f=>f.caption.includes("Collision")));assert.ok(h.frames.some(f=>f.caption.includes("Repeated key")));
+ assert.equal(h.frames.at(-1).view.bucket,1);
+ assert.throws(()=>m2Experiment("hashing-16","rehash",0,[[1],0]),/capacity/);
+ assert.throws(()=>m2Experiment("arrays-15","shift",0,[[1],2,9]),/insertion index/);
+});

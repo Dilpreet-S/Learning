@@ -6,7 +6,7 @@ const allowed=new Set(["index.html","course_sandbox.html","manifest.webmanifest"
 for(const name of ["binary-carry.mp4","number-line.html","references.html","jsxgraphcore.js","jsxgraph.css","cytoscape.min.js","JSXGraph-LICENSE.txt","Cytoscape-LICENSE.txt"])allowed.add("visuals/"+name);
 for(const asset of ["binary-carry.mp4","slope.html","node_modules/jsxgraph/distrib/jsxgraphcore.js","node_modules/jsxgraph/distrib/jsxgraph.css","graph.html","node_modules/cytoscape/dist/cytoscape.min.js"])allowed.add("reuse/"+asset);
 const types={txt:"text/plain",whl:"application/zip",mp4:"video/mp4",css:"text/css",html:"text/html",webmanifest:"application/manifest+json",svg:"image/svg+xml",png:"image/png",js:"text/javascript",wasm:"application/wasm",zip:"application/zip",json:"application/json"};
-const directory=process.env.LEARNING_LOCAL_VARIANT==="m1-candidate"?"dist-m1-candidate":"dist-local-python";
+const directory=process.env.LEARNING_LOCAL_VARIANT==="m2-local-review"?"dist-m2-local-review":process.env.LEARNING_LOCAL_VARIANT==="m1-candidate"?"dist-m1-candidate":"dist-local-python";
 const server=createServer(async(req,res)=>{
  const p=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";
  if(req.method!=="GET"||!allowed.has(p)){res.writeHead(404).end();return;}
