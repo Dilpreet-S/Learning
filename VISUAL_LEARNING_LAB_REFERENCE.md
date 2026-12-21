@@ -218,7 +218,9 @@ Maintain zero additional and recurring monetary cost within existing approved re
 | WebGL / Three.js | Spatial or hardware models | Optional only if pedagogically justified, not decorative |
 | Pyodide | Actual isolated browser Python | Core for real coding labs; pinned assets, offline after download |
 | Python Tutor / Thonny-inspired trace adapter | Actual bounded execution, stack frames, names, object relationships | Adapt prior validated mechanisms selectively; novice-friendly causal presentation |
-| SQLite WASM | Actual executable SQL labs | Introduce at SQL; compatibility and offline verification |
+| sql.js (SQLite compiled to WASM) | Actual browser SQL, independent of Pyodide | Approved R03 first choice; pin and verify assets, license, isolation, persistence and offline behavior before release |
+| Official SQLite WASM | Alternative browser database runtime | Evaluate if sql.js cannot meet verified requirements |
+| DuckDB WASM | Local analytical SQL and Parquet | M2–M3 candidate; evaluate and introduce only when justified |
 | IndexedDB | Local notes, progress, attempts and project versions | Introduce with persistence needs |
 | Web Crypto | Encrypted backup and authorized synchronization | Introduce with privacy requirements; distinguish saved encrypted records from local plaintext drafts |
 | Service workers / PWA | Offline and installable mobile classroom | Introduce after laboratory validation; verify actual close/reopen offline and update/recovery |
@@ -325,6 +327,16 @@ Develop one round → verify technical behavior and educational evidence → dep
 ### Numbered development prompts
 
 Use **Prompt N**, **Development N**, or **Round N** (N = 1–15) to execute the corresponding saved brief in [visual-lab/prompts/README.md](visual-lab/prompts/README.md). Every brief incorporates the [shared development contract](visual-lab/prompts/00-DEVELOPMENT-RULES.md), current checkpoint, feedback and relevant sections of this blueprint. The prompts operationalize the already approved scope; they do not supersede it or imply a round is accepted. Inspect the exact previous cumulative implementation, retrieve only relevant material, verify prerequisites and actual deployment evidence, and continue from the next permitted round. See [HANDOVER.md](visual-lab/HANDOVER.md) for switching assistants or reproducing independently.
+
+### SQL visual laboratory — approved refinement VFB-015
+
+SQL receives the same first-principles educational depth as Python. Keep one continuous checkout/inventory/multi-store story. R03 must execute actual editable SQL in the browser without dependence on the Python sqlite3 wheel or a local server. Prefer [sql.js](https://github.com/sql-js/sql.js) with exact pinned, licensed, self-hosted assets and a bounded worker; evaluate official SQLite WASM as a fallback. No external paid execution, mandatory CDN, invented results or silent substitution with a conceptual model. A browser database is normally in-memory; explicitly teach durable export/import and verify any IndexedDB persistence separately. Preserve existing native SQLite project and prior lessons. Use actual receipts/lines from the agreed schema. Native and browser engines must agree on fixture results.
+
+R03: SQL purpose, tables/rows/columns, types, keys/constraints, SELECT/FROM/WHERE, ORDER BY/LIMIT, INSERT/UPDATE, aggregates, parameter binding and actual atomic transaction/rollback. Introduce written versus logical query processing order now. Show each intermediate row set as an explicitly labeled logical teaching model and run equivalent real SQL stages/final query against the same fixture; distinguish these from a physical execution plan. 
+R06: deepen joins and cardinality, NULL, aggregation and HAVING, DISTINCT, logical processing order including window evaluation, subqueries (scalar, derived-table, correlated, EXISTS/NOT EXISTS), nonrecursive CTEs and equivalent nested-query vs CTE comparisons, windows (PARTITION BY, ORDER BY, ROW_NUMBER, RANK/DENSE_RANK, LAG/LEAD, running totals, ROWS versus RANGE and ties), set operations. Show actual result tables, counterexamples and unfamiliar analytical exercises. Compare CTE readability, reuse and materialization/inlining without asserting an automatic performance advantage. Evaluate DuckDB WASM for analytics/Parquet, not as a replacement for all SQLite learning.
+R08: recursive CTEs with termination, indexes, EXPLAIN and actual measured local query plans, optimizer decisions, transactions/isolation, relational versus analytical trade-offs, PostgreSQL where feasible. Logical SQL evaluation is not the optimizer's guaranteed physical sequence. Compare plans rather than invent timings.
+
+This refinement is part of the existing 15 rounds, not a new release count or a waiver of R03 acceptance. Retain offline, privacy, zero-cost, visual pacing, error-specific explanations, progressive depth and test evidence requirements.
 
 ### Canonical continuity files
 
