@@ -45,6 +45,21 @@ Do not leave unexplained gaps between mechanisms. For example, do not merely say
 
 Default to one primary visual mechanism and action per screen; short plain-language explanation first, optional history, theory, derivation, examples and deeper internals next. Animate actual causal changes, not decorative movement. Give meaningful adjustable inputs, predictions, step forward/backward, play/pause and reset where useful; support keyboard/touch and reduced motion. Do not present unexplained debugger events or stack depth as the default learning experience. Preserve the learner's place when exploring deeper context.
 
+### Permanent depth standard — VFB-012
+
+The learner explicitly requires the reasoning, history and alternatives behind every substantial new concept throughout all fifteen rounds. Information being present on screen is not proof of understanding. The main lesson must introduce the need, prerequisite, plain-language meaning and causal bridge before using technical notation or acronyms. Do not bury a prerequisite essential to following the main interaction in optional notes.
+
+"Go a little deeper" must be a genuine explanatory layer, not a glossary or longer list of terms. Organize it into short, independently expandable sections appropriate to the topic:
+- Why the concept was invented or adopted; the limitation of the earlier approach and historically meaningful context, verified when included.
+- What each new term, symbol, unit or convention means, and how it connects to prior concepts.
+- How the mechanism works, with an intuitive example, derivation or counterexample where meaningful.
+- Why this design or standard is chosen over viable alternatives, their trade-offs, and what changes if a different approach is used. Distinguish necessity from convention or context-dependent engineering preference.
+- Where it appears in actual engineering and what failures or limits matter.
+
+Use specific examples and manipulable comparisons where they aid understanding. Do not force irrelevant historical trivia into every small step or overwhelm the learner with all depth at once. No unexplained acronym chains, and no assertion that one convention is the only possible implementation unless that is true.
+
+R01 encoding example: shared character mapping (ASCII and competing mappings) → why four bits map to one hex digit (base 16 versus decimal/octal) → Unicode identifiers and U+ notation → UTF-8 byte structure and comparison with UTF-16/32. Distinguish number notation, character identity, stored bytes and rendered glyph. Teach with actual browser encoding, adjustable values and wrong-encoding experiments. Apply the same pattern to Python references, algorithms and data structures, SQL/data contracts, mathematical definitions, activation functions, attention, model and retrieval choices, MCP and distributed architecture. Include this depth coverage and prerequisite audit in every round's evidence; the learner must be able to explain the choice, not merely reproduce the output.
+
 ## 3. Five connected laboratories
 
 | Lab | Purpose |
