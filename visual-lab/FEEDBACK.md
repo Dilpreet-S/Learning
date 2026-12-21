@@ -19,6 +19,15 @@ Append public-safe educational and product feedback here. Keep actual private at
 
 **Reference artifact:** [Lab 01](labs/lab-01.html), commit `4eb4150c034efd41de23c5e67600113824f5ac70`. The user liked its teaching approach; this is not a claim that all R01 content, mobile testing or mastery is accepted.
 
+## R01 local review — 2026-12-21
+
+| ID | Observation | Decision / change | Status |
+|---|---|---|---|
+| VFB-009 | Learner really liked the cumulative R01 local interactive laboratory. | Preserve current teaching approach and cumulative lessons; no unnecessary redesign. | Positively reviewed; final release acceptance pending |
+| VFB-010 | CPU autoplay is too fast; learner identified this as the only issue raised in this review. | Slow default from 0.9 s to 3 s per phase; add adjustable 1.5/3/5/8 s playback, shared with binary carry animation. Keep manual step, pause and rewind. | Implemented, browser timing checks passed; learner confirmation pending |
+
+Revised local candidate: [exact HTML](https://github.com/Dilpreet-S/Learning/blob/f820cf7774ab8d5e24a2572e2b6ba5950bba5496/visual-lab/releases/r01/index.html). [Playback evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md). Treat comfortable reading pace and learner-adjustable playback as a reusable interaction standard; do not alter unrelated accepted visuals. No hosted preview or physical mobile acceptance yet.
+
 ## Future entries
 
 For each meaningful feedback item, record:
