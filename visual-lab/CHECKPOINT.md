@@ -14,26 +14,36 @@ This is the canonical current-state record for the fresh project, not the histor
 
 | Field | Verified or recorded state |
 |---|---|
-| Current checkpoint | VLL-007 — R02 isolated split-asset preview deployed; positive learner response, detailed validation pending |
+| Current checkpoint | VLL-008 — R03 cumulative Month 1 review preview deployed; browser SQLite and remaining validation open |
 | Roadmap | 5 months, 3 cumulative development rounds each |
-| Learner progression acceptance | R01 (learner said 'ok' to acceptance/continuation request); 1 of 15 authorized for progression, R01 physical/offline/live technical checks still outstanding |
-| Preview-deployed rounds | 2 of 15 (R01/R02; Cloudflare deployment succeeded, live behavior not independently verified) |
-| Active development round | M1 / R02 — Python foundations, decisions/collections, functions and checkout; isolated preview |
-| Current accepted teaching reference | Unified R01 positively reviewed; explicit go-ahead to continue to R02 recorded; no claim of completed live/physical testing |
-| Current source | R02 branch `visual-lab-r02`, [exact candidate](https://github.com/Dilpreet-S/Learning/blob/3cfcbf579d31e1251e1d97374edbfe3a9f789198/visual-lab/releases/r02/index.html); R01 exact source/preview preserved below |
+| Learner progression acceptance | R01 and R02: 2 of 15 authorized for progression; outstanding technical/physical/offline checks not waived |
+| Preview-deployed rounds | 3 of 15 (R01/R02/R03; Cloudflare API deployment success, full live behavior not independently verified) |
+| Active development round | M1 / R03 — reliable Python, records/storage, native checkout and SQLite, isolated preview |
+| Current accepted teaching reference | Unified R01 and R02 progression authorized; R03 review pending, M1 closure not accepted |
+| Current source | R03 branch `visual-lab-r03`, [exact source](https://github.com/Dilpreet-S/Learning/blob/da36705350f39f3857af988d159f1c5a48695af8/visual-lab/releases/r03/index.html); R01/R02 preserved |
 | Exact prototype commit | `4eb4150c034efd41de23c5e67600113824f5ac70` |
 | Exact prototype Git blob | `3823c8cd2c89ea50ab5e0b9ec60d67cd839050ad` |
 | Prototype SHA-256 (raw bytes) | `2e9d1e660c03acc006a983dd220a1d879b17a82a8923a9e434d84b941039f985` |
-| Latest deployed preview (R02) URL / deployment ID | [R02 preview](https://visual-lab-r02.learning-classroom-preview.pages.dev/) · `4a641652-3750-444d-99ea-250a8bb4d267` |
+| Latest deployed preview (R03) URL / deployment ID | [R03 preview](https://visual-lab-r03.learning-classroom-preview.pages.dev/) · `28e96c7f-d264-4719-8aa4-fc2d56a91831` |
 | Fresh accepted production URL / deployment ID | None yet |
 | Deployment target | Existing Cloudflare Pages free-tier infrastructure; isolated fresh preview, verify configuration and quotas first |
 | Previous classroom | CP-021 and prior history preserved; its preview/production are NOT fresh lab deployments |
 | Technical evidence | Prior browser checks reported at desktop and mobile viewport sizes. Exact archived source matches local reference bytes. This checkpoint did not rerun those browser tests. |
 | Educational evidence | Positive learner feedback on revised explanations and charge-to-binary/software-meaning interaction; details in feedback log |
-| Still unverified | Served HTML/live interaction, physical mobile use, actual offline reload and persistence, accessibility beyond prototype checks, complete educational coverage, later Python/SQL, encrypted sync, independent mastery, delayed retention |
+| Still unverified | Hosted browser runtime/SQL (matching SQLite WASM wheel unavailable), physical mobile, offline reload and origin persistence, full final cumulative regression/runtime isolation, educational coverage and R03 acceptance; mastery/retention separate |
 | Cost | Existing static Pages preview only; no new services or billing changes; account-wide billing/quota not independently audited |
 
-## Active candidate and next action — VLL-007
+## Active candidate and next action — VLL-008
+
+- Learner requested Development 3 after positive R02 hosted response. Record authorization to progress from R02, not completion of outstanding tests. R02 source and preview remain recoverable.
+- R03 exact source `da36705350f39f3857af988d159f1c5a48695af8`, branch `visual-lab-r03`, path `visual-lab/releases/r03/index.html`; Git blob `86de4a647557ccb1fa12536a3e43d4bd03212cf8`, SHA-256 `b8c1f6072fd80ef5cbbf545d7873c62b57f41ed3381e848fc9f73bcfd3a5dc8d`, 274127 bytes. Source/tests/asset manifest and native project committed. [Local evidence](https://github.com/Dilpreet-S/Learning/blob/da36705350f39f3857af988d159f1c5a48695af8/visual-lab/evidence/R03-LOCAL-CANDIDATE.md). Preserve R02 rollback source `3cfcbf579d31e1251e1d97374edbfe3a9f789198` and preview https://4a641652.learning-classroom-preview.pages.dev/.
+- R03 adds 18 lessons (53 cumulative), real Python module/package, classes and bounded captured field ownership, composition/inheritance, exceptions, assertions/validation, tests, iterators/generators, object lifetime, file/context/encoding, JSON/CSV, relational/transaction mechanisms, native terminal/Git exercises and complete reference checkout. Actual receipt export/import and separate native checkout code; immutable receipt schema 2, integer USD cents, APP/BRD same R02 data, duplicate SKU aggregation, zero/unknown validation, 230 subtotal/10 discount/220 total. Native SQLite saves header/lines atomically, rejects duplicate IDs, exports JSON/CSV, no stock mutation.
+- All 18 new starter browser Python executions passed before final UI refinement; final first nine and checkout reruns passed, combined rerun timed out before complete second group. Native 11 tests with subcases passed, real local SQLite read queries, denied ATTACH and cross-origin HTTP, parameterized commit/rollback passed. Browser local navigation blocked by environment; not full final regression, actual local browser SQL UI, PWA/offline reload or origin storage verification. Hosted browser SQLite unavailable because exact pinned matching wheel not recovered; Python SQL scenes explicitly models, actual SQLite in native project/loopback server. Do not claim M1 complete. Optional offline shell/service worker implemented, not proven installable/offline. Same workspace key; import R02 export across origins. No encrypted sync/private Git records.
+- Deployment existing Pages project `learning-classroom-preview`: `https://visual-lab-r03.learning-classroom-preview.pages.dev/`, immutable https://28e96c7f.learning-classroom-preview.pages.dev/, ID `28e96c7f-d264-4719-8aa4-fc2d56a91831`, API deploy success 2026-12-21 21:11:13 UTC, exact source recorded. Four new static assets and seven reused pinned assets. Production main ID unchanged `5dd4e1d9-d3f6-4f00-8a85-2989a3212141`, no new billed resource. [Deployment evidence](https://github.com/Dilpreet-S/Learning/blob/5fa6f4d1041c1885a94512235b4cbc5acbf72ed6/visual-lab/evidence/R03-PREVIEW-DEPLOYMENT.md).
+- Reproduce with source README: recover exact R02 kit runtime/notices/source recipe, run python build.py; local classroom kit python server.py at http://127.0.0.1:8766/. Actual native project: python -m unittest discover -s project -v, then cd project and python checkout_app.py, python sql_lab.py. Keep kit/runtime locally; do not assume a historical workflow artifact is retained indefinitely.
+- Next: learner reviews chapters 6–8, class ownership, invalid inputs, generator, receipt export and real local SQL. Close compatible browser SQLite, remaining cumulative/runtime/physical/offline/storage and educational coverage gates; obtain explicit R03 acceptance before R04. No production promotion or new cost.
+
+## Historical R02 deployment and review evidence — VLL-007
 
 - R01 learner responded "ok" after the direct confirmation request and prior "Development 2" command. Record acceptance for continuation; do not infer the user personally checked the hosted URL/physical mobile or actual offline/storage. R01 source and preview remain unchanged.
 - R02 branch `visual-lab-r02`, exact HTML `3cfcbf579d31e1251e1d97374edbfe3a9f789198`, `visual-lab/releases/r02/index.html`; Git blob `ffd9efe3baa9b88072364d51d8776d37b8fd9a23`, SHA-256 `4c791a8ef2ddd4d39c8ec8af3df8800e3c4ba7fc8e3909060ea3c6709bb26e90`. Source and tests saved; [evidence](https://github.com/Dilpreet-S/Learning/blob/25620ec478ca5cf1c1c69bcad1d6bc80d8a7c519/visual-lab/evidence/R02-LOCAL-CANDIDATE.md). Source bundle/reproducible portable HTML generated with recovered exact CP020 runtime; portable SHA-256 `e190411b095a4fb96d4588c004748745ab8f0874a28af3ed3c22385e9eb8a2b7`. Run `python visual-lab/releases/r02/prepare-from-repo.py` from a Git checkout (convenience script not yet tested in full checkout); portable opens directly, includes all runtime files and notices. Local build tested. No external API.
@@ -71,8 +81,8 @@ Open `visual-lab/labs/lab-01.html` in a browser. It is a self-contained HTML art
 | Round | Month | Status | Source/review/deployment evidence |
 |---|---|---|---|
 | R01 | M1 | Isolated preview deployed; learner approved progression; live/physical/offline/storage checks outstanding | [candidate](https://github.com/Dilpreet-S/Learning/blob/b30e7603bb2614752a67ca14fcd7b24148ed884e/visual-lab/releases/r01/index.html), [timing evidence](https://github.com/Dilpreet-S/Learning/blob/8c04465414d2dae848335480b96e17baeef2c0ad/visual-lab/evidence/R01-PLAYBACK-REVIEW.md); [preview](https://13ac40db.learning-classroom-preview.pages.dev/) |
-| R02 | M1 | Isolated preview deployed; learner load and remaining validation/acceptance pending | [exact HTML](https://github.com/Dilpreet-S/Learning/blob/3cfcbf579d31e1251e1d97374edbfe3a9f789198/visual-lab/releases/r02/index.html); [evidence](https://github.com/Dilpreet-S/Learning/blob/25620ec478ca5cf1c1c69bcad1d6bc80d8a7c519/visual-lab/evidence/R02-LOCAL-CANDIDATE.md) |
-| R03 | M1 | Planned | — |
+| R02 | M1 | Preview deployed, learner authorized progression; outstanding technical validation preserved | [R02 source](https://github.com/Dilpreet-S/Learning/blob/3cfcbf579d31e1251e1d97374edbfe3a9f789198/visual-lab/releases/r02/index.html) · [preview](https://4a641652.learning-classroom-preview.pages.dev/) |
+| R03 | M1 | Preview deployed, review and remaining checks pending | [source](https://github.com/Dilpreet-S/Learning/blob/da36705350f39f3857af988d159f1c5a48695af8/visual-lab/releases/r03/index.html) · [preview](https://visual-lab-r03.learning-classroom-preview.pages.dev/) · [evidence](https://github.com/Dilpreet-S/Learning/blob/5fa6f4d1041c1885a94512235b4cbc5acbf72ed6/visual-lab/evidence/R03-PREVIEW-DEPLOYMENT.md) |
 | R04 | M2 | Planned | — |
 | R05 | M2 | Planned | — |
 | R06 | M2 | Planned | — |
@@ -86,7 +96,7 @@ Open `visual-lab/labs/lab-01.html` in a browser. It is a self-contained HTML art
 | R14 | M5 | Planned | — |
 | R15 | M5 | Planned | — |
 
-## Next actions
+## Historical initial R01 next actions (superseded by active checkpoint)
 
 1. Start from the exact Lab 01 artifact and master blueprint, keeping the positively reviewed mechanisms and design. Work on a dedicated fresh development branch, not the old classroom or production.
 2. Implement R01 as a connected story: remembered apple quantities → binary carries and arithmetic → gates and half/full adders → conceptual CPU/register/memory instruction flow → the checkout's need to calculate a total. Explain every bridge, include meaningful experiments, mistakes, and independent recall; don't introduce unrelated complexity or real-Python claims before actual runtime integration.
@@ -119,3 +129,5 @@ State transitions: planned → implementing → technical validation → preview
 - VLL-006, 2026-12-21: user approved continuation from R01; developed R02 cumulative local candidate, tested actual pinned Python and recorded exact source, no new deployment. Do not confuse progression acceptance with full physical/hosted validation.
 
 - VLL-007, 2026-12-21: portable load failure reported; split-asset R02 preview deployed with exact source and existing runtime, verified API success; live browser review remains pending.
+
+- VLL-008, 2026-12-21: R02 progression authorized by explicit Development 3 command, 53-step R03 cumulative candidate and native project archived and isolated preview deployed with verified API success. Browser SQLite and actual full regression/mobile/offline/persistence/isolation/educational review remain open. No R04 work.
