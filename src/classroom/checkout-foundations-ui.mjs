@@ -289,7 +289,7 @@ function localFoundationWorld(root,s,d,discover){
    if(kind==="shared")m1EnhancedVisual(frame,"references.html","Explore a live alias/copy object graph");
   }
   if(s.id==="references-10")frame.append(sprintButton("Trace nested basket copies",()=>openPythonTraceLab(
-   "from copy import deepcopy\noriginal = [[1], [2]]\nalias = original\nshallow = original.copy()\nseparate = deepcopy(original)\nshallow[0].append(9)\nprint(original, separate)",{references:true}
+   "from copy import deepcopy\noriginal = [[1], [2]]\nalias = original\nshallow = original.copy()\nseparate = deepcopy(original)\nshallow[0].append(9)\nprint(original, separate)",{references:true,prediction:"Predict first: after appending 9, which baskets change? Then follow the outer lists and their inner references."}
   )));
   if(source&&["f-bind","f-return","e-kind","w-frames","w-traceback"].includes(kind)&&typeof REUSE_PROOF!=="undefined"&&REUSE_PROOF)frame.append(sprintButton("Observe real Python trace",()=>openCheckoutScriptLab(reuseObservedTrace(source))));
   if(!discover&&s.id==="functions-11")frame.append(sprintButton("Open coding transfer · Clamp a value",()=>codingOpen("ch13",false,!!d.preview)));

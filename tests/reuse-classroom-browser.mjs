@@ -72,7 +72,7 @@ try{
  assert.match(await page.locator("#debug-trace-event").textContent(),/return/);
  await page.getByRole("button",{name:"First event",exact:true}).click();
  assert.match(await page.locator("#debug-trace-event").textContent(),/Event 1 \/ /);
- await page.locator("#debug-trace-source").fill("def f():\n    return 1/0\nf()");
+ await page.getByText("Edit source and rerun",{exact:true}).click();await page.locator("#debug-trace-source").fill("def f():\n    return 1/0\nf()");
  await page.getByRole("button",{name:"Run Python",exact:true}).click();
  await page.getByText("Execution error: ZeroDivisionError: division by zero",{exact:true}).waitFor({timeout:45000});
  await page.locator('[data-close="coding-challenge-dialog"]').click();

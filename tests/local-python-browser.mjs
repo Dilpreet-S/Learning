@@ -204,7 +204,7 @@ try{
    await page.locator("#debug-trace-event").waitFor({timeout:45000});
    await page.getByRole("button",{name:"Last event",exact:true}).click();
    const graph=page.locator("#debug-trace-references");
-   const bindings=await graph.locator(":scope > ul > li").allTextContents();
+   const bindings=await graph.locator("details > ul > li").allTextContents();
    const target=name=>bindings.find(x=>x.startsWith(name+" → ")).split(" → ")[1];
    const card=label=>graph.locator('[data-trace-object="'+label.split(" ").at(-1)+'"]');
    assert.equal(target("original"),target("alias"));
@@ -220,7 +220,7 @@ try{
    await page.getByRole("button",{name:"Previous event",exact:true}).click();
    assert.doesNotMatch(await card(shared).textContent(),/→ 9/);
    assert.equal(await graph.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
-   await page.locator("#debug-trace-source").fill("print(42)");
+   await page.getByText("Edit source and rerun",{exact:true}).click();await page.locator("#debug-trace-source").fill("print(42)");
    assert.equal(await graph.isVisible(),false);
    await page.getByRole("button",{name:"Run Python",exact:true}).click();
    await page.locator("#debug-trace-event").waitFor({timeout:45000});

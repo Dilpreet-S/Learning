@@ -71,6 +71,7 @@ jobs:
         run: |
           node tests/m2-depth-browser.mjs
           node tests/cp015-m2-retention-browser.mjs
+          CP017_EVIDENCE_DIR=/tmp/m2-review/actual-replay node tests/cp017-actual-replay-browser.mjs
           for width in 320 1280; do
             M2_VISUAL_ONLY=1 M2_GEOMETRY_ONLY=1 M2_AUDIT_WIDTH="$width" M2_EVIDENCE_DIR="/tmp/m2-review/$width" node tests/m2-depth-browser.mjs
           done
