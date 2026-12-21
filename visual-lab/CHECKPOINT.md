@@ -5,7 +5,8 @@
 **Reference branch:** `visual-learning-lab-reference`  
 **Governing requirements:** [Master Blueprint](../VISUAL_LEARNING_LAB_REFERENCE.md)  
 **Resume or reproduce:** [HANDOVER.md](HANDOVER.md)  
-**Educational feedback:** [FEEDBACK.md](FEEDBACK.md)
+**Educational feedback:** [FEEDBACK.md](FEEDBACK.md)  
+**Numbered round commands:** [prompt index](prompts/README.md) and [shared contract](prompts/00-DEVELOPMENT-RULES.md)
 
 This is the canonical current-state record for the fresh project, not the historical CP-021 classroom. Update it before ending a development session and after each preview, feedback decision, acceptance, or rollback. Keep historical evidence in Git; never invent completion.
 
@@ -16,7 +17,7 @@ This is the canonical current-state record for the fresh project, not the histor
 | Current checkpoint | VLL-000 — reference prototype archived; ready for M1/R01 |
 | Roadmap | 5 months, 3 cumulative development rounds each |
 | Accepted/deployed rounds | 0 of 15 |
-| Next development round | M1 / R01 — number representation, binary arithmetic, logic gates, CPU and memory |
+| Next development round | M1 / R01 — number representation, binary arithmetic, logic gates, CPU and memory; execute [Prompt 01](prompts/01-M1-COMPUTER-FOUNDATIONS.md) |
 | Current accepted teaching reference | Lab 01, positively reviewed locally; not an accepted cumulative R01 release |
 | Current source | [labs/lab-01.html](labs/lab-01.html) |
 | Exact prototype commit | `4eb4150c034efd41de23c5e67600113824f5ac70` |
@@ -78,3 +79,5 @@ State transitions: planned → implementing → technical validation → preview
 ## History
 
 - VLL-000, 2026-12-21: Master Blueprint v2.0 consolidated after the Lab 01 prototype feedback. Reference HTML archived byte-for-byte. Fifteen-round governance introduced; fresh preview and accepted release still absent.
+
+- VLL-000 operational refinement, 2026-12-21: shared development contract and all fifteen individual round prompts added. Numbered commands now resolve through HANDOVER.md and prompts/README.md. No learning implementation, deployment, review or acceptance state advanced. R01 is still the next development round.
