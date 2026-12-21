@@ -24,7 +24,12 @@ class BinaryCarryReview(Scene):
             target = text(value,28).move_to(DOWN*2.0)
             self.play(FadeOut(caption),run_time=.2);self.play(FadeIn(target),run_time=.25);caption=target
         caption_change("Add one new counter: there are four in total.")
-        self.play(FadeIn(new,scale=.5),run_time=.6);self.wait(.6)
+        # A second ones token makes the board noncanonical. Do not leave
+        # a stale 0011 under it (or suggest that a binary digit can be 2).
+        regroup = text("Regrouping: binary digits return after the carries", 26, mint).move_to(DOWN*1.08)
+        self.play(FadeOut(VGroup(*digits)), FadeIn(regroup),run_time=.25)
+        self.play(FadeIn(new,scale=.5),run_time=.55)
+        self.wait(.6)
         caption_change("Two ones become one group of two.")
         # The same two objects move to the twos column, maintaining their count.
         self.play(one.animate.move_to([1.05,0,0]),new.animate.move_to([1.55,0,0]),run_time=.85)
@@ -33,10 +38,8 @@ class BinaryCarryReview(Scene):
         self.play(two[0].animate.move_to([-1.55,.6,0]),two[1].animate.move_to([-1.05,.6,0]),one.animate.move_to([-1.55,0,0]),new.animate.move_to([-1.05,0,0]),run_time=.9)
         self.wait(.6)
         final = [0,1,0,0]
-        changes=[]
-        for i,val in enumerate(final):
-            target=text(str(val),42,mint if val else slate).move_to(digits[i])
-            changes.extend([FadeOut(digits[i]),FadeIn(target)])
-        self.play(*changes,run_time=.55)
+        final_digits = VGroup(*(text(str(v),42,mint if v else slate).move_to([x,-1.08,0]) for x,v in zip(xs,final)))
+        self.play(FadeOut(regroup), run_time=.2)
+        self.play(FadeIn(final_digits), run_time=.45)
         caption_change("0100 = 4. Regrouping preserves the four counters.")
         self.play(Indicate(two[0],color=mint),run_time=.6);self.wait(1.4)

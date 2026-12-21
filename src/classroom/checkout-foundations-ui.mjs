@@ -33,7 +33,7 @@ function localFoundationWorld(root,s,d,discover){
   function branchGraph(pass,stage=3,strict=false){m1BranchDiagram(svg,{pass,stage,condition:strict?"count > 5":"count >= 5",yes:"DISCOUNT",no:"REGULAR",join:"PRINT RECEIPT"});}
   function sequence(items,selected=-1,labels=true){m1SequenceStrip(svg,items,selected,labels);}
   function accumulation(items,k,total,current,label="Running total"){groceryCheckoutStory(svg,{items:items.slice(0,3),k,total,mode:label==="Running count"?"count":"scan"});}
-  function listGraph(raw,work,copy){m1ListIdentity(svg,{raw,work,copy});}
+  function listGraph(raw,work,copy,noneBinding=false){m1ListIdentity(svg,{raw,work,copy,noneBinding});}
   function flow(nodes,active){
    const stepped=active===undefined&&discover;
    if(stepped)active=Math.min(nodes.length-1,Math.max(0,Number.isInteger(v.flowStep)?v.flowStep:0));
@@ -44,7 +44,12 @@ function localFoundationWorld(root,s,d,discover){
   function callGraph(n,returns,step){m1FunctionDiagram(svg,{n,returns,step});}
   if(kind==="trace"){source=m.lines.join("\n");caption=m.caption;
    if(s.id==="variables-04"){binding(m.old,m.price,m.value,m.result,m.phase);}
-   if(s.id==="operators-05"){packs(d.trace>0);}
+   if(s.id==="operators-05"){
+    if(d.trace===0)packs(false);
+    else if(d.trace===1)flow([["Scanned",v.n+" loose items"],["Complete groups",m.q+" groups of 4"],["Leftover","Not computed"]],1);
+    else if(d.trace===2)flow([["Scanned",v.n+" loose items"],["Grouped",m.q*4+" in packs"],["Leftover",m.r+" loose"]],2);
+    else flow([["Display",m.output],["Reconstruct",m.q+" × 4 + "+m.r],["Original count",v.n]],2);
+   }
    if(s.id==="boolean-06"){boolGraph(m.pass,m.member,"and",d.trace);}
    if(s.id==="conditions-07"){if(d.trace===0){box(80,55,200,80,"Basket count",v.n,true);}else branchGraph(m.pass,d.trace);}
    if(s.id==="loops-08")groceryCheckoutStory(svg,{items:m.items,k:m.k,total:m.total,mode:"scan"});
@@ -107,13 +112,13 @@ function localFoundationWorld(root,s,d,discover){
   else if(kind==="tuple"){sequence(["EGG",v.n]);box(50,122,260,64,"record[1] = 7","TypeError",false);source="record = ('EGG', "+v.n+")\nrecord[1] = 7";caption="Tuple slots cannot be reassigned.";}
   else if(kind==="dict"){const key=v.variant===1?"MILK":"EGG";m1DictionaryLookup(svg,key);action("Look up EGG",()=>v.variant=0);action("Look up MILK",()=>v.variant=1);source="prices = {'EGG': 5, 'MILK': 4}\nprint(prices['"+key+"'])";caption="A missing key raises KeyError; .get can supply a default.";}
   else if(kind==="set"){m1SetDeduplicate(svg);source="codes = ['EGG', 'MILK', 'EGG']\nprint(len(set(codes)))";}
-  else if(["shared","mutate","copy","identity","none"].includes(kind)){const copy=kind==="copy"||kind==="identity"&&v.variant===1||kind==="mutate"&&v.variant===1,edited=!!v.edited,rebind=kind==="mutate"&&copy,raw=edited&&!copy&&kind!=="identity"?[v.n,4,9]:[v.n,4],work=edited&&kind!=="identity"?rebind?[9]:[v.n,4,9]:[v.n,4];listGraph(raw,kind==="none"&&edited?null:work,copy&&(!rebind||edited));source="raw = ["+v.n+", 4]\nwork = raw"+(copy&&!rebind?".copy()":"");if(kind==="identity"){source+="\nprint(raw == work, raw is work)";caption="Equal contents: True. Same object: "+(copy?"False":"True")+".";action(copy?"Use alias":"Use copy",()=>v.variant=copy?0:1);}else if(kind==="none"){source+="\nwork = work.append(9)\nprint(raw, work)";caption=edited?"raw still refers to the mutated list; work now refers to None.":"Predict what work will refer to after append.";if(edited)text(180,221,"work → None");action(edited?"Reset":"Run append assignment",()=>v.edited=!edited);}else{if(edited)source+=rebind?"\nwork = [9]":"\nwork.append(9)";source+="\nprint(raw, work)";action(edited?"Reset basket":rebind?"Rebind work":"Append 9",()=>v.edited=!edited);if(kind==="mutate")action(rebind?"Use mutation":"Use reassignment",()=>{v.variant=rebind?0:1;v.edited=false;});caption=rebind&&!edited?"Both names still refer to the original list.":copy?"Two distinct outer objects after the copy or reassignment.":"The shared object changes through either name.";}}
+  else if(["shared","mutate","copy","identity","none"].includes(kind)){const copy=kind==="copy"||kind==="identity"&&v.variant===1||kind==="mutate"&&v.variant===1,edited=!!v.edited,rebind=kind==="mutate"&&copy,raw=edited&&!copy&&kind!=="identity"?[v.n,4,9]:[v.n,4],work=edited&&kind!=="identity"?rebind?[9]:[v.n,4,9]:[v.n,4];listGraph(raw,kind==="none"&&edited?null:work,copy&&(!rebind||edited),kind==="none"&&edited);source="raw = ["+v.n+", 4]\nwork = raw"+(copy&&!rebind?".copy()":"");if(kind==="identity"){source+="\nprint(raw == work, raw is work)";caption="Equal contents: True. Same object: "+(copy?"False":"True")+".";action(copy?"Use alias":"Use copy",()=>v.variant=copy?0:1);}else if(kind==="none"){source+="\nwork = work.append(9)\nprint(raw, work)";caption=edited?"raw still refers to the mutated list; work now refers to None.":"Predict what work will refer to after append.";action(edited?"Reset":"Run append assignment",()=>v.edited=!edited);}else{if(edited)source+=rebind?"\nwork = [9]":"\nwork.append(9)";source+="\nprint(raw, work)";action(edited?"Reset basket":rebind?"Rebind work":"Append 9",()=>v.edited=!edited);if(kind==="mutate")action(rebind?"Use mutation":"Use reassignment",()=>{v.variant=rebind?0:1;v.edited=false;});caption=rebind&&!edited?"Both names still refer to the original list.":copy?"Two distinct outer objects after the copy or reassignment.":"The shared object changes through either name.";}}
   else if(kind==="nested"||kind==="deep"){const deep=kind==="deep"&&v.variant===1,edited=!!v.edited;m1NestedCopy(svg,deep,edited);source=(deep?"from copy import deepcopy\n":"")+"raw = [[1]]\nwork = "+(deep?"deepcopy(raw)":"raw.copy()")+(edited?"\nwork[0].append(9)":"")+"\nprint(raw, work)";action(edited?"Reset":"Append to inner list",()=>v.edited=!edited);if(kind==="deep")action(deep?"Use shallow copy":"Use deep copy",()=>{v.variant=deep?0:1;v.edited=false;});caption=deep?"Separate inner lists in this example.":"Separate outer lists, shared inner object.";}
   else if(["f-define","f-bind","f-return"].includes(kind)){const returns=kind!=="f-return"||v.variant===0,step=kind==="f-define"?v.variant===0?0:1:kind==="f-bind"?1:4;callGraph(v.n,returns,step);source="def add_fee(price):\n    "+(returns?"return price + 2":"print(price + 2)")+(kind==="f-define"&&step===0?"":"\nresult = add_fee("+v.n+")\nprint(result)");range("Price");if(kind==="f-define")action(step===0?"Call function":"Define only",()=>v.variant=step===0?1:0);if(kind==="f-return")action(returns?"Print only":"Return value",()=>v.variant=returns?1:0);caption=kind==="f-return"?(returns?"Caller receives "+(v.n+2)+".":"Console displays "+(v.n+2)+" then None."):"Parameter price is a local binding.";}
   else if(kind==="f-keyword"||kind==="f-default"){const keyword=kind==="f-keyword",alternate=v.variant===1;box(12,15,158,60,"price",v.n,true);box(190,15,158,60,"fee",keyword?2:alternate?3:2,true);arrow(91,75,145,112);arrow(269,75,215,112);box(65,112,230,65,"Return price + fee",v.n+(keyword?2:alternate?3:2),true);source="def add_fee(price, fee"+(keyword?"":"=2")+"):\n    return price + fee\nprint(add_fee("+(keyword?(alternate?"fee=2, price="+v.n:v.n+", 2"):(v.n+(alternate?", 3":"")))+"))";range("Price");action(keyword?(alternate?"Use positional":"Use keywords"):(alternate?"Omit fee":"Override fee"),()=>v.variant=alternate?0:1);caption=keyword?"The same arguments bind to the same parameters.":"The default is used only when fee is omitted.";}
   else if(kind==="f-mutable"){const safe=v.variant===1;box(10,12,160,56,"First call","add(1)",true);box(190,12,160,56,"Second call","add(2)",true);box(10,113,160,65,safe?"List A":"Shared default",safe?"[1]":"[1, 2]",true);arrow(90,68,90,113);if(safe){box(190,113,160,65,"List B","[2]",true);arrow(270,68,270,113);}else arrow(270,68,90,113);source=safe?"def add(x, items=None):\n    if items is None:\n        items = []\n    items.append(x)\n    return items\nprint(add(1))\nprint(add(2))":"def add(x, items=[]):\n    items.append(x)\n    return items\nprint(add(1))\nprint(add(2))";action(safe?"Use shared default":"Create fresh list",()=>v.variant=safe?0:1);caption=safe?"Output: [1] then [2].":"First print: [1]. Second print: [1, 2].";}
   else if(kind==="f-scope"){box(15,15,330,64,"Global price",10,true);box(15,110,330,64,"Local parameter price",v.n,true);text(180,210,"Local result "+(v.n+2)+" · global still 10");source="price = 10\ndef add_fee(price):\n    return price + 2\nprint(add_fee("+v.n+"), price)";range("Argument");}
-  else if(kind==="f-closure"){box(10,15,160,65,"Enclosing fee",v.n,true);box(190,15,160,65,"Inner price",5,true);arrow(90,80,145,120);arrow(270,80,215,120);box(60,120,240,65,"Returned function",5+v.n,true);source="def make_rule(fee):\n    def rule(price):\n        return price + fee\n    return rule\nf = make_rule("+v.n+")\nprint(f(5))";range("Captured fee");}
+  else if(kind==="f-closure"){const step=Math.min(3,v.iteration||0);m1ClosureLifetime(svg,v.n,step);action(step===3?"Replay closure":"Advance closure",()=>v.iteration=step===3?0:step+1);source="def make_rule(fee):\n    def rule(price):\n        return price + fee\n    return rule\nf = make_rule("+v.n+")\nprint(f(5))";range("Captured fee");}
   else if(kind==="f-args"){flow([["Call","receipt(1, 2, fee=3)"],["*args","(1, 2)"],["**kwargs","{'fee': 3}"]]);source="def receipt(*args, **kwargs):\n    print(args)\n    print(kwargs)\nreceipt(1, 2, fee=3)";caption="Tuple holds positional extras; dictionary holds keyword extras.";}
   else if(kind==="f-pure"){const pure=v.variant===0;listGraph(pure?[5,4]:[5,4,9],[5,4,9],pure);source="def add(items):\n    "+(pure?"return items + [9]":"items.append(9)\n    return items")+"\nraw = [5, 4]\nwork = add(raw)\nprint(raw, work)";action(pure?"Mutate input":"Return new list",()=>v.variant=pure?1:0);caption=pure?"Original input stays unchanged.":"Caller observes the side effect.";}
   else if(kind==="f-guard"){const valid=v.n>0;flow([["Quantity",v.n],["Guard: qty == 0",valid?"False":"True"],["Returned tuple",valid?"("+v.n+", "+v.n*2+")":"(0, 0)"]]);source="def receipt(qty):\n    if qty == 0:\n        return 0, 0\n    return qty, qty * 2\ncount, cost = receipt("+v.n+")\nprint(count, cost)";range("Quantity");}
@@ -132,7 +137,7 @@ function localFoundationWorld(root,s,d,discover){
   else if(kind==="m-main"){const direct=v.variant===0;flow([["Execution context",direct?"Direct script":"Imported module"],["__name__",direct?"__main__":"receipt"],["main guard",direct?"Run main()":"Skip main()"]]);source=direct?"def main():\n    print('receipt')\nif __name__ == '__main__':\n    main()":"import types\nmodule = types.ModuleType('receipt')\nexec(\"if __name__ == '__main__':\\n    print('receipt')\", module.__dict__)\nprint(module.__name__)";action(direct?"Simulate import":"Run directly",()=>v.variant=direct?1:0);caption="Import example models a module namespace, not a separate installed package.";}
   else if(kind==="m-package"){m1PackageDiagram(svg);caption="Illustrative package layout. No installed package is required.";}
   else if(kind==="m-file"||kind==="m-with"){const binary=v.variant===1;flow([["Text","é"],["UTF-8 bytes","C3 A9"],["Read "+(binary?"binary":"text"),binary?"b'\\xc3\\xa9'":"é"]]);source="from pathlib import Path\np = Path('demo_receipt.txt')\nwith p.open('w', encoding='utf-8') as f:\n    f.write('é')\nwith p.open("+(binary?"'rb'":"'r', encoding='utf-8'")+") as f:\n    print(f.read())\nprint(f.closed)";action(binary?"Read text":"Read bytes",()=>v.variant=binary?0:1);caption="The final True verifies that the file is closed. The file is synthetic and isolated.";}
-  else if(kind==="m-record"){const csv=v.variant===1;flow([["Structured value",csv?"EGG, 5":"{'code': 'EGG', 'price': 5}"],["Serialize",csv?"CSV row":"JSON text"],["Parse again",csv?"Row of strings":"Dictionary"]]);source=csv?"import csv\nfrom io import StringIO\nprint(list(csv.reader(StringIO('EGG,5\\n'))))":"import json\nrecord = {'code': 'EGG', 'price': 5}\ntext = json.dumps(record)\nprint(text)\nprint(json.loads(text)['price'])";action(csv?"Use JSON":"Use CSV",()=>v.variant=csv?0:1);}
+  else if(kind==="m-record"){const csv=v.variant===1,step=Math.min(2,v.flowStep||0);m1SerializationDiagram(svg,csv,step);action(step===0?"Serialize record":step===1?"Parse serialized text":"Replay exchange",()=>v.flowStep=step===2?0:step+1);source=csv?"import csv\nfrom io import StringIO\nprint(list(csv.reader(StringIO('EGG,5\\n'))))":"import json\nrecord = {'code': 'EGG', 'price': 5}\ntext = json.dumps(record)\nprint(text)\nprint(json.loads(text)['price'])";action(csv?"Use JSON":"Use CSV",()=>v.variant=csv?0:1);}
   else if(kind==="m-class"||kind==="m-self"){const shared=kind==="m-self"&&v.variant===1;box(10,10,160,58,"Receipt A","instance",true);box(190,10,160,58,"Receipt B","instance",true);box(10,112,160,65,shared?"Class list":"A.prices","[5]",true);arrow(90,68,90,112);if(shared)arrow(270,68,90,112);else{box(190,112,160,65,"B.prices","[]",true);arrow(270,68,270,112);}source="class Receipt:\n"+(shared?"    prices = []":"    def __init__(self):\n        self.prices = []")+"\n    def total(self):\n        return sum(self.prices)\na = Receipt()\nb = Receipt()\na.prices.append(5)\nprint(a.total(), b.total())";caption=shared?"Shared list: both totals are 5.":"Separate instance lists: totals are 5 and 0.";if(kind==="m-self")action(shared?"Use instance attributes":"Use class attribute",()=>v.variant=shared?0:1);}
   else if(kind==="m-compose"){const inheritance=v.variant===1;flow([["Base behavior","Receipt.total()"],[inheritance?"Subclass":"Containing object",inheritance?"DiscountReceipt":"Report.receipt"],["Use or override",inheritance?"total() - 1":"receipt.total()"]]);source=inheritance?"class Receipt:\n    def total(self):\n        return 5\nclass DiscountReceipt(Receipt):\n    def total(self):\n        return super().total() - 1\nprint(DiscountReceipt().total())":"class Receipt:\n    def total(self):\n        return 5\nclass Report:\n    def __init__(self, receipt):\n        self.receipt = receipt\n    def show(self):\n        return self.receipt.total()\nprint(Report(Receipt()).show())";action(inheritance?"Use composition":"Use inheritance",()=>v.variant=inheritance?0:1);}
   else if(kind==="m-once"){const k=Math.min(2,v.iteration||0);flow([["Generator","(price for price in [5, 4])"],["First list(it)",k>=1?"[5, 4]":"Not requested"],["Second list(it)",k>=2?"[]":"Not requested"]],k);source="it = (price for price in [5, 4])"+(k>=1?"\nprint(list(it))":"")+(k>=2?"\nprint(list(it))":"");action(k===2?"New generator":"Call list(it)",()=>v.iteration=k===2?0:k+1);caption=k===0?"The generator has not been consumed.":k===1?"The first list call exhausts the generator.":"The same exhausted generator yields no more values.";}
@@ -141,7 +146,31 @@ function localFoundationWorld(root,s,d,discover){
    const m=m1FinalExample(s.id,kind,v.variant||0);source=m.code;
    if(kind==="w-map")m1MathMap(svg,Number(m.boxes[0][1]));
    else if(kind==="w-round")m1RoundingDiagram(svg,m.output);
-   else if(m.layout==="scope"){
+   else if(kind==="w-late"){
+    const step=Math.min(3,v.iteration||0);m1LateBindingDiagram(svg,v.variant===1,step);
+    action(step===3?"Replay bindings":"Advance loop / call",()=>v.iteration=step===3?0:step+1);
+   }else if(kind==="w-mro"){
+    const step=Math.min(4,v.iteration||0);m1MroDiagram(svg,step,v.variant===1);
+    action(step===4?"Replay method order":"Follow next class",()=>v.iteration=step===4?0:step+1);
+   }else if(kind==="w-gc"){
+    const step=Math.min(2,v.iteration||0);m1GcDiagram(svg,v.variant===1,step);
+    action(step===2?"Reset references":"Advance reference state",()=>v.iteration=step===2?0:step+1);
+   }else if(kind==="w-protocol"){
+    const step=Math.min(2,v.iteration||0);m1ProtocolDiagram(svg,step);
+    action(step===2?"Replay calls":"Invoke next operation",()=>v.iteration=step===2?0:step+1);
+   }else if(kind==="w-lazy"){
+    const step=Math.min(2,v.iteration||0);m1LazyDiagram(svg,v.variant===1,step);
+    action(step===2?"Replay evaluation":"Advance evaluation",()=>v.iteration=step===2?0:step+1);
+   }else if(kind==="w-contextmanager"){
+    const step=Math.min(3,v.iteration||0);m1ContextManagerDiagram(svg,v.variant===1,step);
+    action(step===3?"Replay context":"Advance context",()=>v.iteration=step===3?0:step+1);
+   }
+   else if(kind==="w-legb"){
+    const found=[0,1,2,3][Math.min(v.variant||0,3)],step=Math.min(found,v.iteration||0);
+    m1LexicalLookup(svg,m.boxes,step,found,m.output);
+    if(step<found)action("Search next scope",()=>v.iteration=step+1);
+    if(step===found&&step>0)action("Replay lookup",()=>v.iteration=0);
+   }else if(m.layout==="scope"){
     const step=Math.min(m.boxes.length-1,v.iteration||0);m1ScopeDiagram(svg,m.boxes,step);
     caption="Inspect "+(step+1)+"/"+m.boxes.length+": "+m.boxes[step][0]+" · "+m.boxes[step][1]+". Model of relationships, not physical stack memory.";
     action(step===m.boxes.length-1?"Replay inspection":"Inspect next",()=>v.iteration=step===m.boxes.length-1?0:step+1);
@@ -427,13 +456,14 @@ function m1SequenceStrip(svg,items,selected,labels){
  items.forEach((item,i)=>{const x=start+i*w,on=selected===i;draw("rect",{x:x+3,y:32,width:w-6,height:50,rx:4,fill:on?"#244d47":"#203947",stroke:on?c.mint:"#668b9a","stroke-width":on?2:1});if(labels)text(x+w/2,20,i,11,c.muted);text(x+w/2,64,item,Math.min(17,(w-10)/Math.max(1,String(item).length)),on?c.mint:c.ink);});
  if(selected>=0&&selected<items.length){const x=start+w*(selected+.5);draw("polygon",{points:(x-5)+",91 "+(x+5)+",91 "+x+",83",fill:c.mint});}
 }
-function m1ListIdentity(svg,{raw,work,copy}){
- const {c,rect,txt,tag,arrow,title}=m1Diagram(svg,"raw refers to ["+raw.join(", ")+"]"+(work===null?". No second list reference shown.":". work refers to ["+work.join(", ")+"]. "+(copy?"Separate outer lists.":"Same outer list.")));
+function m1ListIdentity(svg,{raw,work,copy,noneBinding=false}){
+ const {c,rect,txt,tag,arrow,title}=m1Diagram(svg,"raw refers to ["+raw.join(", ")+"]"+(work===null?(noneBinding?". work refers to None after append mutated raw.":". No second list reference shown."):". work refers to ["+work.join(", ")+"]. "+(copy?"Separate outer lists.":"Same outer list.")));
  title("NAMES → LIST OBJECTS");
  const tray=(x,y,items,id)=>{rect(x,y,173,70,"#244d47",c.mint,8);txt(x+86,y+16,id+" · list object",11,c.muted,700);const w=156/Math.max(items.length,1);items.forEach((v,i)=>{rect(x+8+i*w,y+27,w-4,35,c.panel,c.line,4);txt(x+8+(i+.5)*w,y+49,v,14,c.mint,800);});if(!items.length)txt(x+86,y+48,"[]",14,c.ink);};
  tag(12,48,123,"raw");tray(175,31,raw,"A");arrow(135,67,175,66);
  if(work!==null){tag(12,137,123,"work");if(copy){tray(175,119,work,"B");arrow(135,156,175,154);}else arrow(135,156,175,76);}
- txt(180,212,work===null?"One binding":copy?"Two distinct outer objects":"Two names share the same object",12,c.mint,700);
+ if(noneBinding){tag(12,137,123,"work");rect(180,132,161,48,c.panel,c.line,6);txt(260,161,"None",15,c.amber,800);arrow(135,156,180,156);}
+ txt(180,212,work===null?(noneBinding?"append mutates; returns None":"One binding"):copy?"Two distinct outer objects":"Two names share the same object",12,c.mint,700);
 }
 function m1DataPipeline(svg,nodes,active,hideFuture=false){
  const height=Math.max(226,nodes.length*55+28),{c,rect,txt,arrow,draw,title,fit}=m1Diagram(svg,nodes.map(([l,v],i)=>l+": "+(hideFuture&&i>active?"not reached":v)+(i===active?" (active)":"")).join("; "),height);
@@ -492,7 +522,7 @@ function m1ExceptionDiagram(svg,{input,valid,handled,zero=false,step=3}){
  arrow(82,112,61,160,step>=2&&valid,!valid);arrow(278,112,299,160,step>=2&&!valid,valid);
  rect(8,160,132,43,valid&&step>=2?"#244d47":c.panel,c.line,5);txt(74,175,"NORMAL",10,c.muted,800);txt(74,192,valid&&step>=2?"value = "+input:"not executed",12,c.mint,700);
  rect(220,160,132,43,!valid&&step>=2?"#633d34":c.panel,c.line,5);txt(286,175,handled?"HANDLER":"UNHANDLED",10,c.muted,800);txt(286,192,!valid&&step>=2?(handled?(zero?"None":"invalid"):"Stops"):"not executed",12,c.bad,700);
- txt(180,217,step>=3?(valid||handled?"Continue after try":"Script stops"):"Follow chosen path",10,c.muted,700);
+ txt(180,217,step>=3?(valid?(handled?"Continue after try":"Conversion succeeds"):handled?"Continue after handler":"Script stops"):"Follow chosen path",10,c.muted,700);
 }
 function m1ExceptionStack(svg,step){
  const {c,rect,txt,arrow,title}=m1Diagram(svg,"Exception example. "+["Top-level starts","receipt called","parse called","ValueError in parse","Propagates to receipt","Uncaught at top-level"][step]+".",252);
@@ -636,4 +666,123 @@ function m1IndexDiagram(svg,items,index,kind,valid,idx){
  title(kind==="text-index"?"TEXT CHARACTERS IN ORDER":"STORED RECEIPT POSITIONS");
  items.forEach((v,i)=>{const x=14+111*i,on=slice?i<end:valid&&i===idx;txt(x+51,38,kind==="negative-index"?i+" / "+(i-items.length):i,12,c.muted,700);rect(x,46,102,63,on?"#244d47":c.panel,on?c.mint:c.line,6);txt(x+51,62,names[i],10,c.muted,700);txt(x+51,91,v,22,on?c.mint:c.ink,800);if(on)arrow(x+51,109,180,145,true);});
  rect(39,145,282,62,slice||valid?c.paper:"#633d34",slice||valid?c.mint:c.bad,5);txt(180,162,slice?"items[0:"+end+"]":"items["+index+"]",12,slice||valid?c.dark:c.ink,700);txt(180,191,slice?"["+items.slice(0,end).join(", ")+"]":valid?items[idx]:"IndexError",18,slice||valid?c.dark:c.bad,800);
+}
+
+// Mechanism-specific geometry. State derives from the same teaching cases
+// whose expected outputs are checked against Python; these are not actual
+// CPython heap layouts or live debugger suspension.
+function m1ClosureLifetime(svg,fee,step){
+ const {c,rect,txt,ticket,arrow,title,tag}=m1Diagram(svg,`Closure model: ${["outer frame binds fee "+fee,"inner callable captures fee binding","outer call returns; fee binding remains alive","call f(5) reads fee "+fee+" and returns "+(5+fee)][step]}`,260);
+ title("CLOSURE · A BINDING OUTLIVES ITS CALL");
+ rect(12,35,336,76,step<2?c.panel:c.bg,step<2?c.mint:c.line,6);
+ txt(180,50,step<2?"OUTER CALL · make_rule(fee)":"OUTER CALL HAS ENDED",11,c.muted,800);
+ ticket(22,66,142,36,"fee binding",step<2?fee:"frame ended",step<2);
+ ticket(196,66,142,36,"local rule",step>=2?"frame ended":step===1?"callable":"not yet",step===1);
+ if(step===1)arrow(196,84,164,84);
+ rect(12,125,336,68,c.panel,c.line,6);
+ txt(180,140,"RETURNED CALLABLE + RETAINED BINDING",10,c.muted,800);
+ tag(25,149,116,"f / rule",step>=2);
+ ticket(210,148,125,38,"retained fee",step>=2?fee:"—",step>=2);
+ arrow(141,168,210,168,step>=2,step<2);
+ ticket(12,205,336,43,step===3?"Call with price = 5":"Caller",step===3?`5 + ${fee} = ${5+fee}`:"waiting",step===3);
+}
+function m1LateBindingDiagram(svg,captured,step){
+ const created=Math.min(3,step+1),done=step===3,value=Math.min(step,2),out=captured?[0,1,2]:[2,2,2];
+ const {c,rect,txt,ticket,arrow,title}=m1Diagram(svg,`Late binding model: ${created} functions created; ${captured?"distinct default values":"one shared i binding now "+value}; ${done?"results "+out.join(", "):"calls not run yet"}`,245);
+ title(captured?"DEFAULT ARGUMENTS CAPTURE EACH VALUE":"CLOSURES SHARE ONE LOOP BINDING");
+ for(let i=0;i<3;i++){
+  const x=12+i*116,on=i<created;
+  ticket(x,36,104,49,"function "+i,on?"f"+i:"not created",on);
+  if(captured){arrow(x+52,85,x+52,115,on,!on);ticket(x,115,104,42,"default i",on?i:"—",on);}
+  else if(on)arrow(x+52,85,180,115,true);
+ }
+ if(!captured)ticket(100,115,160,42,"ONE RETAINED CELL","i = "+value,true);
+ ticket(12,174,336,53,"Call all three functions",done?"["+out.join(", ")+"]":"Wait until loop finishes",done);
+}
+function m1MroDiagram(svg,step,coop){
+ const order=["D","B","C","A","object"];
+ const {c,rect,txt,ticket,arrow,title}=m1Diagram(svg,`Diamond inheritance D(B,C), B(A), C(A). MRO D → B → C → A → object. Inspect ${order[step]}. ${coop?"Cooperative calls produce BCA":"The shared base occurs once"}.`,268);
+ title("INHERITANCE GRAPH ≠ METHOD SEARCH ORDER");
+ const nodes=[[180,36,"D"],[78,91,"B"],[282,91,"C"],[180,150,"A"]];
+ for(const [a,b] of [[0,1],[0,2],[1,3],[2,3]])arrow(nodes[a][0],nodes[a][1]+30,nodes[b][0],nodes[b][1],false);
+ nodes.forEach(([x,y,label])=>{rect(x-30,y,60,30,order[step]===label?"#244d47":c.panel,order[step]===label?c.mint:c.line,5);txt(x,y+20,label,13,c.ink,800);});
+ txt(180,199,"LINEAR ORDER USED BY LOOKUP / super()",10,c.muted,800);
+ order.forEach((label,i)=>{const x=9+70*i;rect(x,208,62,25,i===step?"#244d47":c.panel,i===step?c.mint:c.line,4);txt(x+31,225,label,11,i===step?c.mint:c.ink,700);if(i<4)arrow(x+62,220,x+70,220,i<step);});
+ txt(180,252,coop?"B → C → A: method chain stops at A":"Shared base A appears once",11,c.mint,700);
+}
+function m1GcDiagram(svg,cycle,step){
+ const {c,rect,txt,ticket,tag,arrow,title}=m1Diagram(svg,cycle?
+ `Cycle model: ${["strong roots a and b reach both nodes, weak reference does not own","a and b deleted, nodes still reference each other but are unreachable","cyclic collection reclaims unreachable nodes, weak reference is empty"][step]}`:
+ `Strong reference model: ${["x points to list","y also names same list; observed count rises","both names still reach the same list"][step]}`,248);
+ title(cycle?"REACHABILITY · ROOTS, STRONG AND WEAK REFERENCES":"CPYTHON · ONE MORE STRONG REFERENCE");
+ if(!cycle){
+  tag(18,45,120,"x");
+  tag(18,99,120,step?"y":"y unbound",step>0);
+  ticket(205,76,140,63,"One list object","[]",true);
+  arrow(138,64,205,101);if(step>0)arrow(138,118,205,112);
+  ticket(12,174,336,56,"Observed comparison",step?"getrefcount rises by one":"measure before alias",step>0);
+ }else{
+  tag(18,39,105,step?"a deleted":"a",step===0);tag(18,91,105,step?"b deleted":"b",step===0);
+  tag(18,143,105,"weak w",false);
+  ticket(207,47,133,47,"Node A",step===2?"reclaimed":"other → B",step<2);
+  ticket(207,132,133,47,"Node B",step===2?"reclaimed":"other → A",step<2);
+  if(step===0){arrow(123,58,207,69);arrow(123,110,207,153);}
+  if(step<2){arrow(238,94,238,132);arrow(312,132,312,94);arrow(123,162,207,83,false,true);}
+  txt(180,207,step===0?"Reachable from external names":step===1?"No strong root reaches the cycle":"weakref() is None after collection",11,step===1?c.amber:c.mint,800);
+  txt(180,225,"Conceptual graph; not physical addresses",10,c.muted);
+ }
+}
+function m1ProtocolDiagram(svg,step){
+ const ops=["len(b)","list(b)","repr(b)"],methods=["__len__","__iter__","__repr__"],results=["2","[3, 4]","Basket(2 items)"];
+ const {c,rect,txt,ticket,arrow,title}=m1Diagram(svg,`Protocol dispatch: ${ops[step]} resolves ${methods[step]} and yields ${results[step]}`,245);
+ title("A BUILT-IN OPERATION USES AN OBJECT PROTOCOL");
+ ticket(18,36,324,45,"Active operation",ops[step],true);
+ rect(32,103,296,75,c.panel,c.line,6);txt(180,119,"Basket instance · data prices = [3, 4]",10,c.muted,700);
+ methods.forEach((method,i)=>{const x=45+i*91;rect(x,134,86,28,i===step?"#244d47":c.bg,i===step?c.mint:c.line,4);txt(x+43,152,method,11,i===step?c.mint:c.ink,700);if(i===step)arrow(180,81,180,101);});
+ arrow(180,178,180,191);ticket(18,192,324,41,"Operation result",results[step],true);
+}
+function m1LazyDiagram(svg,lazy,step){
+ const {c,rect,txt,ticket,arrow,title}=m1Diagram(svg,`Evaluation model: ${lazy?"generator expression":"list comprehension"}; ${["creation", "ready", "first value 6"][step]}; ${lazy&&step<2?"no visit yet":lazy?"visit 3 only":"both visits done at creation"}.`,245);
+ title(lazy?"GENERATE WHEN A VALUE IS REQUESTED":"COMPUTE RESULTS WHEN LIST IS CREATED");
+ for(let i=0;i<2;i++){
+  const x=18+i*174,visited=!lazy||step===2&&i===0;
+  ticket(x,37,150,48,"source value",i+3,true);
+  arrow(x+75,85,x+75,116,visited,!visited);
+  ticket(x,116,150,48,visited?"mark called":"Pending",visited?(i+3)*2:"—",visited);
+ }
+ txt(180,180,step===0?"Creation":step===1?"print('ready')":"Request first result",12,c.amber,700);
+ ticket(18,188,324,43,"Console so far",lazy?(step===0?"—":step===1?"ready":"ready · visit 3 · 6"):(step===0?"visit 3 · visit 4":step===1?"visit 3 · visit 4 · ready":"visit 3 · visit 4 · ready · 6"),true);
+}
+function m1ContextManagerDiagram(svg,suppress,step){
+ const {c,rect,txt,ticket,arrow,title}=m1Diagram(svg,`Context manager: ${["__enter__ opens resource","body raises ValueError","__exit__ receives exception, returns "+suppress,"caller "+(suppress?"continues":"catches propagated error")][step]}`,254);
+ title("WITH · ENTER, BODY, EXIT, PROPAGATE OR SUPPRESS");
+ ticket(18,34,324,38,"__enter__",step>=0?"resource":"—",true);
+ arrow(180,72,180,85,step>=1);
+ ticket(18,85,324,42,"body",step>=1?"ValueError":"not run",step>=1);
+ arrow(180,127,180,143,step>=2);
+ ticket(18,143,324,42,"__exit__(type, value, traceback)",step>=2?"returns "+(suppress?"True":"False"):"waiting",step>=2);
+ arrow(180,185,85,204,step>=3&&!suppress);arrow(180,185,275,204,step>=3&&suppress);
+ ticket(11,204,151,38,"Propagate",step>=3&&!suppress?"caught":"—",step>=3&&!suppress);
+ ticket(198,204,151,38,"Suppress",step>=3&&suppress?"continued":"—",step>=3&&suppress);
+}
+function m1SerializationDiagram(svg,csv,step){
+ const {c,rect,txt,ticket,arrow,title}=m1Diagram(svg,`Serialization: ${csv?"CSV row with code and price; parse returns strings":"JSON dictionary preserving string code and integer price"}; stage ${step+1}`,240);
+ title("STRUCTURED VALUE → TEXT → PARSED VALUE");
+ ticket(15,33,155,44,"code (str)","EGG",true);ticket(190,33,155,44,"price (int)",5,true);
+ arrow(92,77,180,105,step>=1);arrow(267,77,180,105,step>=1);
+ ticket(12,105,336,48,csv?"CSV text":"JSON text",step>=1?(csv?"EGG,5":'{"code": "EGG", "price": 5}'):"not serialized",step>=1);
+ arrow(180,153,92,180,step>=2);arrow(180,153,267,180,step>=2);
+ ticket(15,180,155,44,"parsed code",step>=2?"'EGG'":"—",step>=2);
+ ticket(190,180,155,44,csv?"parsed price (str)":"parsed price (int)",step>=2?(csv?"'5'":5):"—",step>=2);
+}
+function m1LexicalLookup(svg,boxes,step,found,output){
+ const {c,rect,txt,arrow,title}=m1Diagram(svg,`Lexical name lookup: ${boxes[step][0]} ${step===found?"found binding; stop search; result "+output:"absent; continue to next scope"}; subsequent scopes not inspected`,272);
+ title("LEXICAL LOOKUP · STOP AT FIRST BINDING");
+ boxes.forEach(([name,value],i)=>{
+  const y=31+i*48,on=i===step,visited=i<=step;
+  rect(18,y,324,37,on?"#244d47":c.panel,on?c.mint:c.line,5);txt(28,y+15,name,11,visited?c.ink:c.muted,800,"start");
+  txt(326,y+24,!visited?"not searched":i===found?value+" · found":"absent",12,on?c.mint:c.muted,700,"end");
+  if(i<3)arrow(180,y+37,180,y+48,i<step&&i<found,i>=found);
+ });
+ txt(180,244,step===found?"Stop here · result "+output:"Continue: no binding in this scope",13,step===found?c.mint:c.amber,800);
 }

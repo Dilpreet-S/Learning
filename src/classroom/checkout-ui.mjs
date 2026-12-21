@@ -139,3 +139,37 @@ function m1MachineLayers(svg,step){
  rect(16,142,328,56,step===2?"#244d47":c.panel,step===2?c.mint:c.line,5);txt(26,157,"OS PROCESS / BROWSER SANDBOX",10,c.muted,800,"start");rect(28,166,148,24,c.bg,c.line,3);txt(102,182,"Interpreter",11,c.ink,700);rect(192,166,140,24,c.bg,c.line,3);txt(262,182,"Objects / memory",10,c.ink,700);arrow(176,178,192,178,step>=2);arrow(180,198,180,210,step>=3);
  rect(115,210,130,39,step===3?"#244d47":c.panel,step===3?c.mint:c.line,5);for(let i=0;i<7;i++){draw("line",{x1:107,y1:215+4*i,x2:115,y2:215+4*i,stroke:c.line});draw("line",{x1:245,y1:215+4*i,x2:253,y2:215+4*i,stroke:c.line});}txt(180,223,"CPU",10,c.muted,800);txt(180,239,"Native work",12,step===3?c.mint:c.ink,700);
 }
+
+// Core lesson continuity only. Existing independent tasks keep their transfer contexts.
+function cp013CheckoutBridge(id){
+ const transitions={
+  "computation-01":["A shopper scans bread and milk. Decide what the bill should report.","Next, turn the total rule into Python instructions.","Why does adding the price of every item answer the receipt question, while averaging the same inputs does not?"],
+  "execution-02":["The checkout knows which total to calculate. It still needs instructions that display it.","Next, handle a scanner sending the price as text instead of a number.","At what step does the bill become a value, and at what step does it become console output?"],
+  "representation-03":["The scanner sends numeric-looking text. Addition now depends on the operand types.","Next, give the converted prices names so the checkout can reuse them.","Why do numeric text and integers behave differently with + even when printed digits look alike?"],
+  "variables-04":["The checkout converted the scanned price to an integer. Give it a name.","Next, use named values to calculate charges and quantities.","When a later statement rebinds price, what happens to a second name that was bound to the old integer?"],
+  "operators-05":["One named unit price can now price several scanned units.","Next, compare the resulting count or charge against a promotion rule.","Why multiply unit price by quantity? Which quantities and units does the result represent?"],
+  "boolean-06":["The receipt holds prices and quantities. The promotion adds a yes/no eligibility question.","Next, use that answer to decide which code runs.","Under what input combinations can Python skip the second operand, and why is skipping it observable?"],
+  "conditions-07":["A promotion rule now answers yes or no. Use it to pick an action.","Next, repeat selected checkout actions for every item in a basket.","At exactly five items, how do > and >= change the branch?"],
+  "loops-08":["A new shopper has a whole-dollar practice basket: bread, milk and apples. The same receipt rule must repeat for any basket length. Real pricing still uses integer cents.","Next, keep ordered receipt entries and find individual prices without rescanning.","What should a running receipt contain before and after each scan, including when the basket is empty?"],
+  "collections-09":["Keep the ordered receipt entries rather than only the total. Use small synthetic integer price records in the next examples; a real register keeps its values in cents.","Next, isolate an editable test basket from the paid receipt.","Why would a receipt position use an index, but a product catalogue lookup use a product code?"],
+  "references-10":["There is a paid receipt and an editable work basket. Do they actually point to different lists?","Next, package receipt rules so callers can reuse them without accidentally changing the wrong data.","If two baskets share an inner list, why can a shallow copy still let a change reach the original receipt?"],
+  "functions-11":["Receipt calculations are now reusable. Functions package those rules behind a call contract.","Next, handle a bad scan when the calculation cannot run normally.","Follow a scanned price into a call frame and back out through return. What is different if the function only prints it?"],
+  "exceptions-12":["Calling the receipt rule can fail if a scanner line contains invalid data.","Next, put parsing, pricing and reporting into maintainable parts.","Where did the invalid scan fail, and which handler can respond while leaving earlier receipt entries intact?"],
+  "modules-13":["Checkout now needs to parse records, apply pricing and generate a receipt without one giant script.","Next, study how alternative data structures change the time and space required as baskets grow.","What must the parser promise the pricing module? What behavior would you test at that boundary?"]
+ };
+ const row=transitions[id];return row?{before:row[0],after:row[1],explain:row[2]}:null;
+}
+
+function cp013CheckoutWorked(id,d){
+ const pathway=cp013CheckoutBridge(id);if(!pathway)return null;
+ const {a=250,b=175}=d.checkoutVisual??{};
+ let code;
+ if(id==="computation-01")code="Inputs: "+a+" and "+b+" cents.\nRule: add.\nOutput: "+(a+b)+" cents.";
+ else if(id==="execution-02")code=checkoutTrace(a,b,4).code.join("\n");
+ else if(id==="representation-03")code="print(int('3') + int('5'))";
+ else{
+  const {n=5,member=true,bridgeCount=3}=d.checkoutFoundation??{};
+  code=checkoutFoundationTrace(id,n,member,0,bridgeCount).lines.join("\n");
+ }
+ return {context:pathway.before,code};
+}

@@ -1,0 +1,881 @@
+{
+  "version": 1,
+  "scope": "M1–M5 quality requirements. A planned contract, not proof of implementation or personal acceptance.",
+  "groups": [
+    {
+      "id": "computation-01",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "A human request to calculate a correct grocery bill",
+      "obstacle": "A shopper needs an exact bill from item prices, not an average.",
+      "mechanism": "Move goods to scanner; compare sum and mean for same basket; empty and quantity cases.",
+      "exit_artifact": "Receipt requirement with units and known expected results",
+      "unfamiliar_transfer": "Calculate inventory movement from signed changes; distinguish net from gross.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "execution-02",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Receipt requirement with units and known expected results",
+      "obstacle": "The bill rule is correct by hand but the register must repeat it without a person.",
+      "mechanism": "Highlight source statement, operand evaluation and printed output; distinguish simulated machine layers from actual Python events.",
+      "exit_artifact": "Executable bill rule and output contract",
+      "unfamiliar_transfer": "Repair order of two environmental readings; explain evaluated vs displayed value.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "representation-03",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Executable bill rule and output contract",
+      "obstacle": "A scanner sends digits as text; the register must distinguish product identifiers, numeric cents and encoding.",
+      "mechanism": "Regroup actual counters, change binary weights and signed interpretation, move UTF-8 bytes, compare float and integer rounding.",
+      "exit_artifact": "Typed scan values and exact integer cents",
+      "unfamiliar_transfer": "Parse leading-zero station IDs while incrementing a separate quantity; justify rounding.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "variables-04",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Typed scan values and exact integer cents",
+      "obstacle": "The same scanned price is needed in multiple calculations; updating a quantity must not overwrite unrelated values.",
+      "mechanism": "Show names pointing to distinct objects, RHS before rebinding, changed and unchanged values.",
+      "exit_artifact": "Named state with price, quantity and subtotal",
+      "unfamiliar_transfer": "Trace old and current temperatures and explain which name/object changes.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "operators-05",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Named state with price, quantity and subtotal",
+      "obstacle": "Named values must now compute multipacks, returns and discounts reliably.",
+      "mechanism": "Group quantities, derive remainder on signed number line, show expression tree and percentage area; compare rounding policies.",
+      "exit_artifact": "Explicit price and discount calculations",
+      "unfamiliar_transfer": "Calculate pagination, negative balance and rounding boundary; derive formula.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "boolean-06",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Explicit price and discount calculations",
+      "obstacle": "A coupon has multiple eligibility requirements; arithmetic alone cannot decide it.",
+      "mechanism": "Move a threshold slider; truth table and short-circuit gate display skipped branch and selected operand.",
+      "exit_artifact": "Boolean eligibility predicate",
+      "unfamiliar_transfer": "Specify a building access rule with boundary and short-circuit counterexample.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "conditions-07",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Boolean eligibility predicate",
+      "obstacle": "The register must apply the discount only if qualified and exactly one path runs.",
+      "mechanism": "Change input around boundary; show selected and skipped flow, equivalent guard and nested cases.",
+      "exit_artifact": "Conditional receipt rule",
+      "unfamiliar_transfer": "Classify unfamiliar measurement bands; test exact boundaries.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "loops-08",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Conditional receipt rule",
+      "obstacle": "The next basket has unknown length; fixed statements miss goods.",
+      "mechanism": "Move scanner cursor through slots; accumulator + index + count invariants; zero iterations, break/continue, nested and termination.",
+      "exit_artifact": "Variable-length receipt calculation",
+      "unfamiliar_transfer": "Aggregate measurements of variable length; diagnose reset bug without a scaffold.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "collections-09",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Variable-length receipt calculation",
+      "obstacle": "A computed total cannot preserve individual purchases or lookup by code.",
+      "mechanism": "Index ruler, mutation/slice transitions, dict key mapping and set membership changes; distinguish count/index/value.",
+      "exit_artifact": "Structured receipt and product lookups",
+      "unfamiliar_transfer": "Extract and group ticket codes; handle missing keys and duplicate IDs.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "references-10",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Structured receipt and product lookups",
+      "obstacle": "Editing test receipts after payment must not alter saved purchases.",
+      "mechanism": "Point names to same or different objects, show inner aliases after shallow copy; actual bounded Python events.",
+      "exit_artifact": "Independent saved receipt and safe mutation model",
+      "unfamiliar_transfer": "Protect an original nested batch while editing a copy; demonstrate counterexample.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "functions-11",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Independent saved receipt and safe mutation model",
+      "obstacle": "Other registers need the same price rule; copying code risks divergence.",
+      "mechanism": "Animate arguments, local bindings and returned value; contrast print, return, mutable default and closure lifetime.",
+      "exit_artifact": "Reusable validated price function",
+      "unfamiliar_transfer": "Implement a reusable conversion with explicit contract and separate calling context.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "exceptions-12",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Reusable validated price function",
+      "obstacle": "A malformed scan must not invalidate other prices or silently produce the wrong result.",
+      "mechanism": "Distinguish parse/run/check stages; highlight failing statement, propagation, handler and assertion.",
+      "exit_artifact": "Error-handling and testable function boundaries",
+      "unfamiliar_transfer": "Process malformed records without hiding programming errors; explain test failures.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "modules-13",
+      "month": 1,
+      "arc": "Reliable checkout",
+      "entry_artifact": "Error-handling and testable function boundaries",
+      "obstacle": "The register is now too large for one script and must preserve, stream and test receipts.",
+      "mechanism": "Trace import/dependency and data pipeline, serialization, object protocols and resource lifetime with real execution.",
+      "exit_artifact": "Small maintainable checkout application",
+      "unfamiliar_transfer": "Build an unrelated CLI pipeline with modules, validation and tests.",
+      "review_status": "requires-concept-evidence"
+    },
+    {
+      "id": "growth-14",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Small maintainable checkout application",
+      "obstacle": "One register is fast; a chain of stores exposes cost as input grows.",
+      "mechanism": "Plot measured operation counts for scan vs nested comparisons and doubling; separate time/auxiliary/output space.",
+      "exit_artifact": "Measured cost model for receipt processing",
+      "unfamiliar_transfer": "Infer complexity from observed counts in a different task; distinguish best/worst cases.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "arrays-15",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Measured cost model for receipt processing",
+      "obstacle": "Finding and inserting receipts in a chronological sequence is expensive.",
+      "mechanism": "Show indexed access, shifts, scan and overlapping substring states with custom lengths.",
+      "exit_artifact": "Ordered indexed store records",
+      "unfamiliar_transfer": "Find longest run in unfamiliar sensor stream; reason about boundaries and complexity.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "hashing-16",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Ordered indexed store records",
+      "obstacle": "Lookup by receipt code should not require scanning every record.",
+      "mechanism": "Animate hash-to-bucket mapping, collisions, equality, resize; toy model vs CPython implementation.",
+      "exit_artifact": "Keyed receipt index and frequency map",
+      "unfamiliar_transfer": "Detect duplicates and complement pairs; defend worst-case collisions.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "stack-17",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Keyed receipt index and frequency map",
+      "obstacle": "The store must undo edits and handle customer jobs in arrival order.",
+      "mechanism": "Push/pop versus enqueue/dequeue with custom operations, empty failure, delimiter match.",
+      "exit_artifact": "Undo stack and FIFO request queue",
+      "unfamiliar_transfer": "Check nested delimiters, then design an unrelated queue scheduler.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "linked-18",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Undo stack and FIFO request queue",
+      "obstacle": "Moving queued jobs without shifting every array element motivates explicit links.",
+      "mechanism": "Animate next pointers, head changes, insertion/deletion and slow/fast traversal with cycle.",
+      "exit_artifact": "Linked queue representation with trade-offs",
+      "unfamiliar_transfer": "Insert after arbitrary node; find a cycle in a new topology.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "search-sort-19",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Linked queue representation with trade-offs",
+      "obstacle": "A sorted transaction log enables faster lookup, but duplicate keys must preserve receipt order.",
+      "mechanism": "Trace interval halving, comparisons/swaps, stable tagged merge and recursive partition; count work.",
+      "exit_artifact": "Sorted transaction index and boundary search",
+      "unfamiliar_transfer": "Search repeated time stamps; implement stable ordering of tagged records.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "recursion-20",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Sorted transaction index and boundary search",
+      "obstacle": "Nested receipt categories cannot be handled by a fixed number of loops.",
+      "mechanism": "Expand and unwind call frames on arbitrary trees, compare base and recursive rules, show stack cost.",
+      "exit_artifact": "Recursive category aggregation",
+      "unfamiliar_transfer": "Traverse unfamiliar nested organization with base case and iterative alternative.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "trees-21",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Recursive category aggregation",
+      "obstacle": "Repeated ordered queries and top-priority events require structured organization.",
+      "mechanism": "Tree traversal, BST invariant, heap sift, trie prefix, union-find size/path compression.",
+      "exit_artifact": "Hierarchical index and priority frontier",
+      "unfamiliar_transfer": "Produce top-k or prefix results for new data; justify structure choice.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "graphs-22",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Hierarchical index and priority frontier",
+      "obstacle": "Store and warehouse links create routes, not just trees.",
+      "mechanism": "Editable nodes/edges; queue/stack frontier, visited, predecessor path, unreachable case.",
+      "exit_artifact": "Reachability map and unweighted route",
+      "unfamiliar_transfer": "Find shortest unweighted route in new graph; explain invariant.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "vectors-23",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Reachability map and unweighted route",
+      "obstacle": "Route and product attributes need a compact mathematical representation before ranking.",
+      "mechanism": "Manipulate coordinates, projections, basis and matrix transforms; check dimensions and zero vector.",
+      "exit_artifact": "Vectorized attributes and transformations",
+      "unfamiliar_transfer": "Predict transformed coordinates and similarity for unfamiliar objects.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "probability-24",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Vectorized attributes and transformations",
+      "obstacle": "Observed delivery delays vary; a route estimate needs uncertainty rather than one number.",
+      "mechanism": "Sampling histogram, conditional denominator, independence counterexample, expectation and variance.",
+      "exit_artifact": "Calibrated distribution of route delays",
+      "unfamiliar_transfer": "Analyze unseen rate denominators and sample uncertainty.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "dsa-review-25",
+      "month": 2,
+      "arc": "Store network and logistics",
+      "entry_artifact": "Calibrated distribution of route delays",
+      "obstacle": "A store dispatch service must choose structures under changing workload.",
+      "mechanism": "Compare measured brute force with hash, queue and graph approaches; hide pattern labels in assessment.",
+      "exit_artifact": "Structure selection and cost justification",
+      "unfamiliar_transfer": "Mixed new tasks across arrays, hashing, graph and priority work.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "window-26",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Structure selection and cost justification",
+      "obstacle": "Streaming store events need recent-window alerts without rescanning everything.",
+      "mechanism": "Move left/right pointers, update invariant, compare fixed and variable windows; negative counterexample.",
+      "exit_artifact": "Rolling event window",
+      "unfamiliar_transfer": "Solve new substring or time-window constraints; explain when monotonicity fails.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "prefix-27",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Rolling event window",
+      "obstacle": "Repeated range totals over the event history should reuse prior work.",
+      "mechanism": "Build cumulative ruler, subtract endpoints, show half-open overlaps and boundary cases.",
+      "exit_artifact": "Range-query summary",
+      "unfamiliar_transfer": "Answer new range sums and interval intersections.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "greedy-28",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Range-query summary",
+      "obstacle": "Limited delivery slots require selecting compatible bookings and resource thresholds.",
+      "mechanism": "Draw intervals and exchange counterexample, animate monotone feasibility and shrinking bound.",
+      "exit_artifact": "Feasible schedule and threshold solver",
+      "unfamiliar_transfer": "Choose independent interval or monotone optimization problem; justify proof.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "backtracking-29",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Feasible schedule and threshold solver",
+      "obstacle": "Delivery combinations under multiple constraints can require trying alternatives.",
+      "mechanism": "Choice tree, state undo, prune conditions, failed paths and exponential growth.",
+      "exit_artifact": "Constraint-aware enumeration",
+      "unfamiliar_transfer": "Enumerate new constrained subsets without solution hints.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "dp-30",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Constraint-aware enumeration",
+      "obstacle": "Repeated overlapping route subproblems waste the backtracking work.",
+      "mechanism": "Collapse repeated recursion into memo/table, dependency order, base states and rolling memory.",
+      "exit_artifact": "Memoized/table optimizer",
+      "unfamiliar_transfer": "Derive recurrence for unfamiliar minimum-cost or counting problem.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "weighted-31",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Memoized/table optimizer",
+      "obstacle": "Real routes have different travel costs, not one edge per hop.",
+      "mechanism": "Relax editable weighted edges, distance and predecessor tables, priority queue, negative counterexample.",
+      "exit_artifact": "Weighted route solver and constraints",
+      "unfamiliar_transfer": "Implement shortest path for a new graph; reject unsafe negative-weight assumption.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "sql-joins-32",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Weighted route solver and constraints",
+      "obstacle": "Operational event and receipt data now lives across tables.",
+      "mechanism": "Visually match keys, expose row multiplicity, NULL and grouping; compare filter-before/after join.",
+      "exit_artifact": "Verified joined receipt data",
+      "unfamiliar_transfer": "Diagnose duplicate aggregates in unfamiliar related tables.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "sql-windows-33",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Verified joined receipt data",
+      "obstacle": "A report needs moving totals without collapsing individual rows.",
+      "mechanism": "Move order/tie/window frame across retained rows, inspect query plan and index effects.",
+      "exit_artifact": "Windowed transaction analysis",
+      "unfamiliar_transfer": "Compute new rank or running metric and explain frame/tie semantics.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "pipelines-34",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Windowed transaction analysis",
+      "obstacle": "Reports should survive retries and repeated event deliveries.",
+      "mechanism": "Trace events through parsing, validation, dedup, idempotent write and failure replay.",
+      "exit_artifact": "Reliable reproducible dataset",
+      "unfamiliar_transfer": "Design idempotent unrelated ingest; prove repeated input does not double count.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "features-35",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Reliable reproducible dataset",
+      "obstacle": "A clean dataset can support prediction, but future information would leak.",
+      "mechanism": "Show feature availability timeline, X/y, fit-transform split and leakage counterexample.",
+      "exit_artifact": "Train-ready feature table with provenance",
+      "unfamiliar_transfer": "Construct features for a new dataset and reject target leakage.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "regression-36",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Train-ready feature table with provenance",
+      "obstacle": "Predicting delivery duration differs from predicting a late/not-late category.",
+      "mechanism": "Manipulate scatter, fitted line, residuals and classification boundary; compare baseline.",
+      "exit_artifact": "Simple baseline predictor",
+      "unfamiliar_transfer": "Choose regression vs classification and compare baseline on new data.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "loss-37",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Simple baseline predictor",
+      "obstacle": "A predictor's errors need a quantity to minimize and a way to improve parameters.",
+      "mechanism": "Derive function/slope/derivative, chain rule and gradient update in 2D/3D with overshoot.",
+      "exit_artifact": "Optimizable objective and verified gradient step",
+      "unfamiliar_transfer": "Compute derivative and update a different loss; inspect learning rate.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "metrics-38",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Optimizable objective and verified gradient step",
+      "obstacle": "Overall accuracy hides rare expensive late deliveries.",
+      "mechanism": "Move threshold; confusion matrix, ROC/PR trade-offs and conditional counts.",
+      "exit_artifact": "Metric and operating threshold",
+      "unfamiliar_transfer": "Choose metric for novel imbalanced risk with explicit costs.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "leakage-39",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Metric and operating threshold",
+      "obstacle": "A great development score may not generalize tomorrow.",
+      "mechanism": "Compare training/held-out curves and splits; show leakage, capacity and regularization effects.",
+      "exit_artifact": "Honest held-out evaluation design",
+      "unfamiliar_transfer": "Diagnose unexpected result in unfamiliar model experiment.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "ml-practice-40",
+      "month": 3,
+      "arc": "Operational analytics and prediction",
+      "entry_artifact": "Honest held-out evaluation design",
+      "obstacle": "Now compare the route predictor with the baseline under the same data split.",
+      "mechanism": "Run actual tiny fit loop or verified external execution; contrast held-out scores and uncertainty.",
+      "exit_artifact": "Reproducible model experiment",
+      "unfamiliar_transfer": "Reproduce an unrelated baseline and state measured limits.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "neurons-41",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Reproducible model experiment",
+      "obstacle": "A linear predictor cannot represent some interaction patterns.",
+      "mechanism": "Weighted sum, bias, nonlinearity, XOR, collapse of linear layers, activation plots.",
+      "exit_artifact": "Small nonlinear computation graph",
+      "unfamiliar_transfer": "Derive a neuron and predict outputs for unfamiliar weights.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "backprop-42",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Small nonlinear computation graph",
+      "obstacle": "Manual tuning fails as learnable weights multiply.",
+      "mechanism": "Forward values and reverse gradients along arrows; show summed contributions and finite differences.",
+      "exit_artifact": "Gradient-verified small network",
+      "unfamiliar_transfer": "Hand derive and verify a new computation graph.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "training-43",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Gradient-verified small network",
+      "obstacle": "Verified gradients make a trainable model possible; generalization remains separate.",
+      "mechanism": "Actual tiny training loops and changing boundary; batch/epoch, seed, loss, held-out evaluation; image/CNN bridge after pixel/matrix prerequisites.",
+      "exit_artifact": "Trained model with honest metrics and feature-representation insight",
+      "unfamiliar_transfer": "Train a different toy network; compare baseline and counterexample.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "tokens-44",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Trained model with honest metrics and feature-representation insight",
+      "obstacle": "The same system needs to handle customer text rather than only numeric features.",
+      "mechanism": "Show characters/subwords, IDs, lookup vectors and position; compare tokenization boundaries.",
+      "exit_artifact": "Token sequence with embeddings",
+      "unfamiliar_transfer": "Tokenize unfamiliar strings; explain IDs versus vector semantics.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "attention-45",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Token sequence with embeddings",
+      "obstacle": "Each word's interpretation depends on surrounding text.",
+      "mechanism": "Manipulate Q/K/V; score heatmap, scaling, softmax and causal mask, multihead/residual/norm/FFN layering.",
+      "exit_artifact": "Verified attention calculation and transformer block map",
+      "unfamiliar_transfer": "Compute new masked attention and explain weights vs outputs.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "inference-46",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Verified attention calculation and transformer block map",
+      "obstacle": "A language model must generate one token at a time within resource limits.",
+      "mechanism": "Logits/distribution/sampling append; compare temperature, context and KV memory.",
+      "exit_artifact": "Generation and resource budget",
+      "unfamiliar_transfer": "Compute new distribution and estimate memory/latency trade-off.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "ranking-47",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Generation and resource budget",
+      "obstacle": "Generated answers need evidence from manuals, not just model memory.",
+      "mechanism": "Vector geometry, cosine vs dot, exact/approximate retrieval and lexical baseline.",
+      "exit_artifact": "Ranked evidence candidates",
+      "unfamiliar_transfer": "Rank unfamiliar vectors and explain ties/normalization.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "chunking-48",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Ranked evidence candidates",
+      "obstacle": "A long manual must be indexed in pieces without losing relevant context.",
+      "mechanism": "Move chunk boundaries/overlap, trace metadata and ranking; inspect recall/cost.",
+      "exit_artifact": "Versioned evidence index with retrieval evaluation",
+      "unfamiliar_transfer": "Choose chunking for a new document corpus and quantify failures.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "grounding-49",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Versioned evidence index with retrieval evaluation",
+      "obstacle": "A retrieved chunk does not guarantee that the answer actually follows from it.",
+      "mechanism": "Question→evidence→response; distinguish retrieved vs cited support, measure recall and grounded correctness.",
+      "exit_artifact": "Evaluated evidence-backed answers",
+      "unfamiliar_transfer": "Detect an unsupported claim in a new example; propose evaluation.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "agents-50",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Evaluated evidence-backed answers",
+      "obstacle": "A help assistant sometimes needs actions and tool results beyond answering.",
+      "mechanism": "Show plan/request/schema/validation/result state transitions with denied/error path.",
+      "exit_artifact": "Controlled tool workflow and state contract",
+      "unfamiliar_transfer": "Design a novel permissioned tool flow with explicit failure handling.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "mcp-51",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Controlled tool workflow and state contract",
+      "obstacle": "Multiple tool providers need a standard capability and permission boundary.",
+      "mechanism": "Host/client/server message sequence, discovery, request/schema validation and authorization boundary.",
+      "exit_artifact": "Validated MCP interaction design",
+      "unfamiliar_transfer": "Reject a new unauthorized/malformed call; explain roles and security.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "agent-failure-52",
+      "month": 4,
+      "arc": "Evidence-backed customer assistance",
+      "entry_artifact": "Validated MCP interaction design",
+      "obstacle": "Retries can execute the same action twice or overrun a budget.",
+      "mechanism": "Timeline of timeout/backoff, idempotency keys, transient/permanent errors and safe stop.",
+      "exit_artifact": "Recoverable permissioned agent behavior",
+      "unfamiliar_transfer": "Handle new repeated action scenario without duplication.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "http-53",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Recoverable permissioned agent behavior",
+      "obstacle": "The assistant must be accessible through an application interface.",
+      "mechanism": "Trace DNS/client/server/request-response at appropriate abstraction; inspect status/body/contract errors.",
+      "exit_artifact": "API contract for service",
+      "unfamiliar_transfer": "Debug an unrelated API request with stated expected response.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "cache-54",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "API contract for service",
+      "obstacle": "Service requests repeatedly read the same records but may receive stale data.",
+      "mechanism": "Animate cache hit/miss, TTL, eviction and consistency; index trade-offs.",
+      "exit_artifact": "Bounded cache and storage design",
+      "unfamiliar_transfer": "Implement a new LRU and reason about stale state.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "queues-55",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Bounded cache and storage design",
+      "obstacle": "Bursty demand overwhelms synchronous request processing.",
+      "mechanism": "Animate arrivals, workers, backlog, bottlenecks and retries with measured rates.",
+      "exit_artifact": "Capacity/queue design with assumptions",
+      "unfamiliar_transfer": "Estimate backlog for different arrivals/workers and explain failure case.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "deployment-56",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Capacity/queue design with assumptions",
+      "obstacle": "The service must be reproducible beyond the developer's machine.",
+      "mechanism": "Show source→build→versioned artifact→environment→deploy→rollback; verify exact dependencies.",
+      "exit_artifact": "Reproducible deployment package",
+      "unfamiliar_transfer": "Package and rollback unrelated sample under changed config.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "drift-57",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Reproducible deployment package",
+      "obstacle": "Production behavior can change even if code does not.",
+      "mechanism": "Compare distributions, delayed labels, monitored metrics and alert boundaries.",
+      "exit_artifact": "Monitoring plan and drift hypotheses",
+      "unfamiliar_transfer": "Distinguish novel drift and data-quality failures; choose test.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "reliability-58",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Monitoring plan and drift hypotheses",
+      "obstacle": "A monitored service must survive failures and protect access.",
+      "mechanism": "Inject failure in service graph, trace trust boundaries, error budget, recovery and abuse cases.",
+      "exit_artifact": "Reliability and security evidence plan",
+      "unfamiliar_transfer": "Assess unfamiliar failure mode and propose safe verification.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "baseline-59",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Reliability and security evidence plan",
+      "obstacle": "A worked classroom system is not a portfolio claim; select and scope a fresh real problem.",
+      "mechanism": "Map real user/constraints/data/license/metric; compare existing approach and non-AI baseline.",
+      "exit_artifact": "Research-backed project problem and measured baseline",
+      "unfamiliar_transfer": "Defend newly sourced project feasibility and measurement plan.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "experiments-60",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Research-backed project problem and measured baseline",
+      "obstacle": "Baseline alone cannot establish an improvement.",
+      "mechanism": "Compare identical held-out cases, repeat trials, quantify variability and ablations.",
+      "exit_artifact": "Reproducible measured comparison",
+      "unfamiliar_transfer": "Run an unseen hypothesis test or ablation and report negative results honestly.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "testing-docs-61",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Reproducible measured comparison",
+      "obstacle": "Measured results need independent reproducibility.",
+      "mechanism": "Trace data and version provenance, failures, tests and environment handoff.",
+      "exit_artifact": "Reproducible project evidence package",
+      "unfamiliar_transfer": "Have another environment reproduce a result without guessing.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "coding-mock-62",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Reproducible project evidence package",
+      "obstacle": "Interview performance requires solving unfamiliar problems without guided scaffolding.",
+      "mechanism": "Show prompt, blank editor and timed checkpoints; withhold feedback until first attempt.",
+      "exit_artifact": "First-attempt coding/SQL evidence, separately reviewed",
+      "unfamiliar_transfer": "Unseen timed problem set with contract, code, complexity, tests and reasoning.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "system-mock-63",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "First-attempt coding/SQL evidence, separately reviewed",
+      "obstacle": "A coding solution must be defended through model and architecture trade-offs.",
+      "mechanism": "Construct requirement→diagram→trade-off and failure walkthrough; no early solutions.",
+      "exit_artifact": "Independent ML/system reasoning evidence",
+      "unfamiliar_transfer": "Defend a new design or metric choice before feedback.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "revision-64",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Independent ML/system reasoning evidence",
+      "obstacle": "Specific weak or forgotten concepts need targeted practice, not another walkthrough of known answers.",
+      "mechanism": "Show due misconception map, assisted vs unassisted provenance and delayed novel tasks.",
+      "exit_artifact": "Evidence-backed remediation queue",
+      "unfamiliar_transfer": "Retest different problem family after due interval.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "timed-65",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Evidence-backed remediation queue",
+      "obstacle": "Untimed knowledge does not establish speed or consistency.",
+      "mechanism": "Optional timer, held-out set, record first attempt and reflection; distinguish skipped/assisted.",
+      "exit_artifact": "Timed evidence with accuracy and time",
+      "unfamiliar_transfer": "Solve representative fresh mixed set; compare to prior comparable tests.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "project-story-66",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Timed evidence with accuracy and time",
+      "obstacle": "Interviewers need truthful evidence of engineering impact and limits.",
+      "mechanism": "Diagram actual architecture, baseline vs measured result, failures and trade-offs.",
+      "exit_artifact": "Defensible portfolio explanation",
+      "unfamiliar_transfer": "Explain real project to reviewer and answer follow-up without invented claims.",
+      "review_status": "pending-depth-review"
+    },
+    {
+      "id": "applications-67",
+      "month": 5,
+      "arc": "Reliable service and independent portfolio",
+      "entry_artifact": "Defensible portfolio explanation",
+      "obstacle": "Career applications should map role needs to verified skills, not speculative mastery.",
+      "mechanism": "Map skills to assessed and project evidence; identify gaps honestly.",
+      "exit_artifact": "Targeted application and continuing-learning plan",
+      "unfamiliar_transfer": "Tailor a real role application with evidence and identify missing skills.",
+      "review_status": "pending-depth-review"
+    }
+  ],
+  "long_term": [
+    {
+      "id": "modern-cpp",
+      "milestone": 12,
+      "requires": [
+        "dsa-core",
+        "python-engineering"
+      ],
+      "obstacle": "After Python/DSA, contrast object ownership and lifetime in compiled C++; start with RAII and value/reference semantics before GPU.",
+      "mechanism": "Actual debug/profile tools, object-lifetime trace and sanitizer evidence, measure native memory and performance.",
+      "unfamiliar_transfer": "Implement and test an unfamiliar RAII resource; explain copy/move and failure behavior.",
+      "review_status": "planned"
+    },
+    {
+      "id": "advanced-python",
+      "milestone": 12,
+      "requires": [
+        "python-engineering"
+      ],
+      "obstacle": "Extend working Python services with asynchronous IO and concurrency after measuring serial bottlenecks.",
+      "mechanism": "Event loop/task timeline, race/cancellation state, profiling and real CPython tests; distinguish thread/process/async semantics.",
+      "unfamiliar_transfer": "Choose and verify concurrency for an unrelated IO/CPU workload.",
+      "review_status": "planned"
+    },
+    {
+      "id": "deep-learning",
+      "milestone": 12,
+      "requires": [
+        "neural-networks",
+        "llms-transformers"
+      ],
+      "obstacle": "Build from verified gradients and a real CNN/Transformer training path before fine-tuning and serving.",
+      "mechanism": "Tensor shapes/dataflow, convolution/activation maps, autograd, loss/validation curves; actual reproducible experiments and baselines.",
+      "unfamiliar_transfer": "Train and evaluate unfamiliar dataset; compare baseline, ablation and held-out performance.",
+      "review_status": "planned"
+    },
+    {
+      "id": "os-hardware",
+      "milestone": 16,
+      "requires": [
+        "modern-cpp"
+      ],
+      "obstacle": "Explain why native code and inference bottleneck by studying processes, memory and hardware abstractions.",
+      "mechanism": "Actual process/thread, page/cache and CPU/GPU observations vs conceptual diagrams; measure latency, memory and bandwidth.",
+      "unfamiliar_transfer": "Explain a new process/memory bottleneck with evidence.",
+      "review_status": "planned"
+    },
+    {
+      "id": "distributed-systems",
+      "milestone": 16,
+      "requires": [
+        "system-design",
+        "advanced-python"
+      ],
+      "obstacle": "Extend reliable single service and measured concurrency to replicas, partitions and unreliable networks.",
+      "mechanism": "Editable topology and event timeline, real fault injection and consistency checks; latency/error budgets.",
+      "unfamiliar_transfer": "Design/test recovery for unfamiliar partial failure; defend trade-offs.",
+      "review_status": "planned"
+    },
+    {
+      "id": "gpu-programming",
+      "milestone": 16,
+      "requires": [
+        "modern-cpp",
+        "os-hardware",
+        "linear-algebra"
+      ],
+      "obstacle": "Only after C++, OS and linear algebra, compare data-parallel and serial execution.",
+      "mechanism": "Thread/block, memory coalescing and kernel timeline; actual CUDA/Triton benchmarks with CPU fallback and no GPU claim on phones.",
+      "unfamiliar_transfer": "Write or adapt unfamiliar kernel, verify parity and throughput, explain limits.",
+      "review_status": "planned"
+    },
+    {
+      "id": "numerical-computing",
+      "milestone": 16,
+      "requires": [
+        "modern-cpp",
+        "calculus-optimization",
+        "os-hardware"
+      ],
+      "obstacle": "After arithmetic/gradient/native fundamentals, evaluate floating point and numerical stability under optimization.",
+      "mechanism": "Visual cancellation, condition number, convergence and approximation; compare measured accuracy/time/memory.",
+      "unfamiliar_transfer": "Choose method for a new poorly conditioned problem; report error bounds.",
+      "review_status": "planned"
+    },
+    {
+      "id": "inference-optimization",
+      "milestone": 16,
+      "requires": [
+        "deep-learning",
+        "gpu-programming",
+        "numerical-computing",
+        "distributed-systems",
+        "mlops"
+      ],
+      "obstacle": "Combine training, serving, GPU, numeric and distributed prerequisites to optimize inference under constraints.",
+      "mechanism": "KV memory, batching, quantization and scheduling; benchmark p50/p95, throughput, cost and accuracy parity under controlled workload.",
+      "unfamiliar_transfer": "Reproduce and improve an unfamiliar bottleneck under stated resource budget.",
+      "review_status": "planned"
+    },
+    {
+      "id": "specialization",
+      "milestone": 24,
+      "requires": [
+        "inference-optimization",
+        "ai-security-eval",
+        "project-engineering"
+      ],
+      "obstacle": "Choose specialization after evidence at month 16, not assumed preference or hype.",
+      "mechanism": "Research reproduction or reviewed OSS contribution with baseline, ablations, negative results and reproducibility.",
+      "unfamiliar_transfer": "Independent artifact and defensible technical review; identify what remains unknown.",
+      "review_status": "planned"
+    }
+  ],
+  "contract": {
+    "scope": "Per released concept, not just one group representative. Every first-pass group retains scope, pending content remains labeled.",
+    "must_provide": [
+      "actual obstacle and prerequisite bridge",
+      "observable input or action → state change → result and causal explanation",
+      "counterexample or boundary",
+      "actual execution or clearly labeled model",
+      "unfamiliar transfer task with assistance and first-attempt provenance",
+      "delayed concept-level review; separate private reviewed evidence",
+      "rendered desktop/mobile evidence including changed states, not only default layout",
+      "source/version/license provenance if using external libraries"
+    ],
+    "release_states": [
+      "planned",
+      "authored",
+      "engineering_checked",
+      "rendered_reviewed",
+      "mentor_reviewed",
+      "physical_device_checked",
+      "learner_accepted",
+      "deployed"
+    ],
+    "warning": "States are distinct dimensions; no test count, reference solution, self-report or screenshot automatically confers independent mastery or educational acceptance."
+  }
+}

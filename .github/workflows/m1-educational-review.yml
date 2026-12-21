@@ -1,7 +1,7 @@
 name: Whole M1 educational review candidate
 on:
   push:
-    branches: [cp012-m1-visual-review]
+    branches: [cp012-m1-visual-review, 'cp013-*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,17 +10,49 @@ concurrency:
   group: m1-educational-review-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  review:
+  scope:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: scope
+        name: Classify changed paths (default to full review)
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python scripts/cp013-ci-scope.py >> "$GITHUB_OUTPUT"
+  docs-check:
+    needs: scope
+    if: needs.scope.outputs.mode == 'docs'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check documentation-only changes (no candidate artifact)
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: git diff --check "$BEFORE" "$GITHUB_SHA" --
+  review:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: .github/locks/m1-browser/package-lock.json
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/locks/manim-py312-linux.txt
       - name: Verify frozen release runtime without rebuilding or downgrading
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,20 +60,44 @@ jobs:
           gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17390165877/zip" > /tmp/cp010f.zip
           python scripts/prepare-m1-visual-review.py /tmp/cp010f.zip
           python -m zipfile -e /tmp/cp010f.zip /tmp/learning-cp010f
-      - name: Render original binary carry animation
+      - name: Calculate exact Manim source and environment key
+        id: manim
         run: |
           sudo apt-get update
-          sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg pkg-config fonts-dejavu-core
-          python -m pip install 'manim==0.19.0'
-          manim -qm --disable_caching --media_dir /tmp/cp012-manim --output_file binary-carry.mp4 experiments/cp012-visuals/binary_carry.py BinaryCarryReview
-          mkdir -p experiments/cp012-visuals/rendered
-          find /tmp/cp012-manim -name binary-carry.mp4 -type f -exec cp {} experiments/cp012-visuals/rendered/binary-carry.mp4 \;
-          python scripts/record-m1-carry-render.py
+          key="$(python scripts/cp013-manim-cache.py key)"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore exact verified render candidate
+        id: carry-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            experiments/cp012-visuals/rendered/binary-carry.mp4
+            experiments/cp012-visuals/rendered/carry-manifest.json
+          key: m1-carry-v1-${{ steps.manim.outputs.key }}
+      - name: Verify cached bytes or render from locked inputs
+        env:
+          RENDER_KEY: ${{ steps.manim.outputs.key }}
+          EXACT_HIT: ${{ steps.carry-cache.outputs.cache-hit }}
+        run: |
+          python tests/cp013-manim-cache.test.py
+          if [[ "$EXACT_HIT" != true ]] || ! python scripts/cp013-manim-cache.py verify "$RENDER_KEY"; then
+            python scripts/cp013-manim-cache.py render "$RENDER_KEY"
+          fi
+          python scripts/cp013-manim-cache.py verify "$RENDER_KEY"
           mkdir -p /tmp/cp012-evidence
           ffmpeg -v error -i experiments/cp012-visuals/rendered/binary-carry.mp4 -vf 'fps=1,scale=320:180,tile=3x5' -frames:v 1 /tmp/cp012-evidence/binary-carry-contact.png
+      - name: Save exact render and integrity manifest
+        if: steps.carry-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            experiments/cp012-visuals/rendered/binary-carry.mp4
+            experiments/cp012-visuals/rendered/carry-manifest.json
+          key: m1-carry-v1-${{ steps.manim.outputs.key }}
       - name: Prepare exact visual libraries and standard browser
         run: |
-          npm install --no-save --ignore-scripts playwright@1.57.0 jsxgraph@1.14.3 cytoscape@3.35.1
+          npm ci --ignore-scripts --prefix .github/locks/m1-browser
+          ln -s .github/locks/m1-browser/node_modules node_modules
           npx playwright install --with-deps chromium
           mkdir -p experiments/cp012-visuals/vendor
           cp node_modules/jsxgraph/distrib/jsxgraphcore.js node_modules/jsxgraph/distrib/jsxgraph.css experiments/cp012-visuals/vendor/
@@ -64,6 +120,10 @@ jobs:
           node tests/m1-transfer-browser.mjs
           node tests/m1-visual-review-browser.mjs
           node tests/m1-visual-geometry-browser.mjs
+          node tests/m1-retention-browser.mjs
+          CP013_VISUAL_DIR=/tmp/cp012-evidence/continuity node tests/cp013-checkout-continuity-browser.mjs
+          M1_SEMANTIC_DIR=/tmp/cp012-evidence/semantic node tests/m1-semantic-audit-browser.mjs
+      # M2 browser requires a separate M2-enabled exact-runtime build. Native M2 engine tests run above.
       - name: Walk every M1 discovery scene and trace at five widths
         run: |
           for width in 320 360 390 430 1280; do
@@ -71,6 +131,8 @@ jobs:
           done
       - name: Record exact candidate assets, original runtime provenance and review evidence
         run: |
+          node scripts/check-educational-review.mjs --inventory M1 > /tmp/cp012-evidence/educational-admission-template.json
+          cp curriculum/educational-quality-spine.json curriculum/m1-rendered-scene-map.json /tmp/cp012-evidence/
           python - <<'PY'
           import hashlib,json,os,pathlib
           out=pathlib.Path("dist-m1-candidate")

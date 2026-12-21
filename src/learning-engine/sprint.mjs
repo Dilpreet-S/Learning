@@ -113,7 +113,7 @@ export function sprintSchedule(attempts){
 }
 export function sprintWarmup(events,at=Date.now()){
  const p=sprintProgress(events),today=sprintDay(at),used=new Set(p.attempts.filter(a=>a.mode==="review"&&sprintDay(a.at)===today).map(a=>a.q));
- const left=Math.max(0,SPRINT_REVIEW_CAP-used.size-(typeof depthReviewUsed==="function"?depthReviewUsed(events,at):0));
+ const left=Math.max(0,SPRINT_REVIEW_CAP-used.size-(typeof depthReviewUsed==="function"?depthReviewUsed(events,at):0)-(typeof m1RetentionReviewUsed==="function"?m1RetentionReviewUsed(events,at):0));
  return [...sprintSchedule(p.attempts).values()].filter(x=>x.dueAt<=at&&!used.has(x.q)).sort((a,b)=>Number(b.weak)-Number(a.weak)||a.dueAt-b.dueAt||a.q.localeCompare(b.q)).slice(0,left).map(x=>SPRINT_QUESTIONS.find(q=>q.id===x.q));
 }
 export function sprintBooster(events,at=Date.now()){

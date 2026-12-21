@@ -1,0 +1,1447 @@
+{
+  "base": "c5d4bf6004c1b45c9d004d5a84aa934bf8d480a2",
+  "concepts": [
+    {
+      "id": "computation-01.goal",
+      "group": "computation-01",
+      "scenes": [
+        {
+          "kind": "checkout:goal",
+          "source": "src/classroom/checkout-ui.mjs"
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "computation-01.contract",
+      "group": "computation-01",
+      "scenes": [
+        {
+          "kind": "checkout:contract",
+          "source": "src/classroom/checkout-ui.mjs"
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "execution-02.statement",
+      "group": "execution-02",
+      "scenes": [
+        {
+          "kind": "checkout:trace",
+          "source": "src/classroom/checkout-ui.mjs"
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "execution-02.machine",
+      "group": "execution-02",
+      "scenes": [
+        {
+          "kind": "checkout:machine",
+          "source": "src/classroom/checkout-ui.mjs"
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "representation-03.number",
+      "group": "representation-03",
+      "scenes": [
+        {
+          "kind": "tally",
+          "index": 0,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Before the scanner",
+          "authoredExplanation": "Imagine counting five groceries without numerals. Make one mark per item. A mark represents an object, but it is not the object."
+        },
+        {
+          "kind": "decimal",
+          "index": 1,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Why group objects?",
+          "authoredExplanation": "Twenty-three marks are awkward. Bundle ten at a time. Two bundles and three loose objects become 23."
+        },
+        {
+          "kind": "group",
+          "index": 2,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "What if we group in twos?",
+          "authoredExplanation": "Five objects become two pairs and one leftover. Combine the two pairs into one group of four. Keep grouping by two."
+        },
+        {
+          "kind": "place",
+          "index": 3,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "A position has a value",
+          "authoredExplanation": "From right to left, each place holds groups twice as large: one, two, four, eight. A 1 means use that group; a 0 means none."
+        },
+        {
+          "kind": "carry",
+          "index": 4,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Counting and carrying",
+          "authoredExplanation": "After using the available digit 1, adding one makes a pair. Carry it into the next position, just as 9 + 1 carries in decimal."
+        },
+        {
+          "kind": "patterns",
+          "index": 5,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Why possibilities double",
+          "authoredExplanation": "Each new position can be 0 or 1. Every old pattern now has two versions. This is why n bits give 2 to the power n possible patterns."
+        },
+        {
+          "kind": "signal",
+          "index": 6,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "From switches to bits",
+          "authoredExplanation": "Digital circuits distinguish two ranges of signals, interpreted as 0 and 1. A bit is one binary digit. A switch is a helpful model, not a literal description of every circuit."
+        },
+        {
+          "kind": "width",
+          "index": 7,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Why eight bits?",
+          "authoredExplanation": "Five or seven bits work too. ASCII historically used seven; the 1964 IBM System/360 helped establish the eight-bit byte. 16, 32 and 64 bits are common widths, not mathematical necessities."
+        },
+        {
+          "kind": "signed",
+          "index": 11,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "A signed value needs a convention",
+          "authoredExplanation": "The same four bits can mean different numbers. Unsigned 1111 means 15. In four-bit two's complement, the left position contributes −8 instead of +8, so 1111 means −1. Python integers are not restricted to four bits."
+        },
+        {
+          "kind": "bigint",
+          "index": 12,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Python integers can grow",
+          "authoredExplanation": "An unsigned byte holds 0 through 255. Python int can represent 256 and much larger integers; it is limited by available resources rather than an eight-bit storage width."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "representation-03.text",
+      "group": "representation-03",
+      "scenes": [
+        {
+          "kind": "encoding",
+          "index": 8,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "How a symbol gets a number",
+          "authoredExplanation": "A checkout message contains the character '3'. Computers need a shared agreement to encode it. ASCII assigns the character '3' code 51; this is not the numeric value three."
+        },
+        {
+          "kind": "unicode",
+          "index": 9,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Characters are not always one byte",
+          "authoredExplanation": "Unicode assigns code points to characters. UTF-8 translates code points into byte sequences. ASCII characters use the same single byte in UTF-8, but other characters can need more."
+        },
+        {
+          "kind": "python",
+          "index": 10,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Back to Python",
+          "authoredExplanation": "The price arrived as text: '3' and '5'. Python treats quoted values as strings. Addition joins two strings but adds two integers. Convert valid numeric text before adding."
+        },
+        {
+          "kind": "identifier",
+          "index": 14,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "An identifier is not a quantity",
+          "authoredExplanation": "Product code '003' must retain its leading zeros. Converting it to int produces 3, losing the original formatting. Use a string for labels and an integer for a numeric quantity."
+        },
+        {
+          "kind": "escape",
+          "index": 15,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "Escape sequences and types",
+          "authoredExplanation": "A backslash followed by n inside an ordinary string literal represents a newline. A raw string preserves those characters. type describes the object; repr shows a representation that exposes invisible characters."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "representation-03.precision",
+      "group": "representation-03",
+      "scenes": [
+        {
+          "kind": "float",
+          "index": 13,
+          "source": "src/learning-engine/representation.mjs",
+          "title": "When a decimal becomes approximate",
+          "authoredExplanation": "Many finite decimal fractions have repeating binary representations. A float stores an approximation. That is why 0.1 + 0.2 may not equal 0.3 exactly. Integer cents avoid this particular rounding issue."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "variables-04.bind",
+      "group": "variables-04",
+      "scenes": [
+        {
+          "kind": "reuse",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Why use names?",
+          "authoredExplanation": "The scanner has decoded the price. Now the register needs the same price for both receipt and total. Give the value one name so a changed price reaches both uses."
+        },
+        {
+          "kind": "bind",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Names and objects",
+          "authoredExplanation": "In Python, a name refers to an object. The integer object has a type and value. The name is not the number itself."
+        },
+        {
+          "kind": "alias",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Remember the old price",
+          "authoredExplanation": "Assigning old_price = price makes both names refer to the current integer. It does not create a live formula linking the names."
+        },
+        {
+          "kind": "types",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Names can refer to different types",
+          "authoredExplanation": "A name can be rebound to text, even if it previously referred to a number. Python checks the operation using the actual type at runtime."
+        },
+        {
+          "kind": "p-identifier",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Names follow rules",
+          "authoredExplanation": "A name such as unit_price can contain letters, underscores and digits after its first character. A digit cannot start an identifier; Python keywords are reserved. Names are case-sensitive."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "variables-04.state",
+      "group": "variables-04",
+      "scenes": [
+        {
+          "kind": "assign",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Evaluate first, then assign",
+          "authoredExplanation": "When the price changes, Python reads price, adds 2, then binds price to the resulting integer. The old name remains bound to its earlier value."
+        },
+        {
+          "kind": "augmented",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Update shorthand",
+          "authoredExplanation": "For an integer, price += 2 has the same resulting value as price = price + 2. Mutable objects can behave differently; we will explore that later."
+        },
+        {
+          "kind": "p-unpack",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Unpack before rebinding",
+          "authoredExplanation": "A pair of values can be assigned to two names at once. Python evaluates the right side before assigning the targets, so exchanging two names does not lose the original values."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "operators-05.arithmetic",
+      "group": "operators-05",
+      "scenes": [
+        {
+          "kind": "multiply",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A price is not a rule",
+          "authoredExplanation": "The next customer buys two identical items. The scanner supplies one unit price. The quantity tells us how many times to use it, so multiply the unit price by the quantity, not add them."
+        },
+        {
+          "kind": "groups",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Whole packs and leftovers",
+          "authoredExplanation": "A shopper buys loose items in packs of four. Arrange the items into full groups and a leftover group. Whole packs and leftovers answer different questions."
+        },
+        {
+          "kind": "divide",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Three kinds of division",
+          "authoredExplanation": "/ gives a quotient, // gives the floor quotient, and % gives the remainder. For positive counts, the last two reconstruct the original count."
+        },
+        {
+          "kind": "precedence",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Order matters",
+          "authoredExplanation": "The checkout charges 2 cents plus three items at four cents each. Multiplication happens before addition, unless parentheses change the grouping."
+        },
+        {
+          "kind": "negative",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Negative values are different",
+          "authoredExplanation": "A credit can be negative. Floor division rounds down on the number line, not toward zero. The remainder still reconstructs the original value."
+        },
+        {
+          "kind": "p-subtract",
+          "index": 8,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Subtract a refund",
+          "authoredExplanation": "A refund reduces a total. Subtraction answers how much remains, rather than how much was added. The sign of the result distinguishes a positive balance from a credit."
+        },
+        {
+          "kind": "p-ceil",
+          "index": 9,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Count partial packages",
+          "authoredExplanation": "Full boxes are not the same as boxes needed. If a remainder exists, allocate one more box. For nonnegative counts and positive capacity, ceiling division is (n + capacity - 1) // capacity."
+        },
+        {
+          "kind": "p-divzero",
+          "index": 10,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Division needs a nonzero divisor",
+          "authoredExplanation": "Dividing a total by the item count gives a per-item average only when the count is nonzero. An empty basket has total zero, but no defined average. Python raises ZeroDivisionError for division by zero."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "operators-05.format",
+      "group": "operators-05",
+      "scenes": [
+        {
+          "kind": "format",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Format the receipt",
+          "authoredExplanation": "Formatting controls how a value looks, not the underlying value. An f-string inserts an evaluated expression into text."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "operators-05.math",
+      "group": "operators-05",
+      "scenes": [
+        {
+          "kind": "percentage",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Powers, percentages and ratios",
+          "authoredExplanation": "Repeated multiplication gives powers. A 25% discount means 25 per 100, or one quarter. Compute the part from the whole, keeping units explicit."
+        },
+        {
+          "kind": "precision",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Exact cents versus approximate floats",
+          "authoredExplanation": "Binary floating-point cannot exactly represent many decimal fractions. Use integer cents where possible, or Decimal with an explicit rounding policy when appropriate."
+        },
+        {
+          "kind": "w-map",
+          "index": 11,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A mathematical rule maps input to output",
+          "authoredExplanation": "A function in mathematics maps each allowed input to one output. For a unit price of 3, cost = 3 × quantity. A zero quantity maps to zero. Changing the input changes the output according to the same rule."
+        },
+        {
+          "kind": "w-round",
+          "index": 12,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Choose an explicit rounding policy",
+          "authoredExplanation": "Decimal represents finite decimal inputs exactly when constructed from text. A rounding rule is still needed when choosing a fixed number of decimal places. Half-even and half-up can differ at ties; neither is a universal business rule."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "boolean-06.compare",
+      "group": "boolean-06",
+      "scenes": [
+        {
+          "kind": "compare",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A question with two answers",
+          "authoredExplanation": "The total is correct. The store now has a promotion: at least 5 items. The register must decide whether the threshold is reached; the comparison returns True or False, not a receipt."
+        },
+        {
+          "kind": "p-comparisons",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Compare in every direction",
+          "authoredExplanation": "Equality and inequality ask whether values match. Less than and greater than compare order; adding equality includes the boundary. A chained comparison checks both sides of a range."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "boolean-06.logic",
+      "group": "boolean-06",
+      "scenes": [
+        {
+          "kind": "and",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Both requirements",
+          "authoredExplanation": "A coupon requires at least 5 items AND a valid membership. Change either input to see why one requirement alone is insufficient."
+        },
+        {
+          "kind": "or",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Either requirement",
+          "authoredExplanation": "Some promotions accept membership OR a coupon code. One true requirement is enough, including when both are true."
+        },
+        {
+          "kind": "not",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Reverse a condition",
+          "authoredExplanation": "NOT reverses a truth value. If a coupon has expired, not expired is False. It does not change the coupon itself."
+        },
+        {
+          "kind": "short",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Stop when the answer is known",
+          "authoredExplanation": "If the left side of and is false, the right side cannot change the result. Python skips evaluating it. or skips the right side when the left side is truthy."
+        },
+        {
+          "kind": "truth",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Truthiness and selected operands",
+          "authoredExplanation": "Zero and empty strings are falsey; nonzero numbers and nonempty strings are truthy. and/or return one operand. bool converts truthiness to True or False."
+        },
+        {
+          "kind": "p-truthtable",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Derive the truth table",
+          "authoredExplanation": "Two Boolean inputs have four possible combinations. AND needs both; OR needs either. NOT reverses its input. Use the full table to check a rule, including cases that are easy to overlook."
+        },
+        {
+          "kind": "p-membership",
+          "index": 8,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Membership is another question",
+          "authoredExplanation": "The in operator asks whether a value occurs in a collection or a substring occurs in text. It is not a numerical comparison. not in reverses the membership result."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "conditions-07.branch",
+      "group": "conditions-07",
+      "scenes": [
+        {
+          "kind": "branch",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A Boolean is not an action",
+          "authoredExplanation": "The promotion comparison returned a Boolean. Now the cashier must take one path: print a discount if eligible, otherwise print regular price. That choice is control flow."
+        },
+        {
+          "kind": "ifelse",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "One path, not both",
+          "authoredExplanation": "if executes its indented block only when the condition is true. else executes the alternative when false. Both paths rejoin after the conditional."
+        },
+        {
+          "kind": "boundary",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Exact boundaries",
+          "authoredExplanation": "A minimum of five includes five. Compare >= and > using the same input to see how a single character changes the selected path."
+        },
+        {
+          "kind": "elif",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "More than two cases",
+          "authoredExplanation": "For 10 or more items use a larger discount; for 5 or more use a smaller one; otherwise use none. elif is checked only if the earlier condition was false."
+        },
+        {
+          "kind": "independent",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Independent versus exclusive decisions",
+          "authoredExplanation": "Two separate if statements may both run. An if/elif chain selects at most one. Choose based on whether the rules are meant to accumulate or exclude one another."
+        },
+        {
+          "kind": "indent",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Indentation and nesting",
+          "authoredExplanation": "Indented statements belong to a block. An unindented print runs after the branch. A nested if asks a second question only inside the selected outer path."
+        },
+        {
+          "kind": "p-guard",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Guard an unsafe calculation",
+          "authoredExplanation": "Check a prerequisite before doing a calculation that could fail. For an empty basket, report that an average is unavailable rather than dividing by zero. The branch controls whether division executes."
+        },
+        {
+          "kind": "p-conditional",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Choose one value",
+          "authoredExplanation": "Sometimes the two paths differ only in the value they produce. Python's conditional expression chooses one value: value_if_true if condition else value_if_false. Only the selected expression is evaluated."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "collections-09.sequence",
+      "group": "collections-09",
+      "scenes": [
+        {
+          "kind": "index",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Positions in a basket",
+          "authoredExplanation": "The shopper's variable-size basket has become a receipt. We need to find one stored price without scanning again. Each ordered slot has a zero-based index, not the price itself."
+        },
+        {
+          "kind": "bounds",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Count and access",
+          "authoredExplanation": "len gives the number of items, not the final index. For three items, indices 0, 1, 2 are valid. Trying index 3 raises IndexError."
+        },
+        {
+          "kind": "negative-index",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Count from the other end",
+          "authoredExplanation": "Negative indices count backwards from the end. -1 is last, -2 is second last. Empty sequences still have no valid index."
+        },
+        {
+          "kind": "slice",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Take a slice",
+          "authoredExplanation": "A slice selects a sequence of positions from start up to, but not including, stop. A list slice makes a new outer list."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "loops-08.for",
+      "group": "loops-08",
+      "scenes": [
+        {
+          "kind": "basket",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A new shopper arrives",
+          "authoredExplanation": "The checkout handled two items before. This shopper has a different basket. Find an item by its position before we teach the scanner to visit them all."
+        },
+        {
+          "kind": "visit",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Scan one item, then the next",
+          "authoredExplanation": "Scan each grocery once. The loop variable price receives that grocery’s price, not its position. Each visit is an iteration."
+        },
+        {
+          "kind": "accumulate",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Build the receipt one scan at a time",
+          "authoredExplanation": "The register starts at $0. Each scan adds the price to what was already charged. This running total is an accumulator."
+        },
+        {
+          "kind": "empty",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A shopper changes their mind",
+          "authoredExplanation": "With no groceries to scan, the scanner never runs the loop body. The register still prints its initial total of zero."
+        },
+        {
+          "kind": "reset",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "The register loses the earlier scans",
+          "authoredExplanation": "Try a register that resets to $0 before every scan. Watch earlier charges disappear. Then repair the rule."
+        },
+        {
+          "kind": "filter",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "The cashier counts qualifying items",
+          "authoredExplanation": "The receipt needs a count of groceries priced at least $4. Add one when the condition is true, not the price."
+        },
+        {
+          "kind": "range",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Generate positions with range",
+          "authoredExplanation": "range(3) supplies 0, 1, 2. The stopping value is excluded. Use it when you need positions or a known number of repetitions."
+        },
+        {
+          "kind": "stop",
+          "index": 8,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Skip or stop a loop",
+          "authoredExplanation": "continue skips the remaining body for this iteration. break leaves the nearest loop entirely. Use them only when the problem calls for skipping or stopping."
+        },
+        {
+          "kind": "c-range",
+          "index": 9,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Choose the direction and step",
+          "authoredExplanation": "range(start, stop, step) includes the start and excludes the stop. Positive steps move upward; negative steps move downward. A step of zero is invalid."
+        },
+        {
+          "kind": "c-nested",
+          "index": 10,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Repeat inside a repetition",
+          "authoredExplanation": "Each row of a receipt grid contains two items. The inner loop runs for every outer iteration, so three rows of two items require six visits. Trace the row and column separately."
+        },
+        {
+          "kind": "c-enumerate",
+          "index": 11,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Keep the item and its position",
+          "authoredExplanation": "enumerate supplies an index and value together. Use the index when the receipt needs line numbers, and the value when it needs a price."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "loops-08.while",
+      "group": "loops-08",
+      "scenes": [
+        {
+          "kind": "while",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Repeat while a condition holds",
+          "authoredExplanation": "A while loop checks its condition before running its body. In a stock countdown, reducing stock brings the condition closer to false. Without progress it may never stop."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "collections-09.list",
+      "group": "collections-09",
+      "scenes": [
+        {
+          "kind": "list-edit",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Edit a list",
+          "authoredExplanation": "Lists are mutable: change an item at an index, append an item at the end, or pop an item. The object can retain its identity while contents change."
+        },
+        {
+          "kind": "c-slice",
+          "index": 9,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Slices can skip or reverse",
+          "authoredExplanation": "The third slice argument is a step. Positive steps move forward; a negative step moves backward. Missing bounds follow the direction of the step. Slicing clips bounds rather than raising IndexError."
+        },
+        {
+          "kind": "c-edit",
+          "index": 10,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Append, extend, insert or remove",
+          "authoredExplanation": "append adds one object, extend visits an iterable and adds its elements, insert places an item at an index, and remove deletes the first matching value. These methods mutate the list and return None."
+        },
+        {
+          "kind": "c-comp",
+          "index": 11,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Build a new list from a rule",
+          "authoredExplanation": "A comprehension combines iteration, an optional filter and a result expression. Read it as: for each price, if it qualifies, compute the new value. It creates a new outer list."
+        },
+        {
+          "kind": "c-zip",
+          "index": 12,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Pair related sequences",
+          "authoredExplanation": "zip pairs corresponding elements, stopping at the shortest input by default. A missing quantity is not automatically zero. Check equal lengths when every item must have a partner."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "collections-09.tuple",
+      "group": "collections-09",
+      "scenes": [
+        {
+          "kind": "tuple",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Fixed records with tuples",
+          "authoredExplanation": "A product record can hold a code and price as a tuple. A tuple does not support assigning to its slots; a mutable object inside a tuple can still change."
+        },
+        {
+          "kind": "c-tuple",
+          "index": 17,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "An immutable tuple can refer to a mutable list",
+          "authoredExplanation": "A tuple cannot have one of its slots reassigned. If a slot refers to a list, that list can still be mutated. Container immutability is not recursive immutability."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "collections-09.map",
+      "group": "collections-09",
+      "scenes": [
+        {
+          "kind": "dict",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Look up by key",
+          "authoredExplanation": "A dictionary associates a key with a value. A product code identifies a price. Unlike a list, we look up by key rather than numeric position."
+        },
+        {
+          "kind": "set",
+          "index": 8,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Remove duplicates with a set",
+          "authoredExplanation": "A set stores distinct elements. Repeated product codes count once when we need the number of distinct products. Set order is not a positional guarantee."
+        },
+        {
+          "kind": "c-dict",
+          "index": 13,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Missing keys and updates",
+          "authoredExplanation": "A dictionary maps distinct keys to values. Assigning an existing key updates its value; assigning a new key inserts an entry. get can provide a default without inserting a key."
+        },
+        {
+          "kind": "c-hash",
+          "index": 14,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Keys must be hashable",
+          "authoredExplanation": "Dictionary keys and set elements must be hashable. Strings and tuples of hashable elements can be keys; lists cannot. Iterate over items to obtain each key and its value together."
+        },
+        {
+          "kind": "c-set",
+          "index": 15,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Compare groups with sets",
+          "authoredExplanation": "Union combines distinct members, intersection retains common members and difference retains members of the first set absent from the second. These operations answer different questions."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "collections-09.text",
+      "group": "collections-09",
+      "scenes": [
+        {
+          "kind": "text-index",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Text is a sequence too",
+          "authoredExplanation": "A string can be indexed and sliced just like a sequence. Unlike a list, its individual elements cannot be reassigned."
+        },
+        {
+          "kind": "c-text",
+          "index": 16,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Split, clean and reassemble text",
+          "authoredExplanation": "strip removes leading and trailing whitespace. split separates text into parts using a separator. join builds a new string from strings; the original string is unchanged."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "references-10.identity",
+      "group": "references-10",
+      "scenes": [
+        {
+          "kind": "shared",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Two labels, one basket",
+          "authoredExplanation": "The receipt is paid, but the engineer wants to test one more item. Assigning work = raw gives a second name to the live basket. Both refer to the same list; no copy was created."
+        },
+        {
+          "kind": "mutate",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Mutation versus reassignment",
+          "authoredExplanation": "append changes the existing list; assigning a new list changes the name's binding. Compare the consequences for the original basket."
+        },
+        {
+          "kind": "identity",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Equal does not mean identical",
+          "authoredExplanation": "Two separate lists can contain equal values. == compares contents here; is checks whether the objects are the same."
+        },
+        {
+          "kind": "none",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Methods can return None",
+          "authoredExplanation": "append mutates the list and returns None. Assigning its result back to the name loses that name's reference to the list. Keep the append call as a statement."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "references-10.copy",
+      "group": "references-10",
+      "scenes": [
+        {
+          "kind": "copy",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Make a separate outer list",
+          "authoredExplanation": "Use .copy() before adding a test item. The two list objects are now different, even though they initially contain the same values."
+        },
+        {
+          "kind": "nested",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A basket with nested groups",
+          "authoredExplanation": "A list can contain other lists. The outer list stores references to the inner objects. A shallow copy still refers to the same inner groups."
+        },
+        {
+          "kind": "deep",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Shallow versus deep copying",
+          "authoredExplanation": "When you modify a shared inner list, both outer containers see the change. deepcopy can copy the nested lists too, so this particular edit stays isolated."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "functions-11.call",
+      "group": "functions-11",
+      "scenes": [
+        {
+          "kind": "f-define",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "One recipe, many calls",
+          "authoredExplanation": "The engineer needs the same fee rule for every new receipt. Define one named function rather than duplicating code. def binds the function; only a call runs its body."
+        },
+        {
+          "kind": "f-return",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Return is not print",
+          "authoredExplanation": "return sends a value back to the caller. print displays something and returns None. A function with no explicit return also returns None."
+        },
+        {
+          "kind": "w-frames",
+          "index": 19,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Every call has its own local state",
+          "authoredExplanation": "Two calls to the same function bind separate local names. The second call does not inherit the first call's local variable. Observe actual call and return events rather than assuming a physical stack layout."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "functions-11.bind",
+      "group": "functions-11",
+      "scenes": [
+        {
+          "kind": "f-bind",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Arguments and parameters",
+          "authoredExplanation": "An argument is supplied by the caller; a parameter is the local name that receives it. The same function can receive different arguments."
+        },
+        {
+          "kind": "f-keyword",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Match arguments to slots",
+          "authoredExplanation": "Positional arguments fill slots in order. Keyword arguments name the slots. Missing required or duplicate arguments raise TypeError."
+        },
+        {
+          "kind": "f-default",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A default value",
+          "authoredExplanation": "A parameter can have a default for calls that omit it. A default expression is evaluated when def executes, not on every call."
+        },
+        {
+          "kind": "f-mutable",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "The mutable default trap",
+          "authoredExplanation": "A default list is one shared object across calls. Mutating it can leak state into later calls. Use None and create a new list inside when fresh state is intended."
+        },
+        {
+          "kind": "f-args",
+          "index": 8,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Variable argument counts",
+          "authoredExplanation": "*args gathers extra positional arguments into a tuple; **kwargs gathers extra keyword arguments into a dictionary. A bare * makes following parameters keyword-only; / marks preceding parameters positional-only."
+        },
+        {
+          "kind": "w-arg-errors",
+          "index": 14,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "When a call cannot bind its arguments",
+          "authoredExplanation": "A required parameter needs exactly one argument. Missing, duplicate or unexpected arguments raise TypeError before the function body runs. Compare the parameter slots."
+        },
+        {
+          "kind": "w-param-kinds",
+          "index": 15,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Separate positional-only and keyword-only slots",
+          "authoredExplanation": "The slash marks earlier parameters as positional-only; a bare star makes later parameters keyword-only. Other parameters can use either style. This is a function interface rule, not a mathematical operation."
+        },
+        {
+          "kind": "w-unpack-call",
+          "index": 16,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Expand a collection into a call",
+          "authoredExplanation": "A star at the call site expands an iterable into positional arguments. Two stars expand a mapping with string keys into keyword arguments. At the definition site, stars gather arguments instead."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "functions-11.scope",
+      "group": "functions-11",
+      "scenes": [
+        {
+          "kind": "f-scope",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Local and global names",
+          "authoredExplanation": "A local parameter can have the same name as a global without changing that global. Each call has its own local binding."
+        },
+        {
+          "kind": "f-closure",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Enclosing scope and closures",
+          "authoredExplanation": "A nested function can refer to a name in its enclosing function. Returning the inner function retains access to that binding even after the outer call ends."
+        },
+        {
+          "kind": "w-legb",
+          "index": 17,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Find a name through the scope chain",
+          "authoredExplanation": "For ordinary function code, name lookup searches local, enclosing function scopes, global module scope and then built-ins. A found binding stops the search. The chain is lexical, not the order in which callers happened to run."
+        },
+        {
+          "kind": "w-scope-write",
+          "index": 18,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Reading and assigning are different",
+          "authoredExplanation": "Assignment inside a function normally makes that name local throughout the function. Reading it before it has a local value raises UnboundLocalError. global and nonlocal explicitly target a module or enclosing binding."
+        },
+        {
+          "kind": "w-late",
+          "index": 20,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Closures look up bindings when called",
+          "authoredExplanation": "A closure retains a binding, not necessarily a snapshot of its earlier value. Functions created in a loop may share the same binding. A default argument can capture the current value at definition time."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "functions-11.contract",
+      "group": "functions-11",
+      "scenes": [
+        {
+          "kind": "f-pure",
+          "index": 9,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Side effects and contracts",
+          "authoredExplanation": "A function can change a shared list or return a fresh result. Choose an explicit contract. A pure calculation need not change its inputs or print anything."
+        },
+        {
+          "kind": "f-guard",
+          "index": 10,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Guard and return multiple values",
+          "authoredExplanation": "An early return ends the call immediately. A comma-separated return creates a tuple that the caller can unpack into names."
+        },
+        {
+          "kind": "f-contract",
+          "index": 13,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Document the contract",
+          "authoredExplanation": "A docstring describes behavior. An annotation states the intended type; it does not automatically validate inputs. Tests check whether the implementation meets its contract."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "functions-11.higher",
+      "group": "functions-11",
+      "scenes": [
+        {
+          "kind": "f-higher",
+          "index": 11,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Functions as values",
+          "authoredExplanation": "A function can be passed to another function. A sort key supplies a comparable value for each item. lambda creates a small anonymous expression function."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "functions-11.wrap",
+      "group": "functions-11",
+      "scenes": [
+        {
+          "kind": "f-wrap",
+          "index": 12,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A wrapper around a function",
+          "authoredExplanation": "A decorator receives a function and returns a replacement. A wrapper can run extra code before and after the original function. @ syntax applies that transformation at definition."
+        },
+        {
+          "kind": "w-wraps",
+          "index": 21,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A decorator should preserve useful metadata",
+          "authoredExplanation": "A decorator replaces a callable. functools.wraps copies useful metadata and exposes the wrapped callable through __wrapped__. It does not itself make a wrapper preserve the result; the wrapper must return it."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "exceptions-12.trace",
+      "group": "exceptions-12",
+      "scenes": [
+        {
+          "kind": "e-kind",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A mistake is not always a crash",
+          "authoredExplanation": "A wrong calculation can run without an exception. A syntax error prevents the script from parsing. A runtime exception interrupts normal execution."
+        },
+        {
+          "kind": "e-value",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Read an actual error",
+          "authoredExplanation": "A scanner supplies 'bad' rather than an integer. int('bad') raises ValueError. The final exception type and message tell you what failed."
+        },
+        {
+          "kind": "e-types",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Choose the specific error",
+          "authoredExplanation": "A missing list index raises IndexError; a missing dictionary key raises KeyError. Using an undefined name raises NameError; incompatible operand types can raise TypeError."
+        },
+        {
+          "kind": "e-stack",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Follow the traceback",
+          "authoredExplanation": "When conversion fails inside parse, its caller cannot continue normally. The traceback records active calls so we can find the failing operation."
+        },
+        {
+          "kind": "e-debug",
+          "index": 8,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Reproduce and isolate",
+          "authoredExplanation": "Find the smallest input that produces a wrong result. Compare expected and actual values, inspect intermediate state, then correct the rule."
+        },
+        {
+          "kind": "w-propagate",
+          "index": 10,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "An unmatched handler does not catch an error",
+          "authoredExplanation": "An exception propagates out of a call if its local handler does not match. finally still executes on ordinary unwinding. A matching outer handler can recover; statements after the failed operation in that try block are skipped."
+        },
+        {
+          "kind": "w-traceback",
+          "index": 11,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Read the real traceback from the bottom",
+          "authoredExplanation": "The final line names the exception and message. The preceding frames show the chain from the outer call to the failure. Inspect the innermost failing expression, then trace the input back to its origin."
+        },
+        {
+          "kind": "w-debugger",
+          "index": 14,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Observe execution instead of guessing",
+          "authoredExplanation": "A debugger pauses at a selected execution point and lets you inspect state or step. A trace records events. The standard bdb debugger API can observe a line before it executes; here the breakpoint is an actual line event in a tiny script, not an imagined CPU instruction."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "exceptions-12.handle",
+      "group": "exceptions-12",
+      "scenes": [
+        {
+          "kind": "e-catch",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Catch what you expect",
+          "authoredExplanation": "try runs normally until an exception. A matching except handles that failure; later statements in the try suite are skipped."
+        },
+        {
+          "kind": "e-finally",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Success and cleanup",
+          "authoredExplanation": "else runs when the try suite completes without an exception. finally runs on ordinary exits from either path, including an unhandled exception."
+        },
+        {
+          "kind": "e-raise",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Raise a meaningful error",
+          "authoredExplanation": "A negative quantity is invalid for this contract even though Python can represent it. Check the condition and raise ValueError explicitly."
+        },
+        {
+          "kind": "e-zero",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Zero is not failure",
+          "authoredExplanation": "Returning zero for bad text hides a difference between an invalid record and a legitimate zero. Choose an explicit outcome, such as None or a raised exception."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "exceptions-12.test",
+      "group": "exceptions-12",
+      "scenes": [
+        {
+          "kind": "e-test",
+          "index": 9,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Test boundaries and regressions",
+          "authoredExplanation": "Check normal, empty, exact threshold and invalid inputs. A regression test repeats the case that used to fail. Passing examples do not prove every possible behavior."
+        },
+        {
+          "kind": "w-assert",
+          "index": 12,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Assertions do not replace input validation",
+          "authoredExplanation": "An assert is an internal check, and optimized Python can disable it. External invalid inputs require explicit validation. A test may assert a contract after calling the validator."
+        },
+        {
+          "kind": "w-isolation",
+          "index": 13,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Tests should not depend on earlier tests",
+          "authoredExplanation": "If one test mutates a shared fixture, later tests may receive different data. Create a fresh fixture for each case. Repeat the same case to check that test order is not changing the result."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "modules-13.import",
+      "group": "modules-13",
+      "scenes": [
+        {
+          "kind": "m-flow",
+          "index": 0,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Separate responsibilities",
+          "authoredExplanation": "Parsing turns text into values, calculation uses numeric inputs, and presentation displays a result. Each responsibility has a clear input and output contract."
+        },
+        {
+          "kind": "m-import",
+          "index": 1,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Import a reusable module",
+          "authoredExplanation": "A module contains definitions and statements in its own namespace. import math binds the module name; math.ceil accesses an attribute in it."
+        },
+        {
+          "kind": "m-main",
+          "index": 2,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Run a module or import it",
+          "authoredExplanation": "The main guard checks __name__ == '__main__'. It allows a script entry point to run when launched directly without running that entry point when imported."
+        },
+        {
+          "kind": "m-package",
+          "index": 3,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Packages and dependency direction",
+          "authoredExplanation": "A package groups related modules. A reporting component can use pricing and parsing without those components needing to import reporting. Environments isolate installed dependencies."
+        },
+        {
+          "kind": "w-import-forms",
+          "index": 14,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Import binds names in a namespace",
+          "authoredExplanation": "import math binds the module name. from math import ceil binds a function directly. An alias binds the same imported object under a chosen name. Avoid wildcard imports because they obscure the origin of names."
+        },
+        {
+          "kind": "w-real-package",
+          "index": 15,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A package contains importable modules",
+          "authoredExplanation": "A directory with __init__.py can be a regular package. A module can import a sibling through the package name. This example creates synthetic temporary source files, imports them and restores the search path. A virtual environment instead isolates installed dependencies."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "modules-13.files",
+      "group": "modules-13",
+      "scenes": [
+        {
+          "kind": "m-file",
+          "index": 4,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Save text as bytes",
+          "authoredExplanation": "A text file uses an encoding to translate characters to bytes. A binary file reads or writes bytes directly. Use an explicit UTF-8 encoding for this receipt text."
+        },
+        {
+          "kind": "m-with",
+          "index": 5,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Open and close a resource",
+          "authoredExplanation": "with open(...) binds an open file inside the block and closes it on ordinary block exit, including exceptions. The lab example uses only a temporary synthetic file."
+        },
+        {
+          "kind": "m-record",
+          "index": 6,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Structured records: CSV and JSON",
+          "authoredExplanation": "CSV represents tabular rows and JSON represents nested values. Parsing reconstructs data; it does not guarantee the fields satisfy our business rules."
+        },
+        {
+          "kind": "w-file-errors",
+          "index": 16,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "File access can fail before parsing begins",
+          "authoredExplanation": "A path identifies a location, not a promise that a file exists. Opening a missing file raises FileNotFoundError. A decoding error or malformed record is a different failure. Handle only the cases the program can recover from."
+        },
+        {
+          "kind": "w-with-exit",
+          "index": 17,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A resource closes even when ordinary code raises",
+          "authoredExplanation": "A context manager's exit method is called when leaving its with block, including an exception. A file closes before the outer handler runs. This is not a promise against abrupt process termination."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "modules-13.oop",
+      "group": "modules-13",
+      "scenes": [
+        {
+          "kind": "m-class",
+          "index": 7,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Why define a class?",
+          "authoredExplanation": "A class groups a data model and behavior. Each receipt instance can store its own list of prices and expose a method to compute its total."
+        },
+        {
+          "kind": "m-self",
+          "index": 8,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Instance state and self",
+          "authoredExplanation": "Calling a method binds the instance to self. Attributes assigned on self belong to that instance; mutable class attributes can instead be shared across instances."
+        },
+        {
+          "kind": "m-compose",
+          "index": 9,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Composition and inheritance",
+          "authoredExplanation": "Composition gives one object another object to use. Inheritance defines a subclass that can override inherited behavior. Choose based on the relationship, not to avoid all duplicate code."
+        },
+        {
+          "kind": "w-dataclass",
+          "index": 18,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A data class is a convenient record model",
+          "authoredExplanation": "A class defines a type; an instance holds its own state. dataclass can generate an initializer, representation and equality from declared fields. It does not generally validate field types. A mutable list default should use default_factory."
+        },
+        {
+          "kind": "w-properties",
+          "index": 25,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Protect an attribute with a property",
+          "authoredExplanation": "A property lets normal attribute syntax invoke access logic. A setter can enforce a contract before storing the value. It is not a security boundary; Python's underscore names are a convention."
+        },
+        {
+          "kind": "w-mro",
+          "index": 26,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Method lookup in a class hierarchy",
+          "authoredExplanation": "Python's method resolution order (MRO) determines where a method is found. super() continues lookup along that order. Multiple inheritance is not simply an arbitrary parent search; choose composition when a shared interface is enough."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "modules-13.iter",
+      "group": "modules-13",
+      "scenes": [
+        {
+          "kind": "m-iter",
+          "index": 10,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "An iterable supplies an iterator",
+          "authoredExplanation": "A list is iterable; iter(list) returns an iterator. next requests one item at a time. Exhaustion raises StopIteration, which for handles automatically."
+        },
+        {
+          "kind": "m-yield",
+          "index": 11,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Yield and lazy execution",
+          "authoredExplanation": "A generator function returns a generator when called. Each next resumes its body until yield or exhaustion. Values can be produced without materializing all of them first."
+        },
+        {
+          "kind": "m-once",
+          "index": 12,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "One-shot consumption",
+          "authoredExplanation": "A generator is an iterator and usually consumed once. A list can be iterated again using a new iterator. A generator expression is useful when values are needed one at a time."
+        },
+        {
+          "kind": "w-lazy",
+          "index": 19,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "A generator expression delays work",
+          "authoredExplanation": "A list comprehension builds its results immediately. A generator expression produces results when requested; the iterator's state advances with each request. Avoid treating a consumed generator as reusable data."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "modules-13.integration",
+      "group": "modules-13",
+      "scenes": [
+        {
+          "kind": "m-integrate",
+          "index": 13,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Integrate the parts",
+          "authoredExplanation": "A synthetic receipt summarizer must validate the records, calculate totals and report errors clearly. Test individual functions and their composition before claiming it works."
+        },
+        {
+          "kind": "w-integration",
+          "index": 22,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Build a transaction summarizer with explicit contracts",
+          "authoredExplanation": "Parse each synthetic row, reject malformed or negative quantities, accumulate valid costs, and report rejected rows separately. The independent transfer bank supplies a different program specification and tests. Do not mistake this worked example for independent implementation."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "modules-13.objectprotocol",
+      "group": "modules-13",
+      "scenes": [
+        {
+          "kind": "w-protocol",
+          "index": 20,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Objects cooperate through protocols",
+          "authoredExplanation": "A protocol specifies supported behavior. len calls a suitable length method; iteration uses __iter__ and next. __repr__ is a developer-oriented representation. This introductory example demonstrates behavior without requiring an inheritance relationship."
+        },
+        {
+          "kind": "w-protocol-text",
+          "index": 23,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Developer representation versus user text",
+          "authoredExplanation": "repr aims to help debugging; str aims to present a readable value. Both call a method on the object when provided. The language does not require repr to be a reconstructible expression."
+        },
+        {
+          "kind": "w-protocol-equality",
+          "index": 24,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Equality and hashing must agree",
+          "authoredExplanation": "If two hashable objects compare equal, their hashes must be equal. A frozen data class can generate value equality and hashing. A mutable value-based data class is normally unhashable so it cannot accidentally invalidate its bucket."
+        },
+        {
+          "kind": "w-contextmanager",
+          "index": 27,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "The context manager protocol",
+          "authoredExplanation": "with invokes __enter__ and later __exit__. If the body raises, exit receives the exception type, value and traceback. A truthy return from exit suppresses the exception; return False to allow propagation."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    },
+    {
+      "id": "modules-13.internals",
+      "group": "modules-13",
+      "scenes": [
+        {
+          "kind": "w-internals",
+          "index": 21,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Measure implementation behavior, not a memory myth",
+          "authoredExplanation": "CPython uses reference counting and a cyclic garbage collector. Object sizes depend on the build; sys.getsizeof is shallow, not total reachable memory. A reference diagram is not a physical address map. Use measured operation counts before comparing speed."
+        },
+        {
+          "kind": "w-gc",
+          "index": 28,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "References and cyclic garbage collection",
+          "authoredExplanation": "CPython uses reference counting plus cyclic collection. A weak reference observes lifetime without owning the target. Two objects may reference each other yet be unreachable; cyclic collection can reclaim them. Exact counts and collection timing are implementation-dependent."
+        },
+        {
+          "kind": "w-disprofile",
+          "index": 29,
+          "source": "src/learning-engine/checkout-foundations.mjs",
+          "title": "Measure operations and inspect bytecode",
+          "authoredExplanation": "dis inspects compiled CPython instructions; instruction names and offsets can change by version. Count calls or iterations before interpreting timings. A timer observes one run, not an asymptotic proof. In our browser, CPython runs in WebAssembly."
+        }
+      ],
+      "renderedEvidence": null,
+      "semanticAcceptance": "not established; source locator only"
+    }
+  ]
+}

@@ -38,8 +38,21 @@ function localRepresentationWorld(root,s,d,discover){
   if(item.kind==="carry"){const n=Math.max(0,Math.min(16,v.count||0));m1BinaryCarryDiagram(svg,n);actions([[n===16?"Reset count":"Add one","count"]],()=>v.count=(n+1)%17);}
   if(item.kind==="patterns"){const n=Math.max(1,Math.min(3,v.patternWidth||1));for(let level=0;level<=n;level++){for(let i=0;i<2**level;i++){const x=360/2**level*(i+.5),y=14+level*43;if(level>0)svg.append(visualSVG("line",{x1:360/2**(level-1)*(Math.floor(i/2)+.5),y1:y-34,x2:x,y2:y-9,class:"vw-wire"}));visualText(svg,x,y,level?i.toString(2).padStart(level,"0"):"Start","vw-code");}}visualText(svg,180,169,2**n+" patterns","vw-code");actions([["1 bit",1],["2 bits",2],["3 bits",3]],n=>v.patternWidth=n);}
   if(item.kind==="signal"){const on=!!v.signal;visualBox(svg,12,36,104,74,"Switch",on?"ON":"OFF",on);visualLine(svg,116,73,180,73,on);visualBox(svg,180,36,168,74,"Interpreted bit",on?1:0,on);visualText(svg,180,145,on?"High signal → 1":"Low signal → 0","vw-code");actions([[on?"Switch off":"Switch on",0]],()=>v.signal=on?0:1);}
-  if(item.kind==="width"){const w=[5,7,8,16,32,64].includes(v.demoWidth)?v.demoWidth:8;const blocks=w<=8?1:w/8;for(let i=0;i<blocks;i++){const x=12+i*336/blocks;svg.append(visualSVG("rect",{x,y:35,width:336/blocks-4,height:45,rx:4,class:"vw-node vw-active"}));visualText(svg,x+(336/blocks-4)/2,62,w<=8?w:"8","vw-code");}visualText(svg,180,112,w+" bits → "+(2n**BigInt(w)).toString()+" patterns","vw-code");visualText(svg,180,151,"Unsigned max: "+(2n**BigInt(w)-1n).toString(),"vw-code");actions([5,7,8,16,32,64].map(w=>[w+" bits",w]),w=>v.demoWidth=w);}
-  if(item.kind==="encoding"){visualText(svg,180,22,"Integer 3: numeric magnitude");bits(3,8,40);visualText(svg,180,99,"Character '3': assigned code 51");bits(51,8,118);visualText(svg,180,174,"32 + 16 + 2 + 1 = 51","vw-code");sprintText(frame,"The code is a convention agreed between systems. It is not a calculation that changes 3 into 51.","muted");}
+  if(item.kind==="width"){
+   const w=[5,7,8,16,32,64].includes(v.demoWidth)?v.demoWidth:8;
+   const columns=Math.min(16,w), rows=Math.ceil(w/columns), cell=Math.min(27,324/columns), start=(360-columns*cell)/2;
+   for(let i=0;i<w;i++){const col=i%columns,row=Math.floor(i/columns),x=start+col*cell,y=22+row*20;
+    svg.append(visualSVG("rect",{x:x+1,y,width:cell-3,height:15,rx:2,class:"vw-node"+(i%8<4?" vw-active":"")}));
+    if(w<=16)visualText(svg,x+cell/2,y+11,"?","vw-label");
+   }
+   const possibilities=(2n**BigInt(w)).toString();
+   visualText(svg,180,118,w+" positions · 2 choices per position","vw-code");
+   visualText(svg,180,143,"2 × 2 × … × 2 = 2^"+w,"vw-code");
+   visualText(svg,180,166,possibilities+" patterns","vw-code");
+   svg.dataset.semantic="true";svg.setAttribute("aria-label",w+" individual bit positions, two choices per position, giving "+possibilities+" distinct patterns.");
+   actions([5,7,8,16,32,64].map(w=>[w+" bits",w]),w=>v.demoWidth=w);
+  }
+  if(item.kind==="encoding"){visualText(svg,180,16,"Integer 3: numeric magnitude");bits(3,8,45);visualText(svg,180,96,"Character '3': assigned code 51");bits(51,8,125);visualText(svg,180,177,"32 + 16 + 2 + 1 = 51","vw-code");sprintText(frame,"The code is a convention agreed between systems. It is not a calculation that changes 3 into 51.","muted");}
   if(item.kind==="unicode"){
    const char=sample??v.char,m=representationUtf8(char);
    const shown=/^\p{C}$/u.test(char)||/^\p{Z}$/u.test(char)?"(not visible)":char;
@@ -67,7 +80,15 @@ function localRepresentationWorld(root,s,d,discover){
   if(item.kind==="python"){const m=representationPython(3,5,v.mode);visualBox(svg,10,12,340,55,"Python instruction",m.code,true);visualLine(svg,180,67,180,96,true);visualBox(svg,80,96,200,63,"Output · "+m.type,m.output,true);actions([["Numbers","number"],["Text","text"],["Convert","convert"]],mode=>v.mode=mode);if(!discover)sprintText(frame,"Predict the result of each mode before switching. Invalid numeric text such as 'bread' cannot be converted with int().","muted");frame.append(sprintButton("Try real Python",()=>openCheckoutScriptLab(m.code)));}
   if(item.kind==="signed"){
    const n=Number.isInteger(v.signedDemo)&&v.signedDemo>=0&&v.signedDemo<=15?v.signedDemo:15,m=representationSignedWeights(n);
-   bits(n,4,48);visualText(svg,180,113,"Unsigned: "+m.unsigned,"vw-code");visualText(svg,180,150,"Signed (two's complement): "+m.signed,"vw-code");
+   for(let i=0;i<4;i++){const x=105+i*50;
+    visualText(svg,x,41,["＋8","＋4","＋2","＋1"][i],"vw-label");
+    svg.append(visualSVG("rect",{x:x-18,y:66,width:36,height:33,rx:4,class:"vw-node"+(m.bits[i]==="1"?" vw-active":"")}));
+    visualText(svg,x,88,m.bits[i],"vw-code");
+    visualText(svg,x,127,["−8","＋4","＋2","＋1"][i],"vw-label");
+   }
+   visualText(svg,180,18,"Unsigned weights → "+m.unsigned,"vw-code");
+   visualText(svg,180,160,"Signed weights → "+m.signed,"vw-code");
+   svg.dataset.semantic="true";svg.setAttribute("aria-label",m.bits+": unsigned using positive eight is "+m.unsigned+"; signed using negative eight is "+m.signed+".");
    const comparison=sprintEl("div",undefined,"muted");comparison.id="signed-weight-comparison";comparison.setAttribute("role","status");
    sprintText(comparison,"Unsigned weights: +8, +4, +2, +1 → "+m.unsignedExpression+" = "+m.unsigned);
    sprintText(comparison,"Signed weights: −8, +4, +2, +1 → "+m.signedExpression+" = "+m.signed);

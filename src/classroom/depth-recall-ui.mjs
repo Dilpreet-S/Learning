@@ -19,7 +19,7 @@ function depthReviewUsed(events,at=Date.now()){
 }
 function dueDepthRecall(events,at=Date.now()){
  const p=sprintProgress(events),legacy=new Set(p.attempts.filter(a=>a.mode==="review"&&sprintDay(a.at)===sprintDay(at)).map(a=>a.q)).size;
- if(legacy+depthReviewUsed(events,at)>=SPRINT_REVIEW_CAP)return null;
+ if(legacy+depthReviewUsed(events,at)+(typeof m1RetentionReviewUsed==="function"?m1RetentionReviewUsed(events,at):0)>=SPRINT_REVIEW_CAP)return null;
  const attempts=depthEvidence(events),used=new Set(attempts.filter(a=>a.mode==="review"&&sprintDay(a.at)===sprintDay(at)).map(a=>a.child));
  const rows=[...depthSchedule(attempts).values()].filter(a=>a.dueAt<=at&&!used.has(a.child)).sort((a,b)=>Number(b.weak)-Number(a.weak)||a.dueAt-b.dueAt||a.child.localeCompare(b.child));
  const due=rows.find(r=>[...M1_TRANSFER_TASKS,...M2_TRANSFER_TASKS].some(t=>t.child===r.child&&p.completed.has(t.topic)));

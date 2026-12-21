@@ -20,3 +20,5 @@ Future work: read AGENTS.md and latest audit plus program, experience, decisions
 - **CP-009C:** clarify the signed weight and editable UTF-8 model without replacing the existing representation lesson. [Scope and review path](research/CP-009C_REPRESENTATION.md). Experimental only.
 - **CP-010:** codified the M1 prerequisite map and added non-credit mentorship evidence for the public capstone. [Whole-M1 release gates](research/CP-010_M1_CLOSURE.md) remain open.
 - **CP-010A:** [M1-only deep classroom candidate](research/CP-010A_M1_CANDIDATE.md) built and checked locally, including a same-origin synthetic journal upgrade. Runtime clearance and physical Android remain open.
+
+- CP-013: mentor's four systemic findings accepted as engineering requirements. Curriculum-wide quality spine and concept-level evidence admission; deepen and inspect whole M1 before a consolidated review; independent transfer/retention provenance, content-keyed Manim and dependency caches. Current production remains unchanged, CP-011 M2 separate. See research/CP-013_EDUCATIONAL_QUALITY.md and BUILD_STATUS.md for observed versus pending evidence.
