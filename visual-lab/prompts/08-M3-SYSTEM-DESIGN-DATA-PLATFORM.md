@@ -13,6 +13,9 @@ Hundreds of stores now send concurrent transactions. The single application/data
 - Teach dimensional modeling (facts/dimensions, grain, keys, slowly changing dimension intuition), CTEs, indexes, EXPLAIN/query plans, transactions/rollback, warehouse vs lake vs lakehouse, batch scheduling/orchestration and dependency DAGs; pipeline testing, monitoring, retries, late data and data contracts. Integrate the actual previous transaction, stock and dispatch lineage.
 - Visualize request flow, queue buildup, cache hit/miss/stale result, indexing, bottleneck/failure and recovery with adjustable request rate/capacity. Derive why each architectural component is introduced; compare simple direct path versus added complexity. Teach safe API boundaries and validation, not a pile of buzzwords.
 
+## Required SQL internals refinement (VFB-015)
+Build from R06 CTE/subquery/window practice. Derive recursive CTE anchor and recursive member, termination and cycle risks; actual query examples on dispatch relationships. Compare nested and CTE formulations with EXPLAIN/EXPLAIN QUERY PLAN in supported engines; explain optimizer inlining/materialization, indexes, scans, join strategies, cardinality, logical versus physical order and measured local performance. Compare PostgreSQL/DuckDB/SQLite dialect and workload trade-offs where appropriate. Use real plans and bounded synthetic workloads; no invented physical traces or guaranteed CTE performance.
+
 ## Targeted resources and stack
 [Project-Based Learning](https://github.com/practical-tutorials/project-based-learning), [Awesome Python](https://github.com/vinta/awesome-python), [Cytoscape.js](https://github.com/cytoscape/cytoscape.js), registry SQL and graph mechanisms. Use official docs for selected FastAPI, PostgreSQL/DuckDB, dbt and Airflow or lighter local scheduler; verify exact local compatibility and licensing before adding. Do not require cloud warehouses, paid caches or a production cluster.
 
