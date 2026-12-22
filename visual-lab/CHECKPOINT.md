@@ -14,7 +14,7 @@ This is the canonical current-state record for the fresh project, not the histor
 
 | Field | Verified or recorded state |
 |---|---|
-| Current checkpoint | VLL-011 — R03 real browser SQL preview deployed; learner review and final M1 checks pending |
+| Current checkpoint | VLL-012 — learner requests simpler Python flow; targeted educational revision pending |
 | Roadmap | 5 months, 3 cumulative development rounds each |
 | Learner progression acceptance | R01 and R02: 2 of 15 authorized for progression; outstanding technical/physical/offline checks not waived |
 | Preview-deployed rounds | 3 of 15 (R01/R02/R03; Cloudflare API deployment success, full live behavior not independently verified) |
@@ -33,7 +33,7 @@ This is the canonical current-state record for the fresh project, not the histor
 | Still unverified | Actual hosted behavior, physical mobile, offline reload and durable workspace recovery, full runtime isolation/timeouts, comprehensive educational coverage and R03 acceptance; mastery/retention separate |
 | Cost | Existing static Pages preview only; no new services or billing changes; account-wide billing/quota not independently audited |
 
-## Active candidate and next action — VLL-011
+## Active candidate and next action — VLL-012
 
 - Learner requested Development 3 after positive R02 hosted response. Record authorization to progress from R02, not completion of outstanding tests. R02 source and preview remain recoverable.
 - R03 exact source `da36705350f39f3857af988d159f1c5a48695af8`, branch `visual-lab-r03`, path `visual-lab/releases/r03/index.html`; Git blob `86de4a647557ccb1fa12536a3e43d4bd03212cf8`, SHA-256 `b8c1f6072fd80ef5cbbf545d7873c62b57f41ed3381e848fc9f73bcfd3a5dc8d`, 274127 bytes. Source/tests/asset manifest and native project committed. [Local evidence](https://github.com/Dilpreet-S/Learning/blob/da36705350f39f3857af988d159f1c5a48695af8/visual-lab/evidence/R03-LOCAL-CANDIDATE.md). Preserve R02 rollback source `3cfcbf579d31e1251e1d97374edbfe3a9f789198` and preview https://4a641652.learning-classroom-preview.pages.dev/.
@@ -46,6 +46,8 @@ This is the canonical current-state record for the fresh project, not the histor
 - Exact-source GitHub Actions run [50923565139](https://github.com/Dilpreet-S/Learning/actions/runs/50923565139) completed successfully. 124 tests passed, zero failed; actual SQL browser tests passed at 1280/390/320px including changed threshold, bound query, rollback, commit, export/import and shell navigation. Full final M1 educational/physical/offline/storage/isolation checks not cleared.
 - Updated isolated preview deployed via Cloudflare: https://visual-lab-r03.learning-classroom-preview.pages.dev/, immutable https://78e4b65e.learning-classroom-preview.pages.dev/, deployment `78e4b65e-986f-4da2-bffd-c08ed80883f1`, API deploy success 2026-12-22 00:15:28 UTC (Dec 21 ET). Ten changed assets uploaded; all 19 hashes verified present. Production main and old R03 deployment unchanged; previous R03 rollback https://28e96c7f.learning-classroom-preview.pages.dev/. No new billed resources. Public web verification unavailable. [Deployment evidence](https://github.com/Dilpreet-S/Learning/blob/bbc359d705b46776d8d68e34955eca5e226ba927/visual-lab/evidence/R03-SQL-PREVIEW-DEPLOYMENT.md).
 - Next: learner reviews live SQL in steps 49–50, finish remaining physical mobile, offline/persistence, isolation and timeout audit, notices and educational coverage; explicit R03 acceptance before R04. Windows, nested/CTE comparisons in R06; recursive CTEs and physical query plans in R08. No production promotion or new cost.
+
+- VFB-016: learner finds Python flow/logic/code too complicated despite liking the concept. Lesson 52 screenshot illustrates excess difflib and generic full-trace detail for Git. Proposed first revision uses actual 200-cent boundary change, simple readable code, meaningful before/after visualization and guided replay with advanced trace optional. Audit all Python lessons without deleting depth, changing accepted earlier material destructively or bypassing remaining checks. Feedback recorded; implementation and verification pending. Existing VLL-011 preview stays available. M1 acceptance remains open.
 
 ## Historical R02 deployment and review evidence — VLL-007
 
@@ -141,3 +143,5 @@ State transitions: planned → implementing → technical validation → preview
 - VLL-010, 2026-12-21: official sql.js 1.17.0 distribution archived byte-for-byte in isolated R03 branch; runtime acquisition blocker resolved via GitHub. Compatibility, classroom integration, full notices review and actual execution tests remain pending. Deployed source/preview unchanged; no R04 work.
 
 - VLL-011, 2026-12-21 ET: actual SQL browser integration verified in CI and deployed to existing isolated R03 preview. Prior source and deployment preserved; learner review and M1 final gates outstanding.
+
+- VLL-012, 2026-12-21 ET: VFB-016 Python simplicity feedback recorded; learner has not accepted M1. Current SQL preview preserved; focused pedagogical revision and validation pending.
